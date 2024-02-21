@@ -1,0 +1,48 @@
+module.exports = {
+  development: {
+    username: process.env.DEV_DATABASE_USERNAME,
+    password: process.env.DEV_DATABASE_PASSWORD,
+    database: process.env.DEV_DATABASE_NAME,
+    host: process.env.DEV_DATABASE_HOST,
+    port: process.env.DATABASE_PORT || 3306,
+    // disable logging. default: console.log
+    logging: false,
+    dialect: 'mysql',
+    timezone: '+09:00',
+    pool: {
+      max: 10,
+      min: 0,
+      // acquire: 30000,
+      // idle: 10000
+      acquire: 24000,
+      idle: 8000,
+    },
+  },
+  test: {
+    username: 'root',
+    password: null,
+    database: 'database_test',
+    host: '127.0.0.1',
+    logging: false,
+    dialect: 'mysql',
+    pool: {
+      max: 5,
+      min: 0,
+      acquire: 30000,
+      idle: 10000,
+    },
+  },
+  production: {
+    username: 'root',
+    password: null,
+    database: 'database_production',
+    host: '127.0.0.1',
+    dialect: 'mysql',
+    pool: {
+      max: 5,
+      min: 0,
+      acquire: 30000,
+      idle: 10000,
+    },
+  },
+}

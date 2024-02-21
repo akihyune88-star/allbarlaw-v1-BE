@@ -1,0 +1,39 @@
+{
+  "env": {
+    "browser": true,
+    "commonjs": true,
+    "es6": true,
+    "es2021": true,
+    "node": true,
+    "jest": true,
+  },
+  "extends": ["eslint:recommended", "plugin:prettier/recommended", "airbnb"],
+  "plugins": ["prettier"],
+  "parserOptions": {
+    "ecmaVersion": "latest",
+  },
+  "overrides": [
+    {
+      "files": ["*.js", "*.jsx", "*.ts", "*.tsx"],
+      "rules": {
+        //* 공통
+        "template-curly-spacing": ["error", "never"],
+        "prettier/prettier": 0,
+        "semi": 0,
+        "arrow-parens": ["error", "as-needed"], //* 화살표 함수에 하나의 매개변수가 있는 경우 괄호를 생략
+        "no-await-in-loop": "off", //* 루프 안에 await 넣을 수 있게 설정
+        "no-plusplus": "off", //* ++, -- 사용가능하도록 설정
+        "object-property-newline": ["off", { "allowAllPropertiesOnSameLine": true }], //* 객체 내 값 한 줄에 여러개 쓸 수 있게 설정
+        "max-len": ["warn", { "code": 120 }], //* 최대글자
+        "object-curly-newline": "off", //* 객체내 콤마 마다 줄바꿈 설정
+        "operator-linebreak": "off", //* 줄바꿈시 연산자 앞 뒤 상관없음
+        "prefer-const": "off", //* let 허용
+        "newline-per-chained-call": "warn", //* 체이닝시 줄바꿈 허용
+        "no-useless-escape": "off", //* 정규식에서 \ 사용가능하도록 설정
+        "arrow-body-style": "off", //* 화살표 함수에서 중괄호 사용가능하도록 설정
+        "no-param-reassign": ["error", { "props": false }], //* 매개변수에 값을 할당할 수 있도록 설정
+        "no-extra-boolean-cast": "off", //* 불필요한 boolean 캐스팅 허용
+      },
+    },
+  ],
+}
