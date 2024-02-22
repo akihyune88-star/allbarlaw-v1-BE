@@ -1,19 +1,19 @@
 const Sequelize = require('sequelize')
 
-class CaseView extends Sequelize.Model {
+class Permission extends Sequelize.Model {
   static initiate(sequelize) {
-    CaseView.init(
+    Permission.init(
       {
-        ip: {
-          type: Sequelize.STRING(15),
+        type: {
+          type: Sequelize.STRING(),
         },
       },
       {
         sequelize,
         timestamps: true,
         underscored: false,
-        modelName: 'CaseView',
-        tableName: 'caseView',
+        modelName: 'Permission',
+        tableName: 'permission',
         paranoid: false,
         charset: 'utf8',
         collate: 'utf8_general_ci',
@@ -22,8 +22,8 @@ class CaseView extends Sequelize.Model {
   }
 
   static associate(db) {
-    db.CaseView.belongsTo(db.Case, { foreignKey: 'caseId', allowNull: true, onDelete: 'SET NULL' })
+    db.Permission.belongsTo(db.Admin, { foreignKey: 'adminId', allowNull: true, onDelete: 'SET NULL' })
   }
 }
 
-module.exports = CaseView
+module.exports = Permission

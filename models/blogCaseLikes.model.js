@@ -1,0 +1,29 @@
+const Sequelize = require('sequelize')
+
+class BlogCaseLike extends Sequelize.Model {
+  static initiate(sequelize) {
+    BlogCaseLike.init(
+      {
+        ip: {
+          type: Sequelize.STRING(15),
+        },
+      },
+      {
+        sequelize,
+        timestamps: true,
+        underscored: false,
+        modelName: 'BlogCaseLike',
+        tableName: 'blogCaseLike',
+        paranoid: false,
+        charset: 'utf8',
+        collate: 'utf8_general_ci',
+      },
+    )
+  }
+
+  static associate(db) {
+    db.BlogCaseLike.belongsTo(db.BlogCase, { foreignKey: 'blogCaseId', allowNull: true, onDelete: 'SET NULL' })
+  }
+}
+
+module.exports = BlogCaseLike
