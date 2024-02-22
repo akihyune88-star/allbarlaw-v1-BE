@@ -1,0 +1,30 @@
+const Sequelize = require('sequelize')
+
+class Category extends Sequelize.Model {
+  static initiate(sequelize) {
+    Category.init(
+      {
+        categoryName: {
+          type: Sequelize.STRING(20),
+        },
+      },
+      {
+        sequelize,
+        timestamps: true,
+        underscored: false,
+        modelName: 'Category',
+        tableName: 'category',
+        paranoid: false,
+        charset: 'utf8',
+        collate: 'utf8_general_ci',
+      },
+    )
+  }
+
+  static associate(db) {
+    db.Category.hasMany(db.SubCategory, { foreignKey: 'categoryId' })
+    db.Category.belongsTo(db.Case, { foreignKey: 'caseId', allowNull: true, onDelete: 'SET NULL' })
+  }
+}
+
+module.exports = Category
