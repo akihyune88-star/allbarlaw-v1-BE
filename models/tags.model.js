@@ -22,7 +22,7 @@ class Tag extends Sequelize.Model {
   }
 
   static associate(db) {
-    db.Tag.belongsTo(db.Case, { foreignKey: 'caseId', allowNull: true, onDelete: 'SET NULL' })
+    db.Tag.belongsTo(db.BlogCase, { foreignKey: 'blogCaseId', allowNull: true, onDelete: 'SET NULL' })
   }
 }
 

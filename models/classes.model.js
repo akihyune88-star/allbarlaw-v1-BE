@@ -1,19 +1,19 @@
 const Sequelize = require('sequelize')
 
-class CaseIndex extends Sequelize.Model {
+class Class extends Sequelize.Model {
   static initiate(sequelize) {
-    CaseIndex.init(
+    Class.init(
       {
-        index: {
-          type: Sequelize.INTEGER(),
+        type: {
+          type: Sequelize.STRING(20),
         },
       },
       {
         sequelize,
         timestamps: true,
         underscored: false,
-        modelName: 'CaseIndex',
-        tableName: 'caseIndex',
+        modelName: 'Class',
+        tableName: 'class',
         paranoid: false,
         charset: 'utf8',
         collate: 'utf8_general_ci',
@@ -22,8 +22,8 @@ class CaseIndex extends Sequelize.Model {
   }
 
   static associate(db) {
-    db.CaseIndex.belongsTo(db.Case, { foreignKey: 'caseId', allowNull: true, onDelete: 'SET NULL' })
+    db.Class.hasMany(db.Admin, { foreignKey: 'classId' })
   }
 }
 
-module.exports = CaseIndex
+module.exports = Class

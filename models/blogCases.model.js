@@ -1,8 +1,8 @@
 const Sequelize = require('sequelize')
 
-class Case extends Sequelize.Model {
+class BlogCase extends Sequelize.Model {
   static initiate(sequelize) {
-    Case.init(
+    BlogCase.init(
       {
         title: {
           type: Sequelize.TEXT(),
@@ -18,8 +18,8 @@ class Case extends Sequelize.Model {
         sequelize,
         timestamps: true,
         underscored: false,
-        modelName: 'Case',
-        tableName: 'case',
+        modelName: 'BlogCase',
+        tableName: 'blogCase',
         paranoid: false,
         charset: 'utf8',
         collate: 'utf8_general_ci',
@@ -28,12 +28,12 @@ class Case extends Sequelize.Model {
   }
 
   static associate(db) {
-    db.Case.hasOne(db.Category, { foreignKey: 'caseId' })
-    db.Case.hasMany(db.Tag, { foreignKey: 'caseId' })
-    db.Case.hasMany(db.CaseLike, { foreignKey: 'caseId' })
-    db.Case.hasMany(db.CaseView, { foreignKey: 'caseId' })
-    db.Case.hasOne(db.CaseIndex, { foreignKey: 'caseId' })
+    db.BlogCase.hasOne(db.Category, { foreignKey: 'blogCaseId' })
+    db.BlogCase.hasMany(db.Tag, { foreignKey: 'blogCaseId' })
+    db.BlogCase.hasMany(db.BlogCaseLike, { foreignKey: 'blogCaseId' })
+    db.BlogCase.hasMany(db.BlogCaseView, { foreignKey: 'blogCaseId' })
+    db.BlogCase.hasOne(db.BlogCaseIndex, { foreignKey: 'blogCaseId' })
   }
 }
 
-module.exports = Case
+module.exports = BlogCase

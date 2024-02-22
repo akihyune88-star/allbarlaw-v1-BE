@@ -23,7 +23,7 @@ class Category extends Sequelize.Model {
 
   static associate(db) {
     db.Category.hasMany(db.SubCategory, { foreignKey: 'categoryId' })
-    db.Category.belongsTo(db.Case, { foreignKey: 'caseId', allowNull: true, onDelete: 'SET NULL' })
+    db.Category.belongsTo(db.BlogCase, { foreignKey: 'blogCaseId', allowNull: true, onDelete: 'SET NULL' })
   }
 }
 
