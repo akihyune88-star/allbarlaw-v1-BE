@@ -1,8 +1,8 @@
 const Sequelize = require('sequelize')
 
-class Class extends Sequelize.Model {
+class Role extends Sequelize.Model {
   static initiate(sequelize) {
-    Class.init(
+    Role.init(
       {
         type: {
           type: Sequelize.STRING(20),
@@ -12,8 +12,8 @@ class Class extends Sequelize.Model {
         sequelize,
         timestamps: true,
         underscored: false,
-        modelName: 'Class',
-        tableName: 'Class',
+        modelName: 'Role',
+        tableName: 'Role',
         paranoid: false,
         charset: 'utf8',
         collate: 'utf8_general_ci',
@@ -22,8 +22,8 @@ class Class extends Sequelize.Model {
   }
 
   static associate(db) {
-    db.Class.hasMany(db.Admin, { foreignKey: 'classId' })
+    db.Role.hasMany(db.Admin, { foreignKey: 'roleId' })
   }
 }
 
-module.exports = Class
+module.exports = Role
