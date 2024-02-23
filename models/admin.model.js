@@ -35,7 +35,7 @@ class Admin extends Sequelize.Model {
 
   static associate(db) {
     db.Admin.hasMany(db.Permission, { foreignKey: 'adminId' })
-    db.Admin.belongsTo(db.Class, { foreignKey: 'classId', allowNull: true, onDelete: 'SET NULL' })
+    db.Admin.belongsTo(db.Role, { foreignKey: 'roleId', allowNull: true, onDelete: 'SET NULL' })
   }
 }
 
