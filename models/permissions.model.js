@@ -13,7 +13,7 @@ class Permission extends Sequelize.Model {
         timestamps: true,
         underscored: false,
         modelName: 'Permission',
-        tableName: 'permission',
+        tableName: 'Permission',
         paranoid: false,
         charset: 'utf8',
         collate: 'utf8_general_ci',

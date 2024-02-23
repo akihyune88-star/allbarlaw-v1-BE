@@ -13,7 +13,7 @@ class SubCategory extends Sequelize.Model {
         timestamps: true,
         underscored: false,
         modelName: 'SubCategory',
-        tableName: 'subCategory',
+        tableName: 'SubCategory',
         paranoid: false,
         charset: 'utf8',
         collate: 'utf8_general_ci',

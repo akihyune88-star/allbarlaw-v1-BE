@@ -13,7 +13,7 @@ class BlogCaseIndex extends Sequelize.Model {
         timestamps: true,
         underscored: false,
         modelName: 'BlogCaseIndex',
-        tableName: 'blogCaseIndex',
+        tableName: 'BlogCaseIndex',
         paranoid: false,
         charset: 'utf8',
         collate: 'utf8_general_ci',

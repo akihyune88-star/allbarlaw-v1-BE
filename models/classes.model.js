@@ -13,7 +13,7 @@ class Class extends Sequelize.Model {
         timestamps: true,
         underscored: false,
         modelName: 'Class',
-        tableName: 'class',
+        tableName: 'Class',
         paranoid: false,
         charset: 'utf8',
         collate: 'utf8_general_ci',

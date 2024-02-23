@@ -10,11 +10,11 @@ class Admin extends Sequelize.Model {
         email: {
           type: Sequelize.STRING(50),
         },
-        accountId: {
+        account: {
           type: Sequelize.STRING(20),
         },
-        accountPassword: {
-          type: Sequelize.STRING(20),
+        password: {
+          type: Sequelize.STRING(100),
         },
         enabled: {
           type: Sequelize.BOOLEAN(),
@@ -25,7 +25,7 @@ class Admin extends Sequelize.Model {
         timestamps: true,
         underscored: false,
         modelName: 'Admin',
-        tableName: 'admin',
+        tableName: 'Admin',
         paranoid: false,
         charset: 'utf8',
         collate: 'utf8_general_ci',

@@ -19,7 +19,7 @@ class BlogCase extends Sequelize.Model {
         timestamps: true,
         underscored: false,
         modelName: 'BlogCase',
-        tableName: 'blogCase',
+        tableName: 'BlogCase',
         paranoid: false,
         charset: 'utf8',
         collate: 'utf8_general_ci',
