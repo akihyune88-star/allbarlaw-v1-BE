@@ -6,9 +6,9 @@ const email = joi.string().required()
 const name = joi.string().required()
 const roleId = joi.number().required()
 const enabled = joi.boolean().required()
-const identifier = joi.array().items(joi.string())
+const identifiers = joi.array().items(joi.string())
 
-const signupSchema = joi.object({ account, password, email, name, roleId, enabled, identifier })
+const signupSchema = joi.object({ account, password, email, name, roleId, enabled, identifiers })
 const loginSchema = joi.object({ account, password })
 const updateAdminSchema = joi.object({
   account: joi.string(),

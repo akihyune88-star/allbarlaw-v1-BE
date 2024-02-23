@@ -1,13 +1,20 @@
+const { Op } = require('sequelize')
+
 class PermissionRepository {
-  constructor(PermissionModel) {
+  constructor(PermissionModel, PermissionGroupModel) {
     this.permissionModel = PermissionModel
+    this.permissionModelGroupModel = PermissionGroupModel
   }
 
-  findAllPermission = () => {
-    return this.permissionModel.findAll({})
+  findAllPermissionIds = identifiers => {
+    return this.permissionModel.findAll({
+      where: { identifier: { [Op.in]: identifiers } },
+      attributes: ['id'],
+      raw: true,
+    })
   }
 
-  createPermission = permissionCreateRequestDto => {
+  bulkCreatePermissionGroup = permissionCreateRequestDto => {
     return this.permissionModel.create(permissionCreateRequestDto)
   }
 }

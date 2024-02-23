@@ -1,6 +1,10 @@
-const AdminRepository = require('../repositories/admin.repository')
+const _ = require('lodash')
 
-const { Admin, Role } = require('../models')
+const AdminRepository = require('../repositories/admin.repository')
+const PermissionRepository = require('../repositories/permission.repository')
+const PermissionGroupRepository = require('../repositories/permissionGroup.repository')
+
+const { Admin, Role, Permission, PermissionGroup } = require('../models')
 const { Conflict, Unauthorized, Forbidden } = require('../helper/http.exception')
 const encrypt = require('../helper/encrypt')
 const { generateAccessToken } = require('../helper/jwt')
@@ -8,6 +12,8 @@ const { generateAccessToken } = require('../helper/jwt')
 class AdminService {
   constructor() {
     this.adminRepositotry = new AdminRepository(Admin, Role)
+    this.permissionRepository = new PermissionRepository(Permission)
+    this.permissionGroupRepository = new PermissionGroupRepository(PermissionGroup)
   }
 
   login = async loginRequestDto => {
@@ -39,13 +45,28 @@ class AdminService {
 
     signupRequestDto.accountPassword = await encrypt.generateHash(signupRequestDto.password)
 
-    const signupData = await this.adminRepositotry.createAdmin(signupRequestDto)
+    const signupDto = _.omit(signupRequestDto, ['identifiers'])
+    const permissionDto = _.pick(signupRequestDto, ['identifiers'])
+
+    const signupData = await this.adminRepositotry.createAdmin(signupDto)
 
     delete signupData.dataValues.password
     delete signupData.dataValues.createdAt
     delete signupData.dataValues.updatedAt
 
-    return signupData
+    const allPermissionIds = await this.permissionRepository.findAllPermissionIds(permissionDto.identifiers)
+
+    const createPermissionGroupsDto = allPermissionIds.map(permission => {
+      return {
+        adminId: signupData.id,
+        permissionId: permission.id,
+      }
+    })
+
+    const caretePermissionGroupData =
+      await this.permissionGroupRepository.bulkCreatePermissionGroup(createPermissionGroupsDto)
+
+    return { signupData, caretePermissionGroupData }
   }
 }
 
