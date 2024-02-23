@@ -13,7 +13,7 @@ class BlogCaseView extends Sequelize.Model {
         timestamps: true,
         underscored: false,
         modelName: 'BlogCaseView',
-        tableName: 'blogcaseView',
+        tableName: 'BlogcaseView',
         paranoid: false,
         charset: 'utf8',
         collate: 'utf8_general_ci',

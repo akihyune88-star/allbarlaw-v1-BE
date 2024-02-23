@@ -7,6 +7,9 @@ const app = express()
 
 const { sequelize } = require('./models')
 
+const indexRouter = require('./routes/index.router')
+const httpExceptionHandler = require('./middleware/http.exception.middleware')
+
 sequelize
   .sync() // 서버 실행시마다 테이블을 재생성할건지에 대한 여부
   .then(() => {
@@ -28,5 +31,8 @@ app.use(
 )
 
 app.disable('x-powered-by')
+
+app.use(indexRouter)
+app.use(httpExceptionHandler)
 
 module.exports = app

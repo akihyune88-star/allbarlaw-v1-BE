@@ -13,7 +13,7 @@ class Tag extends Sequelize.Model {
         timestamps: true,
         underscored: false,
         modelName: 'Tag',
-        tableName: 'tag',
+        tableName: 'Tag',
         paranoid: false,
         charset: 'utf8',
         collate: 'utf8_general_ci',

@@ -13,7 +13,7 @@ class Category extends Sequelize.Model {
         timestamps: true,
         underscored: false,
         modelName: 'Category',
-        tableName: 'category',
+        tableName: 'Category',
         paranoid: false,
         charset: 'utf8',
         collate: 'utf8_general_ci',
