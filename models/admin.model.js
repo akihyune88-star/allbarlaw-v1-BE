@@ -6,18 +6,23 @@ class Admin extends Sequelize.Model {
       {
         name: {
           type: Sequelize.STRING(20),
+          allowNull: false,
         },
         email: {
           type: Sequelize.STRING(50),
+          allowNull: false,
         },
         account: {
           type: Sequelize.STRING(20),
+          allowNull: false,
         },
         password: {
           type: Sequelize.STRING(100),
+          allowNull: false,
         },
         enabled: {
           type: Sequelize.BOOLEAN(),
+          allowNull: false,
         },
       },
       {
@@ -34,7 +39,6 @@ class Admin extends Sequelize.Model {
   }
 
   static associate(db) {
-    db.Admin.hasMany(db.Permission, { foreignKey: 'adminId' })
     db.Admin.belongsTo(db.Role, { foreignKey: 'roleId', allowNull: true, onDelete: 'SET NULL' })
   }
 }

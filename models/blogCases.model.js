@@ -6,12 +6,15 @@ class BlogCase extends Sequelize.Model {
       {
         title: {
           type: Sequelize.TEXT(),
+          allowNull: false,
         },
         body: {
           type: Sequelize.TEXT(),
+          allowNull: false,
         },
         thumbnail: {
           type: Sequelize.TEXT(),
+          allowNull: false,
         },
       },
       {

@@ -6,6 +6,7 @@ class BlogCaseIndex extends Sequelize.Model {
       {
         index: {
           type: Sequelize.INTEGER(),
+          allowNull: false,
         },
       },
       {

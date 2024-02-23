@@ -10,13 +10,16 @@ const { sequelize } = require('./models')
 const indexRouter = require('./routes/index.router')
 const httpExceptionHandler = require('./middleware/http.exception.middleware')
 
+const createPermission = require('./helper/update.permission')
+
 sequelize
   .sync() // 서버 실행시마다 테이블을 재생성할건지에 대한 여부
   .then(() => {
-    console.log('데이터베이스 연결 성공')
+    console.log('[Sequelize]: 데이터베이스 연결에 성공하였습니다.')
+    createPermission(indexRouter)
   })
   .catch(err => {
-    console.error('데이터베이스 연결 error\r\n', err)
+    console.error('[Sequelize]: 데이터베이스 연결중 에러가 발생하였습니다.', err)
   })
 
 app.use(cookieParser())
@@ -34,5 +37,9 @@ app.disable('x-powered-by')
 
 app.use(indexRouter)
 app.use(httpExceptionHandler)
+
+// const a = fetchRoutes(indexRouter)
+
+// console.log(a)
 
 module.exports = app

@@ -1,13 +1,13 @@
 const AdminRepository = require('../repositories/admin.repository')
 
-const { Admin, Class } = require('../models')
+const { Admin, Role } = require('../models')
 const { Conflict, Unauthorized, Forbidden } = require('../helper/http.exception')
 const encrypt = require('../helper/encrypt')
 const { generateAccessToken } = require('../helper/jwt')
 
 class AdminService {
   constructor() {
-    this.adminRepositotry = new AdminRepository(Admin, Class)
+    this.adminRepositotry = new AdminRepository(Admin, Role)
   }
 
   login = async loginRequestDto => {
@@ -24,10 +24,10 @@ class AdminService {
 
     const accessToken = generateAccessToken(getAdminData.id)
 
-    const adminClass = getAdminData.Class.type
+    const adminClass = getAdminData.Role.type
 
     getAdminData.dataValues.class = adminClass
-    delete getAdminData.dataValues.Class
+    delete getAdminData.dataValues.Role
 
     return { getAdminData, accessToken }
   }

@@ -14,10 +14,10 @@ const {
 //* Error Handling Middleware
 module.exports = (err, req, res, next) => {
   const mode = process.env.MODE
-
+  console.error(err)
   //* dev 모드 일 경우.
   if (mode === 'dev') {
-    console.log('Requeset Body : ', req.body)
+    console.log('Requeset Body: ', req.body)
 
     if (err instanceof BadRequestError || err.name === 'ValidationError') {
       return res.status(400).json({ errorMessage: err.message, body: req.body })
@@ -36,7 +36,7 @@ module.exports = (err, req, res, next) => {
   }
 
   //* err.message 가 존재할 경우.
-  console.error(err)
+
   if (err.message !== '') {
     if (err instanceof BadRequestError || err.name === 'ValidationError') {
       return res.status(400).json({ errorMessage: err.message })

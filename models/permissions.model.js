@@ -6,15 +6,19 @@ class Permission extends Sequelize.Model {
       {
         path: {
           type: Sequelize.STRING(),
+          allowNull: false,
         },
         method: {
           type: Sequelize.STRING(),
+          allowNull: false,
         },
         identifier: {
           type: Sequelize.STRING(),
+          allowNull: false,
         },
         discription: {
           type: Sequelize.STRING(),
+          allowNull: true,
         },
       },
       {
@@ -31,7 +35,7 @@ class Permission extends Sequelize.Model {
   }
 
   static associate(db) {
-    db.Permission.belongsTo(db.Admin, { foreignKey: 'adminId', allowNull: true, onDelete: 'SET NULL' })
+    db.Permission.hasMany(db.PermissionGroup, { foreignKey: 'permissionId' })
   }
 }
 

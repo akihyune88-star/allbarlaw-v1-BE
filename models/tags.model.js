@@ -6,6 +6,7 @@ class Tag extends Sequelize.Model {
       {
         tagName: {
           type: Sequelize.STRING(20),
+          allowNull: false,
         },
       },
       {

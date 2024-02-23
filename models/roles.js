@@ -6,6 +6,7 @@ class Role extends Sequelize.Model {
       {
         type: {
           type: Sequelize.STRING(20),
+          allowNull: false,
         },
       },
       {
