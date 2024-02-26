@@ -1,0 +1,26 @@
+const { Permission } = require('../models')
+const { Forbidden } = require('../helper/http.exception')
+// const PermissionRepository = require('../repositories/permission.repository')
+// const PermissionGroupRepository = require('../repositories/permissionGroup.repository')
+
+module.exports = async (req, res, next) => {
+  try {
+    // const permissionGroupRepository = new PermissionGroupRepository(PermissionGroup)
+
+    const { path } = req
+
+    const requiredPermission = await Permission.findOne({ where: { path }, attributes: ['identifier'] })
+
+    if (!requiredPermission) next()
+
+    const identifiers = req.permission
+
+    const hasPermission = identifiers.includes(requiredPermission.identifier)
+
+    if (!hasPermission) throw new Forbidden()
+
+    return next()
+  } catch (err) {
+    return next(err)
+  }
+}

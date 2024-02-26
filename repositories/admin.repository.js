@@ -1,7 +1,7 @@
 class AdminRepository {
-  constructor(AdminModel, ClassModel) {
+  constructor(AdminModel, RoleModel) {
     this.adminModel = AdminModel
-    this.classModel = ClassModel
+    this.roleModel = RoleModel
   }
 
   findAdminById = id => {
@@ -16,7 +16,7 @@ class AdminRepository {
     return this.adminModel.findOne({
       where: { account },
       attributes: ['id', 'name', 'email', 'password', 'enabled'],
-      include: [{ model: this.classModel, attributes: ['id', 'type'] }],
+      include: [{ model: this.roleModel, attributes: ['id', 'type'] }],
     })
   }
 }

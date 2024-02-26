@@ -6,6 +6,7 @@ class Category extends Sequelize.Model {
       {
         categoryName: {
           type: Sequelize.STRING(20),
+          allowNull: false,
         },
       },
       {

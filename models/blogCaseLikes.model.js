@@ -6,6 +6,7 @@ class BlogCaseLike extends Sequelize.Model {
       {
         ip: {
           type: Sequelize.STRING(15),
+          allowNull: false,
         },
       },
       {

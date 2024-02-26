@@ -6,6 +6,7 @@ class SubCategory extends Sequelize.Model {
       {
         subCategoryName: {
           type: Sequelize.STRING(20),
+          allowNull: false,
         },
       },
       {
