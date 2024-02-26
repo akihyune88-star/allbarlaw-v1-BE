@@ -41,24 +41,13 @@ const createNewPermission = router => {
 }
 
 const getRouterList = routerList => {
-  return routerList.map(route => {
-    if (route.methods.length > 1) {
-      return route.map((value, index) => {
-        return {
-          path: value.path,
-          method: Object.keys(value.methods)[index],
-        }
-      })
-    }
-    return {
-      path: route.path,
-      method: Object.keys(route.methods)[0],
-    }
+  return routerList.map(router => {
+    return { path: router.path }
   })
 }
 
 const findAllPermission = async () => {
-  const allPermissions = await Permission.findAll({ attributes: ['path', 'method'], raw: true })
+  const allPermissions = await Permission.findAll({ attributes: ['path'], raw: true })
   return allPermissions
 }
 
@@ -96,7 +85,7 @@ const createPermission = async routerList => {
 
     if (!isPermission) {
       createNewPermission(router)
-      console.log(`[Permission]: Path : ${router.path}, Method : ${router.method} 가 추가 되었습니다.`)
+      console.log(`[Permission]: Path : ${router.path} 가 추가 되었습니다.`)
     }
   })
 }

@@ -38,8 +38,4 @@ app.disable('x-powered-by')
 app.use(indexRouter)
 app.use(httpExceptionHandler)
 
-// const a = fetchRoutes(indexRouter)
-
-// console.log(a)
-
 module.exports = app
