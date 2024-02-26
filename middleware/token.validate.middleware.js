@@ -42,8 +42,6 @@ module.exports = async (req, res, next) => {
     req.admin = adminData
     req.permission = permissions
 
-    console.log(req.admin)
-    console.log(req.permission)
     return next()
   } catch (err) {
     return next(err)

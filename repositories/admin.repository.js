@@ -8,15 +8,29 @@ class AdminRepository {
     return this.adminModel.findByPk(id)
   }
 
-  createAdmin = admin => {
-    return this.adminModel.create(admin, { attributes: ['id'] })
+  createAdmin = (admin, transaction = null) => {
+    return this.adminModel.create(admin, { transaction })
   }
 
   findAdminByAccount = account => {
     return this.adminModel.findOne({
       where: { account },
-      attributes: ['id', 'name', 'email', 'password', 'enabled'],
-      include: [{ model: this.roleModel, attributes: ['id', 'type'] }],
+      attributes: { exclude: ['createdAt', 'updatedAt'] },
+    })
+  }
+
+  updateAdminById = (updateAdminDto, transaction) => {
+    return this.adminModel.update(
+      { ...updateAdminDto.updateAdminDto },
+      { where: { id: updateAdminDto.id } },
+      { transaction },
+    )
+  }
+
+  findAdminByEmail = email => {
+    return this.adminModel.findOne({
+      where: { email },
+      attributes: { exclude: ['createdAt', 'updatedAt'] },
     })
   }
 }

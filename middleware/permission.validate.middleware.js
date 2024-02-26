@@ -17,7 +17,7 @@ module.exports = async (req, res, next) => {
 
     const hasPermission = identifiers.includes(requiredPermission.identifier)
 
-    if (!hasPermission) throw new Forbidden()
+    if (!hasPermission) throw new Forbidden('접근 권한이 존재하지 않습니다.')
 
     return next()
   } catch (err) {

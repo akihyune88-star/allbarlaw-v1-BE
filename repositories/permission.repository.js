@@ -1,9 +1,8 @@
 const { Op } = require('sequelize')
 
 class PermissionRepository {
-  constructor(PermissionModel, PermissionGroupModel) {
+  constructor(PermissionModel) {
     this.permissionModel = PermissionModel
-    this.permissionModelGroupModel = PermissionGroupModel
   }
 
   findAllPermissionIds = identifiers => {

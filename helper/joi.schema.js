@@ -15,8 +15,9 @@ const updateAdminSchema = joi.object({
   password: joi.string(),
   email: joi.string(),
   name: joi.string(),
-  classId: joi.number(),
+  roleId: joi.number(),
   enabled: joi.boolean(),
+  identifiers,
 })
 
 module.exports = { signupSchema, loginSchema, updateAdminSchema }
