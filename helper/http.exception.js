@@ -4,6 +4,7 @@
 class BadRequestError extends Error {
   constructor(message) {
     super(message)
+    this.status = 400
     this.name = 'BadRequestError'
   }
 }
@@ -11,6 +12,7 @@ class BadRequestError extends Error {
 class Unauthorized extends Error {
   constructor(message) {
     super(message)
+    this.status = 401
     this.name = 'Unauthorized'
   }
 }
@@ -18,6 +20,7 @@ class Unauthorized extends Error {
 class Forbidden extends Error {
   constructor(message) {
     super(message)
+    this.status = 403
     this.name = 'Forbidden'
   }
 }
@@ -25,6 +28,7 @@ class Forbidden extends Error {
 class NotFound extends Error {
   constructor(message) {
     super(message)
+    this.status = 404
     this.name = 'Forbidden'
   }
 }
@@ -41,6 +45,7 @@ class InvalidParamsError extends Error {
 class Conflict extends Error {
   constructor(message) {
     super(message)
+    this.status = 409
     this.name = 'Conflict'
   }
 }
@@ -57,6 +62,7 @@ class ValidationError extends Error {
 class PreconditionFailed extends Error {
   constructor(message) {
     super(message)
+    this.status = 412
     this.name = 'PreconditionFailed'
   }
 }
@@ -64,6 +70,7 @@ class PreconditionFailed extends Error {
 class InternalServerError extends Error {
   constructor(message) {
     super(message)
+    this.status = 500
     this.name = 'InternalServerError'
   }
 }

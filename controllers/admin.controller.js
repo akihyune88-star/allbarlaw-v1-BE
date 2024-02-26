@@ -1,5 +1,5 @@
 const AdminService = require('../services/admin.service')
-const { signupSchema, loginSchema } = require('../helper/joi.schema')
+const { signupSchema, loginSchema, updateAdminSchema } = require('../helper/joi.schema')
 
 class AdminController {
   constructor() {
@@ -23,10 +23,20 @@ class AdminController {
 
     return res.status(201).json(result)
   }
-}
 
-updateAdmin = async (req, res) => {
-  const updateAdminRequestDto = await signupSchema.validateAsync(req.body)
+  updateAdmin = async (req, res) => {
+    const updateAdminRequestDto = await updateAdminSchema.validateAsync(req.body)
+
+    const { id } = req.admin
+    const { permission } = req
+
+    updateAdminRequestDto.id = id
+    updateAdminRequestDto.permission = permission
+
+    const result = await this.adminService.updateAdmin(updateAdminRequestDto)
+
+    return res.status(200).json(result)
+  }
 }
 
 module.exports = AdminController
