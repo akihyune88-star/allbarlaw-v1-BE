@@ -10,6 +10,10 @@ router.get('/', tokenValidateMiddleware, permissionValidateMiddleware, async (re
   res.status(200).send('maze')
 })
 
+router.get('/abc/cba', tokenValidateMiddleware, permissionValidateMiddleware, async (req, res) => {
+  res.status(200).send('maze')
+})
+
 router.use('/admin', adminRouter)
 
 module.exports = router

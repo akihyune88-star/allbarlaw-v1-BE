@@ -5,7 +5,7 @@ class AuthRepository {
     this.adminModel = AdminModel
     this.roleModel = RoleModel
     this.permissionModel = PermissionModel
-    this.PermissionGroupModel = PermissionGroupModel
+    this.permissionGroupModel = PermissionGroupModel
   }
 
   findAdminById = id => {
