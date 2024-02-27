@@ -1,15 +1,15 @@
-const AdminService = require('../services/admin.service')
+const AuthService = require('../services/auth.service')
 const { signupSchema, loginSchema, updateAdminSchema } = require('../helper/joi.schema')
 
-class AdminController {
+class AuthController {
   constructor() {
-    this.adminService = new AdminService()
+    this.authService = new AuthService()
   }
 
   login = async (req, res) => {
     const loginRequestDto = await loginSchema.validateAsync(req.body)
 
-    const result = await this.adminService.login(loginRequestDto)
+    const result = await this.authService.login(loginRequestDto)
 
     res.header('Authorization', `Bearer ${result.accessToken}`)
 
@@ -19,7 +19,7 @@ class AdminController {
   signup = async (req, res) => {
     const signupRequestDto = await signupSchema.validateAsync(req.body)
 
-    const result = await this.adminService.signup(signupRequestDto)
+    const result = await this.authService.signup(signupRequestDto)
 
     return res.status(201).json(result)
   }
@@ -33,10 +33,10 @@ class AdminController {
     updateAdminRequestDto.id = id
     updateAdminRequestDto.permission = permission
 
-    const result = await this.adminService.updateAdmin(updateAdminRequestDto)
+    const result = await this.authService.updateAdmin(updateAdminRequestDto)
 
     return res.status(200).json(result)
   }
 }
 
-module.exports = AdminController
+module.exports = AuthController
