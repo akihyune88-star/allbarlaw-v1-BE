@@ -1,0 +1,54 @@
+const Sequelize = require('sequelize')
+
+class VideoCase extends Sequelize.Model {
+  static initiate(sequelize) {
+    VideoCase.init(
+      {
+        title: {
+          type: Sequelize.STRING(50),
+          allowNull: false,
+        },
+        source: {
+          type: Sequelize.TEXT(),
+          allowNull: false,
+        },
+        channelName: {
+          type: Sequelize.TEXT(),
+          allowNull: false,
+        },
+        subscriberCount: {
+          type: Sequelize.INTEGER(),
+          allowNull: false,
+        },
+        handleName: {
+          type: Sequelize.STRING(),
+          allowNull: false,
+        },
+        channelDescription: {
+          type: Sequelize.STRING(30),
+          allowNull: true,
+        },
+      },
+      {
+        sequelize,
+        timestamps: true,
+        underscored: false,
+        modelName: 'VideoCase',
+        tableName: 'VideoCase',
+        paranoid: false,
+        charset: 'utf8',
+        collate: 'utf8_general_ci',
+      },
+    )
+  }
+
+  static associate(db) {
+    // db.VideoCase.hasOne(db.Category, { foreignKey: 'blogCaseId' })
+    // db.VideoCase.hasMany(db.Tag, { foreignKey: 'blogCaseId' })
+    // db.VideoCase.hasMany(db.BlogCaseLike, { foreignKey: 'blogCaseId' })
+    // db.VideoCase.hasMany(db.BlogCaseView, { foreignKey: 'blogCaseId' })
+    // db.VideoCase.hasOne(db.BlogCaseIndex, { foreignKey: 'blogCaseId' })
+  }
+}
+
+module.exports = VideoCase

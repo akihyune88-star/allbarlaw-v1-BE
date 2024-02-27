@@ -5,16 +5,40 @@ class BlogCase extends Sequelize.Model {
     BlogCase.init(
       {
         title: {
-          type: Sequelize.TEXT(),
+          type: Sequelize.STRING(50),
           allowNull: false,
         },
-        body: {
+        content: {
           type: Sequelize.TEXT(),
           allowNull: false,
         },
         thumbnail: {
           type: Sequelize.TEXT(),
           allowNull: false,
+        },
+        compleate: {
+          type: Sequelize.BOOLEAN(),
+          allowNull: false,
+        },
+        source: {
+          type: Sequelize.STRING(),
+          allowNull: false,
+        },
+        lawfirmName: {
+          type: Sequelize.STRING(30),
+          allowNull: true,
+        },
+        lawyerName: {
+          type: Sequelize.STRING(10),
+          allowNull: true,
+        },
+        lawyerEmail: {
+          type: Sequelize.STRING(),
+          allowNull: true,
+        },
+        lawyerContact: {
+          type: Sequelize.STRING(),
+          allowNull: true,
         },
       },
       {
