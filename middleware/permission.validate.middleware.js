@@ -7,7 +7,11 @@ module.exports = async (req, res, next) => {
   try {
     // const permissionGroupRepository = new PermissionGroupRepository(PermissionGroup)
 
-    const { path } = req
+    const hasParameter = req.route.path.indexOf(':') >= 0
+
+    const path = hasParameter ? req.originalUrl.replace(/\/[^\/]*$/, '') + req.route.path : req.originalUrl
+
+    // const path = hasParameter ? :req.originalPath
 
     const requiredPermission = await Permission.findOne({ where: { path }, attributes: ['identifier'] })
 
