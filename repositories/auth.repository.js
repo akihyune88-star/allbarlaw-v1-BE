@@ -1,0 +1,81 @@
+const { Op } = require('sequelize')
+
+class AuthRepository {
+  constructor(AdminModel, RoleModel, PermissionModel, PermissionGroupModel) {
+    this.adminModel = AdminModel
+    this.roleModel = RoleModel
+    this.permissionModel = PermissionModel
+    this.PermissionGroupModel = PermissionGroupModel
+  }
+
+  findAdminById = id => {
+    return this.adminModel.findByPk(id)
+  }
+
+  createAdmin = (admin, transaction = null) => {
+    return this.adminModel.create(admin, { transaction })
+  }
+
+  findAdminByAccount = account => {
+    return this.adminModel.findOne({
+      where: { account },
+      attributes: { exclude: ['createdAt', 'updatedAt'] },
+    })
+  }
+
+  updateAdminById = (updateAdminDto, transaction) => {
+    return this.adminModel.update(
+      { ...updateAdminDto.updateAdminDto },
+      { where: { id: updateAdminDto.id } },
+      { transaction },
+    )
+  }
+
+  findAdminByEmail = email => {
+    return this.adminModel.findOne({
+      where: { email },
+      attributes: { exclude: ['createdAt', 'updatedAt'] },
+    })
+  }
+
+  findAllPermissionIds = identifiers => {
+    return this.permissionModel.findAll({
+      where: { identifier: { [Op.in]: identifiers } },
+      attributes: ['id'],
+      raw: true,
+    })
+  }
+
+  bulkCreatePermissionGroup = (permissionGroupCreateRequestDto, transaction = null) => {
+    return this.permissionGroupModel.bulkCreate(permissionGroupCreateRequestDto, { returning: true, transaction })
+  }
+
+  findPermissionGroupByAdminId = adminId => {
+    return this.permissionGroupModel.findAll({
+      where: { adminId },
+      raw: true,
+    })
+  }
+
+  findPermissionGroupId = permissionGroupRequestDto => {
+    return this.permissionGroupModel.findAll({
+      where: {
+        adminId: permissionGroupRequestDto.adminId,
+        permissionId: { [Op.in]: permissionGroupRequestDto.permissionIds },
+      },
+      attributes: ['id'],
+      raw: true,
+    })
+  }
+
+  destroyPermissionGroup = (permissionGroupDestroyRequestDto, transaction = null) => {
+    return this.permissionGroupModel.destroy(
+      {
+        where: { id: permissionGroupDestroyRequestDto },
+      },
+      { transaction },
+    )
+  }
+}
+
+module.exports = AuthRepository

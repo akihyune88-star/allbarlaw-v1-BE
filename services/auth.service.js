@@ -1,9 +1,7 @@
 const _ = require('lodash')
 
 const { sequelize } = require('../models')
-const AdminRepository = require('../repositories/admin.repository')
-const PermissionRepository = require('../repositories/permission.repository')
-const PermissionGroupRepository = require('../repositories/permissionGroup.repository')
+const AuthRepository = require('../repositories/auth.repository')
 
 const { Admin, Role, Permission, PermissionGroup } = require('../models')
 const { Conflict, Unauthorized, Forbidden } = require('../helper/http.exception')
@@ -11,15 +9,13 @@ const encrypt = require('../helper/encrypt')
 const { generateAccessToken } = require('../helper/jwt')
 const { InternalServerError } = require('../helper/http.exception')
 
-class AdminService {
+class AuthService {
   constructor() {
-    this.adminRepository = new AdminRepository(Admin, Role)
-    this.permissionRepository = new PermissionRepository(Permission)
-    this.permissionGroupRepository = new PermissionGroupRepository(PermissionGroup)
+    this.authRepository = new AuthRepository(Admin, Role, Permission, PermissionGroup)
   }
 
   login = async loginRequestDto => {
-    const getAdminData = await this.adminRepository.findAdminByAccount(loginRequestDto.account)
+    const getAdminData = await this.authRepository.findAdminByAccount(loginRequestDto.account)
     const isCorrect = !!getAdminData
       ? await encrypt.compareHash(loginRequestDto.password, getAdminData.password)
       : false
@@ -40,26 +36,22 @@ class AdminService {
   signup = async signupRequestDto => {
     const transaction = await sequelize.transaction()
     try {
-      const getAdminDataByAccount = await this.adminRepository.findAdminByAccount(signupRequestDto.account)
+      const getAdminDataByAccount = await this.authRepository.findAdminByAccount(signupRequestDto.account)
 
       if (getAdminDataByAccount) throw new Conflict('이미 존재하는 계정 입니다.')
-
-      const getAdminDataByEmail = await this.adminRepository.findAdminByEmail(signupRequestDto.email)
-
-      if (getAdminDataByEmail) throw new Conflict('이미 존재하는 이메일 입니다.')
 
       signupRequestDto.password = await encrypt.generateHash(signupRequestDto.password)
 
       const signupDto = _.omit(signupRequestDto, ['identifiers'])
       const permissionDto = _.pick(signupRequestDto, ['identifiers'])
 
-      const signupData = await this.adminRepository.createAdmin(signupDto, transaction)
+      const signupData = await this.authRepository.createAdmin(signupDto, transaction)
 
       delete signupData.dataValues.password
       delete signupData.dataValues.createdAt
       delete signupData.dataValues.updatedAt
 
-      const allPermissionIds = await this.permissionRepository.findAllPermissionIds(permissionDto.identifiers)
+      const allPermissionIds = await this.authRepository.findAllPermissionIds(permissionDto.identifiers)
 
       const createPermissionGroupsDto = allPermissionIds.map(permission => {
         return {
@@ -68,7 +60,7 @@ class AdminService {
         }
       })
 
-      const caretePermissionGroupData = await this.permissionGroupRepository.bulkCreatePermissionGroup(
+      const caretePermissionGroupData = await this.authRepository.bulkCreatePermissionGroup(
         createPermissionGroupsDto,
         transaction,
       )
@@ -87,13 +79,8 @@ class AdminService {
 
     try {
       if (updateAdminRequestDto.account) {
-        const getAdminDataByAccount = await this.adminRepository.findAdminByAccount(updateAdminRequestDto.account)
+        const getAdminDataByAccount = await this.authRepository.findAdminByAccount(updateAdminRequestDto.account)
         if (getAdminDataByAccount) throw new Conflict('이미 존재하는 계정 입니다.')
-      }
-
-      if (updateAdminRequestDto.email) {
-        const getAdminDataByEmail = await this.adminRepository.findAdminByEmail(updateAdminRequestDto.email)
-        if (getAdminDataByEmail) throw new Conflict('이미 존재하는 이메일 입니다.')
       }
 
       if (updateAdminRequestDto.password) {
@@ -105,7 +92,7 @@ class AdminService {
         id: updateAdminRequestDto.id,
       }
 
-      await this.adminRepository.updateAdminById(updateAdminDto, transaction)
+      await this.authRepository.updateAdminById(updateAdminDto, transaction)
 
       //* 권한 수정
 
@@ -120,26 +107,24 @@ class AdminService {
       const identifierToDelete = _.difference(updatePermissionDto.permission, identifierToDuplicate)
 
       const permissionIdsToAdd =
-        identifierToAdd.length === 0 ? false : await this.permissionRepository.findAllPermissionIds(identifierToAdd)
+        identifierToAdd.length === 0 ? false : await this.authRepository.findAllPermissionIds(identifierToAdd)
       const permissionIdsToDelete =
-        identifierToDelete.length === 0
-          ? false
-          : await this.permissionRepository.findAllPermissionIds(identifierToDelete)
+        identifierToDelete.length === 0 ? false : await this.authRepository.findAllPermissionIds(identifierToDelete)
 
       if (permissionIdsToAdd) {
         const ids = permissionIdsToAdd.map(permission => {
           return { permissionId: permission.id, adminId: updateAdminDto.id }
         })
-        await this.permissionGroupRepository.bulkCreatePermissionGroup(ids, transaction)
+        await this.authRepository.bulkCreatePermissionGroup(ids, transaction)
       }
       if (permissionIdsToDelete) {
         const ids = permissionIdsToDelete.map(permission => permission.id)
         const permissionIds = { permissionIds: ids, adminId: updateAdminDto.id }
-        const permissionGroupIds = await this.permissionGroupRepository.findPermissionGroupId(permissionIds)
+        const permissionGroupIds = await this.authRepository.findPermissionGroupId(permissionIds)
 
         const permissionGroupIdsToDelete = permissionGroupIds.map(value => value.id)
 
-        await this.permissionGroupRepository.destroyPermissionGroup(permissionGroupIdsToDelete)
+        await this.authRepository.destroyPermissionGroup(permissionGroupIdsToDelete)
       }
 
       await transaction.commit()
@@ -152,4 +137,4 @@ class AdminService {
   }
 }
 
-module.exports = AdminService
+module.exports = AuthService
