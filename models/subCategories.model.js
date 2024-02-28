@@ -1,10 +1,10 @@
 const Sequelize = require('sequelize')
 
-class SubCategory extends Sequelize.Model {
+class Subcategory extends Sequelize.Model {
   static initiate(sequelize) {
-    SubCategory.init(
+    Subcategory.init(
       {
-        subCategoryName: {
+        subcategoryName: {
           type: Sequelize.STRING(20),
           allowNull: false,
         },
@@ -13,8 +13,8 @@ class SubCategory extends Sequelize.Model {
         sequelize,
         timestamps: true,
         underscored: false,
-        modelName: 'SubCategory',
-        tableName: 'SubCategory',
+        modelName: 'Subcategory',
+        tableName: 'Subcategory',
         paranoid: false,
         charset: 'utf8',
         collate: 'utf8_general_ci',
@@ -23,8 +23,11 @@ class SubCategory extends Sequelize.Model {
   }
 
   static associate(db) {
-    db.SubCategory.belongsTo(db.Category, { foreignKey: 'categoryId', allowNull: true, onDelete: 'SET NULL' })
+    db.Subcategory.belongsTo(db.Category, { foreignKey: 'categoryId', allowNull: true, onDelete: 'SET NULL' })
+    db.Subcategory.hasMany(db.BlogCase, { foreignKey: 'subcategoryId' })
+    db.Subcategory.hasMany(db.VideoCase, { foreignKey: 'subcategoryId' })
+    // db.VideoCase.hasMany(db.BlogCaseView, { foreignKey: 'blogCaseId' })
   }
 }
 
-module.exports = SubCategory
+module.exports = Subcategory

@@ -43,11 +43,11 @@ class VideoCase extends Sequelize.Model {
   }
 
   static associate(db) {
-    // db.VideoCase.hasOne(db.Category, { foreignKey: 'blogCaseId' })
-    // db.VideoCase.hasMany(db.Tag, { foreignKey: 'blogCaseId' })
-    // db.VideoCase.hasMany(db.BlogCaseLike, { foreignKey: 'blogCaseId' })
-    // db.VideoCase.hasMany(db.BlogCaseView, { foreignKey: 'blogCaseId' })
-    // db.VideoCase.hasOne(db.BlogCaseIndex, { foreignKey: 'blogCaseId' })
+    db.VideoCase.belongsTo(db.Subcategory, { foreignKey: 'subcategoryId', allowNull: true, onDelete: 'SET NULL' })
+    db.VideoCase.hasMany(db.Tag, { foreignKey: 'blogCaseId' })
+    db.VideoCase.hasMany(db.BlogCaseLike, { foreignKey: 'blogCaseId' })
+    db.VideoCase.hasMany(db.BlogCaseView, { foreignKey: 'blogCaseId' })
+    db.VideoCase.hasOne(db.BlogCaseIndex, { foreignKey: 'blogCaseId' })
   }
 }
 

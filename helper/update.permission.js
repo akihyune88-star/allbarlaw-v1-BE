@@ -1,3 +1,5 @@
+const _ = require('lodash')
+
 const { v4: uuidv4 } = require('uuid')
 const { Permission } = require('../models')
 
@@ -77,10 +79,12 @@ function isDeepEqual(obj1, obj2) {
 }
 
 const createPermission = async routerList => {
-  const getRouterLists = getRouterList(fetchRoutes(routerList))
+  const getRouters = getRouterList(fetchRoutes(routerList))
   const allPermissions = await findAllPermission()
 
-  getRouterLists.forEach(router => {
+  const uniqueRouterList = _.uniqBy(getRouters, 'path')
+
+  uniqueRouterList.forEach(router => {
     const isPermission = allPermissions.find(object => isDeepEqual(object, router))
 
     if (!isPermission) {
