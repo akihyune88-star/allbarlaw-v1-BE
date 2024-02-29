@@ -17,6 +17,11 @@ class UsersController {
 
     return res.status(200).json(result)
   }
+
+  getAdmin = async (req, res) => {
+    const result = await this.usersService.getAdmin()
+    return res.status(200).json(result)
+  }
 }
 
 module.exports = UsersController
