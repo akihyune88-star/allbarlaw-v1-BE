@@ -73,6 +73,16 @@ class AuthService {
       throw new InternalServerError(err)
     }
   }
+
+  initialize = async () => {
+    // permissions , role, admins 제공
+    const initializeData = {}
+    initializeData.admins = await this.authRepository.findAllAdmins()
+    initializeData.roles = await this.authRepository.findAllRoles()
+    initializeData.permissions = await this.authRepository.findAllPermissions()
+
+    return initializeData
+  }
 }
 
 module.exports = AuthService

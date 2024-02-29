@@ -24,17 +24,8 @@ class AuthController {
     return res.status(201).json(result)
   }
 
-  updateAdmin = async (req, res) => {
-    const updateAdminRequestDto = await updateAdminSchema.validateAsync(req.body)
-
-    const { id } = req.admin
-    const { permission } = req
-
-    updateAdminRequestDto.id = id
-    updateAdminRequestDto.permission = permission
-
-    const result = await this.authService.updateAdmin(updateAdminRequestDto)
-
+  initialize = async (req, res) => {
+    const result = await this.authService.initialize()
     return res.status(200).json(result)
   }
 }

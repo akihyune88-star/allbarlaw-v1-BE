@@ -76,6 +76,18 @@ class AuthRepository {
       { transaction },
     )
   }
+
+  findAllPermissions = () => {
+    return this.permissionModel.findAll({ attributes: { exclude: ['createdAt', 'updatedAt'] } })
+  }
+
+  findAllRoles = () => {
+    return this.roleModel.findAll({ attributes: { exclude: ['createdAt', 'updatedAt'] } })
+  }
+
+  findAllAdmins = () => {
+    return this.adminModel.findAll({ attributes: { exclude: ['createdAt', 'updatedAt', 'password'] } })
+  }
 }
 
 module.exports = AuthRepository
