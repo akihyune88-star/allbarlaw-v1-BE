@@ -28,8 +28,8 @@ const name = joi.string().required().messages({
   'any.required': 'name 를 입력해 주세요.',
 })
 const roleId = joi.number().required().messages({
-  'number.base': 'account 는 number 이어야 합니다.',
-  'any.required': 'account 를 입력해 주세요.',
+  'number.base': 'roleId 는 number 이어야 합니다.',
+  'any.required': 'roleId 를 입력해 주세요.',
 })
 const enabled = joi.boolean().required().messages({
   'string.base': 'account 는 string 이어야 합니다.',
