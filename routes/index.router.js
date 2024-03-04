@@ -8,6 +8,19 @@ const permissionValidateMiddleware = require('../middleware/permission.validate.
 
 const { fetchBlogContent } = require('../helper/get.blog.content')
 
+const ApiDocs = require('../swagger/index')
+
+function getSwaggerOption() {
+  const apiDocs = new ApiDocs()
+  apiDocs.init()
+
+  return apiDocs.getSwaggerOption()
+}
+
+const { swaggerUI, specs, setUpoption } = getSwaggerOption()
+
+router.use('/api-docs', swaggerUI.serve, swaggerUI.setup(specs, setUpoption))
+
 router.get('/', async (req, res) => {
   const content = await fetchBlogContent('https://blog.naver.com/sejun_870327/223368670082')
   res.status(200).send(content)

@@ -47,7 +47,10 @@ class AuthRepository {
   }
 
   bulkCreatePermissionGroup = (permissionGroupCreateRequestDto, transaction = null) => {
-    return this.permissionGroupModel.bulkCreate(permissionGroupCreateRequestDto, { returning: true, transaction })
+    return this.permissionGroupModel.bulkCreate(permissionGroupCreateRequestDto, {
+      returning: true,
+      transaction,
+    })
   }
 
   findPermissionGroupByAdminId = adminId => {

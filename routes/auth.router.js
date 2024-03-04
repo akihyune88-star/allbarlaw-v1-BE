@@ -12,7 +12,6 @@ const authController = new AuthController()
 
 router.post('/login', wrapAsync(authController.login))
 router.post('/signup', wrapAsync(authController.signup))
-router.patch('/', tokenValidateMiddleware, permissionValidateMiddleware, wrapAsync(authController.updateAdmin))
 router.get('/initialize', tokenValidateMiddleware, permissionValidateMiddleware, wrapAsync(authController.initialize))
 
 module.exports = router

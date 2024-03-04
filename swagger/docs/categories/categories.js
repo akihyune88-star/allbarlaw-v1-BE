@@ -1,0 +1,260 @@
+module.exports = {
+  '/admin/categories': {
+    get: {
+      tags: ['Categories'],
+      summary: '대분류/소분류 조회',
+      description: '대분류/소분류 조회',
+      security: [{ bearerAuth: [] }],
+      responses: {
+        200: {
+          description: '대분류/소분류 조회 성공',
+        },
+        401: {
+          description: '토큰이 유효하지 않을 경우',
+        },
+        403: {
+          description: '접근 권한이 존재하지 않을 경우',
+        },
+      },
+    },
+    post: {
+      tags: ['Categories'],
+      summary: '대분류 생성',
+      description: '대분류 생성(categoryName)',
+      security: [{ bearerAuth: [] }],
+      requestBody: {
+        content: {
+          'application/json': {
+            schema: {
+              properties: {
+                categoryName: {
+                  type: 'string',
+                  description: '생성할 카테고리의 이름',
+                  example: '재산범죄',
+                },
+              },
+            },
+          },
+        },
+      },
+      responses: {
+        201: {
+          description: '대분류 생성 성공',
+        },
+        401: {
+          description: '토큰이 유효하지 않을 경우',
+        },
+        403: {
+          description: '접근 권한이 존재하지 않을 경우',
+        },
+      },
+    },
+  },
+  '/admin/categories/{categoryId}': {
+    post: {
+      tags: ['Categories'],
+      summary: '소분류 생성',
+      description: '소분류 생성 (subCategoryName)',
+      security: [{ bearerAuth: [] }],
+      parameters: [
+        {
+          name: 'categoryId',
+          in: 'path',
+          description: '소분류가 속할 대분류의 id',
+          required: true,
+          schema: {
+            type: 'number',
+          },
+        },
+      ],
+      requestBody: {
+        content: {
+          'application/json': {
+            schema: {
+              properties: {
+                subcategoryName: {
+                  type: 'string',
+                  description: '소분류 이름',
+                  example: '보이스피싱',
+                },
+              },
+            },
+          },
+        },
+      },
+      responses: {
+        201: {
+          description: '소분류 생성 성공',
+        },
+        401: {
+          description: '토큰이 유효하지 않을 경우',
+        },
+        403: {
+          description: '접근 권한이 존재하지 않을 경우',
+        },
+      },
+    },
+    patch: {
+      tags: ['Categories'],
+      summary: '대분류 수정',
+      description: '대분류 수정(subcategoryName)',
+      security: [{ bearerAuth: [] }],
+      parameters: [
+        {
+          name: 'categoryId',
+          in: 'path',
+          description: '수정할 대분류의 id',
+          required: true,
+          schema: {
+            type: 'number',
+          },
+        },
+      ],
+      requestBody: {
+        content: {
+          'application/json': {
+            schema: {
+              properties: {
+                categoryName: {
+                  type: 'string',
+                  description: '수정할 대분류의 이름',
+                  example: '교통사고',
+                },
+              },
+            },
+          },
+        },
+      },
+      responses: {
+        200: {
+          description: '대분류 수정 성공',
+        },
+        401: {
+          description: '토큰이 유효하지 않을 경우',
+        },
+        403: {
+          description: '접근 권한이 존재하지 않을 경우',
+        },
+      },
+    },
+    delete: {
+      tags: ['Categories'],
+      summary: '대분류 삭제',
+      description: '대분류 삭제',
+      security: [{ bearerAuth: [] }],
+      parameters: [
+        {
+          name: 'categoryId',
+          in: 'path',
+          description: '삭제할 대분류의 id',
+          required: true,
+          schema: {
+            type: 'number',
+          },
+        },
+      ],
+      responses: {
+        200: {
+          description: '대분류 삭제 성공',
+        },
+        401: {
+          description: '토큰이 유효하지 않을 경우',
+        },
+        403: {
+          description: '접근 권한이 존재하지 않을 경우',
+        },
+      },
+    },
+  },
+  '/admin/categories/{categoryId}/{subcategoryId}': {
+    patch: {
+      tags: ['Categories'],
+      summary: '소분류 수정',
+      description: '소분류 수정',
+      security: [{ bearerAuth: [] }],
+      parameters: [
+        {
+          name: 'categoryId',
+          in: 'path',
+          description: '수정할 소분류가 속한 대분류의 id',
+          required: true,
+          schema: {
+            type: 'number',
+          },
+        },
+        {
+          name: 'subcategoryId',
+          in: 'path',
+          description: '수정할 소분류의 id',
+          required: true,
+          schema: {
+            type: 'number',
+          },
+        },
+      ],
+      requestBody: {
+        content: {
+          'application/json': {
+            schema: {
+              properties: {
+                subcategoryName: {
+                  type: 'string',
+                  description: '수정할 소분류의 이름',
+                  example: '횡령/배임',
+                },
+              },
+            },
+          },
+        },
+      },
+      responses: {
+        200: {
+          description: '소분류 수정 성공',
+        },
+        401: {
+          description: '토큰이 유효하지 않을 경우',
+        },
+        403: {
+          description: '접근 권한이 존재하지 않을 경우',
+        },
+      },
+    },
+    delete: {
+      tags: ['Categories'],
+      summary: '소분류 삭제',
+      description: '소분류 삭제',
+      security: [{ bearerAuth: [] }],
+      parameters: [
+        {
+          name: 'categoryId',
+          in: 'path',
+          description: '삭제할 소분류가 속한 대분류의 id',
+          required: true,
+          schema: {
+            type: 'number',
+          },
+        },
+        {
+          name: 'subcategoryId',
+          in: 'path',
+          description: '삭제할 소분류의 id',
+          required: true,
+          schema: {
+            type: 'number',
+          },
+        },
+      ],
+      responses: {
+        200: {
+          description: '소분류 삭제 성공',
+        },
+        401: {
+          description: '토큰이 유효하지 않을 경우',
+        },
+        403: {
+          description: '접근 권한이 존재하지 않을 경우',
+        },
+      },
+    },
+  },
+}
