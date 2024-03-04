@@ -2,14 +2,21 @@ const express = require('express')
 
 const router = express.Router()
 
-const UsersController = require('../controllers/users.controller')
 const wrapAsync = require('../helper/wrapAsync')
 
 const tokenValidateMiddleware = require('../middleware/token.validate.middleware')
 const permissionValidateMiddleware = require('../middleware/permission.validate.middleware')
+const AdminsController = require('../controllers/admins.controller')
 
-const usersController = new UsersController()
+const adminsController = new AdminsController()
 
-router.patch('/:adminId', tokenValidateMiddleware, permissionValidateMiddleware, wrapAsync(usersController.updateAdmin))
+router.patch(
+  '/:adminId',
+  tokenValidateMiddleware,
+  permissionValidateMiddleware,
+  wrapAsync(adminsController.updateAdmin),
+)
+
+router.get('/', tokenValidateMiddleware, permissionValidateMiddleware, wrapAsync(adminsController.getAdmins))
 
 module.exports = router
