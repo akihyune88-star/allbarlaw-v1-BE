@@ -18,5 +18,11 @@ router.patch(
 )
 
 router.get('/', tokenValidateMiddleware, permissionValidateMiddleware, wrapAsync(adminsController.getAdmins))
+router.delete(
+  '/:adminId',
+  tokenValidateMiddleware,
+  permissionValidateMiddleware,
+  wrapAsync(adminsController.deleteAdmin),
+)
 
 module.exports = router

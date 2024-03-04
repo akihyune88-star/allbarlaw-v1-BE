@@ -11,7 +11,7 @@ const encrypt = require('../helper/encrypt')
 class AdminsService {
   constructor() {
     this.authRepository = new AuthRepository(Admin, Role, Permission, PermissionGroup)
-    this.adminsRepository = new UsersRepository(Permission, PermissionGroup)
+    this.adminsRepository = new UsersRepository(Permission, PermissionGroup, Admin)
   }
 
   updateAdmin = async updateAdminRequestDto => {
@@ -81,6 +81,11 @@ class AdminsService {
   getAdmins = async () => {
     const adminsData = await this.authRepository.findAllAdmins()
     return adminsData
+  }
+
+  deleteAdmins = async adminId => {
+    const deletedAdminData = await this.adminsRepository.deleteAdmin(adminId)
+    return deletedAdminData
   }
 }
 
