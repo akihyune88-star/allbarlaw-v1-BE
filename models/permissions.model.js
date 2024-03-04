@@ -12,7 +12,7 @@ class Permission extends Sequelize.Model {
           type: Sequelize.STRING(),
           allowNull: false,
         },
-        discription: {
+        description: {
           type: Sequelize.STRING(),
           allowNull: true,
         },

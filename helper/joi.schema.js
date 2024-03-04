@@ -3,6 +3,11 @@ const joi = require('joi')
 //* Auth, User
 const emailRegExp = /^[0-9a-zA-Z]([-_.]?[0-9a-zA-Z])*@[0-9a-zA-Z]([-_.]?[0-9a-zA-Z])*\.[a-zA-Z]{2,3}$/
 
+const adminId = joi.number().required().messages({
+  'number.base': 'adminId 는 number 이어야 합니다.',
+  'any.required': 'adminId 를 입력해 주세요.',
+})
+
 const account = joi.string().required().messages({
   'string.base': 'account 는 string 이어야 합니다.',
   'any.required': 'account 를 입력해 주세요.',
@@ -68,6 +73,8 @@ const updateAdminSchema = joi.object({
   identifiers,
 })
 
+const adminParamsSchema = joi.object({ adminId })
+
 //* Category
 const categoryName = joi.string().required().messages({
   'string.base': 'categoryName 은 string 이어야 합니다.',
@@ -103,4 +110,5 @@ module.exports = {
   categoryParamsSchema,
   subcategorySchema,
   subcategoryParamsSchema,
+  adminParamsSchema,
 }

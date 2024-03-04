@@ -3,6 +3,16 @@ const _ = require('lodash')
 const { v4: uuidv4 } = require('uuid')
 const { Permission } = require('../models')
 
+const removeTrailingSlash = string => {
+  if (string === '/') {
+    return string
+  }
+  if (string.endsWith('/')) {
+    return string.slice(0, -1)
+  }
+  return string
+}
+
 const replaceParams = string => {
   let curr = string
   let last = ''
@@ -21,7 +31,7 @@ const fetchRoutes = initialRouter => {
     router.stack.forEach(({ route, handle, name, ...rest }) => {
       if (route) {
         // routes registered directly on the app
-        const path = replaceParams(`${prefix}${route.path}`).replace(/\\/g, '')
+        const path = removeTrailingSlash(replaceParams(`${prefix}${route.path}`).replace(/\\/g, ''))
         routes.push({ path, methods: route.methods })
       } else if (name === 'router') {
         // router middleware

@@ -1,5 +1,6 @@
 class AdminsRepository {
-  constructor(PermissionModel, PermissionGroupModel) {
+  constructor(PermissionModel, PermissionGroupModel, AdminModel) {
+    this.adminModel = AdminModel
     this.permissionModel = PermissionModel
     this.permissionGroupModel = PermissionGroupModel
   }
@@ -9,6 +10,10 @@ class AdminsRepository {
       where: { adminId },
       include: [{ model: this.permissionModel }],
     })
+  }
+
+  deleteAdmin = async adminId => {
+    return this.adminModel.destroy({ where: { id: adminId } })
   }
 }
 
