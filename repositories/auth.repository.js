@@ -86,7 +86,16 @@ class AuthRepository {
   }
 
   findAllAdmins = () => {
-    return this.adminModel.findAll({ attributes: { exclude: ['createdAt', 'updatedAt', 'password'] } })
+    return this.adminModel.findAll({
+      attributes: { exclude: ['createdAt', 'updatedAt', 'password'] },
+      include: [
+        {
+          model: this.permissionGroupModel,
+          attributes: { exclude: ['createdAt', 'updatedAt', 'adminId'] },
+          // include: [{ model: this.permissionModel }],
+        },
+      ],
+    })
   }
 }
 
