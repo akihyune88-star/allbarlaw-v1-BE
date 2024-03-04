@@ -1,6 +1,7 @@
 const axios = require('axios')
 const cheerio = require('cheerio')
 
+//* TODO: 썸네일 파싱하기.
 const fetchBlogContent = async uri => {
   try {
     const splitedUri = uri.split('/').reverse()
@@ -17,7 +18,7 @@ const fetchBlogContent = async uri => {
 
     const result = items.replace(/\n/g, '')
 
-    return result
+    return blogContent.data
   } catch (err) {}
 }
 

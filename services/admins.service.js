@@ -2,21 +2,20 @@ const _ = require('lodash')
 
 const { sequelize } = require('../models')
 const AuthRepository = require('../repositories/auth.repository')
-const UsersRepository = require('../repositories/users.reposoitory')
+const UsersRepository = require('../repositories/admins.reposoitory')
 
 const { Admin, Role, Permission, PermissionGroup } = require('../models')
 const { Conflict } = require('../helper/http.exception')
 const encrypt = require('../helper/encrypt')
 
-class UsersSErvice {
+class AdminsService {
   constructor() {
     this.authRepository = new AuthRepository(Admin, Role, Permission, PermissionGroup)
-    this.usersRepository = new UsersRepository(Permission, PermissionGroup)
+    this.adminsRepository = new UsersRepository(Permission, PermissionGroup)
   }
 
   updateAdmin = async updateAdminRequestDto => {
     const transaction = await sequelize.transaction()
-    // const transaction = null
 
     try {
       if (updateAdminRequestDto.account) {
@@ -40,7 +39,7 @@ class UsersSErvice {
       const updatePermissionDto = _.pick(updateAdminRequestDto, ['identifiers'])
 
       //* 수정할 유저의 Permissions 습득
-      const getPermissionGroups = await this.usersRepository.findIdentifiersByAdminId(updateAdminDto.id)
+      const getPermissionGroups = await this.adminsRepository.findIdentifiersByAdminId(updateAdminDto.id)
       const getIdentifiers = getPermissionGroups.map(permission => permission.Permission.identifier)
 
       if (_.isEqual(updatePermissionDto.identifiers, getIdentifiers)) return 'OK'
@@ -78,6 +77,11 @@ class UsersSErvice {
       throw new Error(err)
     }
   }
+
+  getAdmins = async () => {
+    const adminsData = await this.authRepository.findAllAdmins()
+    return adminsData
+  }
 }
 
-module.exports = UsersSErvice
+module.exports = AdminsService

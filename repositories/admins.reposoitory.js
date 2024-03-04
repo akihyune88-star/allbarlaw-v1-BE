@@ -1,4 +1,4 @@
-class UsersRepository {
+class AdminsRepository {
   constructor(PermissionModel, PermissionGroupModel) {
     this.permissionModel = PermissionModel
     this.permissionGroupModel = PermissionGroupModel
@@ -12,4 +12,4 @@ class UsersRepository {
   }
 }
 
-module.exports = UsersRepository
+module.exports = AdminsRepository
