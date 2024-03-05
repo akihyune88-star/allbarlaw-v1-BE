@@ -2,8 +2,11 @@ require('dotenv').config()
 const express = require('express')
 const cookieParser = require('cookie-parser')
 const cors = require('cors')
+const morgan = require('morgan')
 
 const app = express()
+
+const winston = require('./config/winston')
 
 const { sequelize } = require('./models')
 
@@ -31,6 +34,13 @@ app.use(
   cors({
     methods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'],
   }),
+)
+
+app.use(
+  morgan(
+    ':remote-addr :remote-user :method :url HTTP/:http-version :status :res[content-length] :response-time :referrer :user-agent',
+    { stream: winston.stream },
+  ),
 )
 
 app.disable('x-powered-by')

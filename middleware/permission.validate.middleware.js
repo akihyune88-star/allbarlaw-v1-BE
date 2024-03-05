@@ -5,7 +5,8 @@ const { Forbidden } = require('../helper/http.exception')
 
 module.exports = async (req, res, next) => {
   try {
-    console.log(req.route.path, req.originalUrl)
+    // console.log(req.route.path, req.originalUrl)
+
     return next()
 
     const hasParameter = req.route.path.indexOf(':') >= 0
