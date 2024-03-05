@@ -20,7 +20,7 @@ const { swaggerUI, specs, setUpoption } = getSwaggerOption()
 router.use('/api-docs', swaggerUI.serve, swaggerUI.setup(specs, setUpoption))
 
 router.get('/', (req, res) => {
-  return res.status(200)
+  return res.sendStatus(200)
 })
 
 router.get('/abc/cba', tokenValidateMiddleware, permissionValidateMiddleware, async (req, res) => {

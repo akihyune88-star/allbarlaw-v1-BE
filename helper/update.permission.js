@@ -32,6 +32,10 @@ const fetchRoutes = initialRouter => {
       if (route) {
         // routes registered directly on the app
         const path = removeTrailingSlash(replaceParams(`${prefix}${route.path}`).replace(/\\/g, ''))
+          .split('/')
+          .filter(v => !(v.indexOf(':') >= 0))
+          .join('/')
+
         routes.push({ path, methods: route.methods })
       } else if (name === 'router') {
         // router middleware

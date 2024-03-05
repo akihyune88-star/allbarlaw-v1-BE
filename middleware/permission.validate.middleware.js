@@ -9,13 +9,12 @@ module.exports = async (req, res, next) => {
 
     return next()
 
-    const hasParameter = req.route.path.indexOf(':') >= 0
+    // const hasParameter = req.route.path.indexOf(':') >= 0
+    // const path = hasParameter ? req.originalUrl.replace(/\/[^\/]*$/, '') + req.route.path : req.originalUrl
 
-    const path = hasParameter ? req.originalUrl.replace(/\/[^\/]*$/, '') + req.route.path : req.originalUrl
-    console.log(path)
+    const path = req.baseUrl
 
     const requiredPermission = await Permission.findOne({ where: { path }, attributes: ['identifier'] })
-    console.log(requiredPermission)
 
     if (!requiredPermission) next()
 

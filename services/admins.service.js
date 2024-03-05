@@ -38,6 +38,8 @@ class AdminsService {
 
       const updatePermissionDto = _.pick(updateAdminRequestDto, ['identifiers'])
 
+      if (_.isEmpty(updatePermissionDto)) return 'OK'
+
       //* 수정할 유저의 Permissions 습득
       const getPermissionGroups = await this.adminsRepository.findIdentifiersByAdminId(updateAdminDto.id)
       const getIdentifiers = getPermissionGroups.map(permission => permission.Permission.identifier)
