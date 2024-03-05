@@ -91,6 +91,7 @@ module.exports = {
       tags: ['Users'],
       summary: '관리자 삭제',
       description: '관리자 삭제',
+      security: [{ bearerAuth: [] }],
       parameters: [
         {
           name: 'adminId',
