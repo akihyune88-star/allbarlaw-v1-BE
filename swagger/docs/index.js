@@ -1,8 +1,8 @@
-const initialize = require('./auth/initialize')
-const login = require('./auth/login')
-const signup = require('./auth/signup')
-const categories = require('./categories/categories')
-const users = require('./users/users')
+const initialize = require('./admin/auth/initialize')
+const login = require('./admin/auth/login')
+const signup = require('./admin/auth/signup')
+const categories = require('./admin/categories/categories')
+const users = require('./admin/users/users')
 
 module.exports = {
   ...initialize,
