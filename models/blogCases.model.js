@@ -40,6 +40,10 @@ class BlogCase extends Sequelize.Model {
           type: Sequelize.STRING(),
           allowNull: true,
         },
+        publishedAt: {
+          type: Sequelize.DATE(),
+          allowNull: false,
+        },
       },
       {
         sequelize,
