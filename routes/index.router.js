@@ -7,6 +7,7 @@ const tokenValidateMiddleware = require('../middleware/token.validate.middleware
 const permissionValidateMiddleware = require('../middleware/permission.validate.middleware')
 
 const ApiDocs = require('../swagger/index')
+const { fetchBlogContent } = require('../helper/get.blog.content')
 
 function getSwaggerOption() {
   const apiDocs = new ApiDocs()
@@ -23,8 +24,9 @@ router.get('/', (req, res) => {
   return res.sendStatus(200)
 })
 
-router.get('/abc/cba', tokenValidateMiddleware, permissionValidateMiddleware, async (req, res) => {
-  res.status(200).send('maze')
+router.post('/abc/cba', async (req, res) => {
+  const result = await fetchBlogContent(req.body.blogUrl)
+  return res.status(200).json(result)
 })
 
 router.use('/admin', adminRouter)

@@ -15,10 +15,11 @@ const fetchBlogContent = async uri => {
 
   const items = $('div.se-main-container').text()
   const thumbnail = $('meta[property="og:image"]').attr('content')
+  const publishDate = new Date($('.se_publishDate').text())
 
   const content = items.replace(/\n/g, '')
 
-  return { thumbnail, content }
+  return { thumbnail, publishDate, content }
 }
 
 module.exports = { fetchBlogContent }
