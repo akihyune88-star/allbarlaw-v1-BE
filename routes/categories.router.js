@@ -8,9 +8,17 @@ const wrapAsync = require('../helper/wrapAsync')
 const tokenValidateMiddleware = require('../middleware/token.validate.middleware')
 const permissionValidateMiddleware = require('../middleware/permission.validate.middleware')
 
+const { iconUpload } = require('../middleware/image.upload.middleware')
+
 const categoriesController = new CategoriesController()
 
-router.post('/', tokenValidateMiddleware, permissionValidateMiddleware, wrapAsync(categoriesController.createCategory))
+router.post(
+  '/',
+  tokenValidateMiddleware,
+  permissionValidateMiddleware,
+  iconUpload.single('image'),
+  wrapAsync(categoriesController.createCategory),
+)
 router.post(
   '/:categoryId',
   tokenValidateMiddleware,
@@ -22,6 +30,7 @@ router.patch(
   '/:categoryId',
   tokenValidateMiddleware,
   permissionValidateMiddleware,
+  iconUpload.single('image'),
   wrapAsync(categoriesController.updateCategory),
 )
 router.patch(

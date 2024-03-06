@@ -1,6 +1,16 @@
 const axios = require('axios')
 const cheerio = require('cheerio')
 
+const calculateTimeAgo = time => {
+  const hoursAgo = parseInt(time.match(/\d+/)[0], 10)
+
+  const now = new Date()
+
+  const timeAgo = new Date(now.valueOf() - hoursAgo * 60 * 60 * 1000)
+
+  return timeAgo
+}
+
 //* TODO: 썸네일 파싱하기.
 const fetchBlogContent = async uri => {
   const splitedUri = uri.split('/').reverse()
@@ -15,13 +25,15 @@ const fetchBlogContent = async uri => {
 
   const items = $('div.se-main-container').text()
   const thumbnail = $('meta[property="og:image"]').attr('content')
-  const publishDate = new Date($('.se_publishDate').text())
+  const publishDate = $('.se_publishDate').text()
+
+  const date = publishDate.indexOf('시간') >= 0 ? calculateTimeAgo(publishDate) : publishDate
 
   const content = items.replace(/\s+/g, ' ').trim()
 
   // const content = items.replace(/\n/g, '').replace(/ /g, '')
 
-  return { thumbnail, publishDate, content }
+  return { thumbnail, date, content }
 }
 
 module.exports = { fetchBlogContent }

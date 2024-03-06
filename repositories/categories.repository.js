@@ -17,7 +17,7 @@ class CategoriesRepository {
 
   updateCategory = async updateCategoryRequestDto => {
     return this.categoryModel.update(
-      { categoryName: updateCategoryRequestDto.categoryName },
+      { ...updateCategoryRequestDto.body },
       { where: { id: updateCategoryRequestDto.id } },
     )
   }

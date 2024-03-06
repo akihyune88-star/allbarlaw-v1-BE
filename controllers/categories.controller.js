@@ -1,3 +1,5 @@
+const _ = require('lodash')
+
 const {
   categorySchema,
   categoryParamsSchema,
@@ -20,6 +22,8 @@ class CategoriesController {
   createCategory = async (req, res) => {
     const createCategoryRequestDto = await categorySchema.validateAsync(req.body)
 
+    if (!_.isEmpty(req.file)) createCategoryRequestDto.imageUrl = req.file.location
+
     const result = await this.categoriesService.createCategory(createCategoryRequestDto)
 
     res.status(201).json(result)
@@ -27,7 +31,10 @@ class CategoriesController {
 
   updateCategory = async (req, res) => {
     const { categoryId } = await categoryParamsSchema.validateAsync(req.params)
-    const updateCategoryRequestDto = await categorySchema.validateAsync(req.body)
+    const updateCategoryRequestDto = {}
+    updateCategoryRequestDto.body = await categorySchema.validateAsync(req.body)
+
+    if (!_.isEmpty(req.file)) updateCategoryRequestDto.body.imageUrl = req.file.location
 
     updateCategoryRequestDto.id = categoryId
 
