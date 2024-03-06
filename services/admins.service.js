@@ -70,6 +70,7 @@ class AdminsService {
 
         await this.authRepository.destroyPermissionGroup(permissionGroupIdsToDelete)
       }
+      // const updatedAdminData = await this.adminsRepository.findIdentifiersByAdminId(updateAdminDto.id)
 
       await transaction.commit()
       return 'OK'
