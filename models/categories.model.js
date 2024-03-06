@@ -8,6 +8,10 @@ class Category extends Sequelize.Model {
           type: Sequelize.STRING(20),
           allowNull: false,
         },
+        imageUrl: {
+          type: Sequelize.TEXT(),
+          allowNull: true,
+        },
       },
       {
         sequelize,
