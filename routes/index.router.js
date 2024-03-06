@@ -3,11 +3,10 @@ const express = require('express')
 const router = express.Router()
 
 const adminRouter = require('./admin.router')
-const tokenValidateMiddleware = require('../middleware/token.validate.middleware')
-const permissionValidateMiddleware = require('../middleware/permission.validate.middleware')
 
 const ApiDocs = require('../swagger/index')
 const { fetchBlogContent } = require('../helper/get.blog.content')
+const getYoutubeInfo = require('../helper/get.youtube.content')
 
 function getSwaggerOption() {
   const apiDocs = new ApiDocs()
@@ -25,7 +24,7 @@ router.get('/', (req, res) => {
 })
 
 router.post('/abc/cba', async (req, res) => {
-  const result = await fetchBlogContent(req.body.blogUrl)
+  const result = await getYoutubeInfo(req.body.blogUrl)
   return res.status(200).json(result)
 })
 
