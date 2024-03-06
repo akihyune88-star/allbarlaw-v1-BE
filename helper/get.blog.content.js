@@ -17,7 +17,9 @@ const fetchBlogContent = async uri => {
   const thumbnail = $('meta[property="og:image"]').attr('content')
   const publishDate = new Date($('.se_publishDate').text())
 
-  const content = items.replace(/\n/g, '')
+  const content = items.replace(/\s+/g, ' ').trim()
+
+  // const content = items.replace(/\n/g, '').replace(/ /g, '')
 
   return { thumbnail, publishDate, content }
 }
