@@ -49,7 +49,7 @@ class CategoriesController {
 
     const result = await this.categoriesService.deleteCategory(deleteCategoryRequestDto)
 
-    res.status(200).json(result)
+    res.sendStatus(204)
   }
 
   createSubcategory = async (req, res) => {
@@ -79,7 +79,7 @@ class CategoriesController {
 
     const result = await this.categoriesService.deleteSubcategory(deleteSubcategoryRequestDto)
 
-    res.status(200).json(result)
+    res.sendStatus(204)
   }
 }
 

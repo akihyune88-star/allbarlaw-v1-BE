@@ -18,7 +18,8 @@ class CategoriesService {
   }
 
   updateCategory = async updateCategoryRequestDto => {
-    const updatedCategoryData = await this.categoriesRepository.updateCategory(updateCategoryRequestDto)
+    await this.categoriesRepository.updateCategory(updateCategoryRequestDto)
+    const updatedCategoryData = await this.categoriesRepository.findCategoryById(updateCategoryRequestDto.id)
     return updatedCategoryData
   }
 
@@ -33,7 +34,8 @@ class CategoriesService {
   }
 
   updateSubcategory = async updateSubcategoryRequestDto => {
-    const updatedSubcategoryData = await this.categoriesRepository.updateSubcategory(updateSubcategoryRequestDto)
+    await this.categoriesRepository.updateSubcategory(updateSubcategoryRequestDto)
+    const updatedSubcategoryData = this.categoriesRepository.findSubcategoryById(updateSubcategoryRequestDto.id)
     return updatedSubcategoryData
   }
 
