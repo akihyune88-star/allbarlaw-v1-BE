@@ -11,76 +11,58 @@ const getYoutubeChannelInfoById = async url => {
   const handle = splitedUrl[splitedUrl.length - 1]
 
   const youtubeChannelData = await youtube.channels.list({
-    part: ['statistics', 'snippet', 'contentDetails'],
+    part: ['statistics', 'snippet'],
     forHandle: handle,
   })
 
   const { title, description, customUrl } = youtubeChannelData.data.items[0].snippet
   const { subscriberCount } = youtubeChannelData.data.items[0].statistics
-  const playlistId = youtubeChannelData.data.items[0].contentDetails.relatedPlaylists.uploads
+  //   const playlistId = youtubeChannelData.data.items[0].contentDetails.relatedPlaylists.uploads
 
   return {
     title,
-    playlistId,
+    // playlistId,
     channelDescription: description,
     handleName: customUrl,
     subscriberCount,
   }
 }
-const getAllYoutubeVideoIdByPlaylistId = async playlistId => {
-  let nextPageToken = ''
-  const videoIds = []
-  do {
-    const youtubePlaylistData = await youtube.playlistItems.list({
-      part: ['contentDetails'],
-      playlistId,
-      maxResults: 50,
-      pageToken: nextPageToken === 'start' ? null : nextPageToken,
-    })
-    videoIds.push(youtubePlaylistData.data.items.map(item => item.contentDetails.videoId))
-    nextPageToken = youtubePlaylistData.data.nextPageToken
-  } while (nextPageToken)
+// const getAllYoutubeVideoIdByPlaylistId = async playlistId => {
+//   let nextPageToken = ''
+//   const videoIds = []
+//   do {
+//     const youtubePlaylistData = await youtube.playlistItems.list({
+//       part: ['contentDetails'],
+//       playlistId,
+//       maxResults: 50,
+//       pageToken: nextPageToken === 'start' ? null : nextPageToken,
+//     })
+//     videoIds.push(youtubePlaylistData.data.items.map(item => item.contentDetails.videoId))
+//     nextPageToken = youtubePlaylistData.data.nextPageToken
+//   } while (nextPageToken)
 
-  return videoIds
-}
+//   return videoIds
+// }
 
-const getAllYoutubeVideoByVidoeIds = async videoIds => {
-  const result = []
+// const getAllYoutubeVideoByVidoeIds = async videoIds => {
+//   const result = []
 
-  for (let i = 0; i < videoIds.length; i++) {
-    const youtubeVidoesData = await youtube.videos.list({
-      part: ['snippet', 'statistics'],
-      id: videoIds[i].join(','),
-    })
+//   for (let i = 0; i < videoIds.length; i++) {
+//     const youtubeVidoesData = await youtube.videos.list({
+//       part: ['snippet', 'statistics'],
+//       id: videoIds[i].join(','),
+//     })
 
-    youtubeVidoesData.data.items.forEach(item => {
-      result.push({
-        title: item.snippet.title,
-        publishedAt: item.snippet.publishedAt,
-        viewCount: item.statistics.viewCount,
-        likeCount: item.statistics.likeCount || '0',
-      })
-    })
-  }
-  return result
-}
+//     youtubeVidoesData.data.items.forEach(item => {
+//       result.push({
+//         title: item.snippet.title,
+//         publishedAt: item.snippet.publishedAt,
+//         viewCount: item.statistics.viewCount,
+//         likeCount: item.statistics.likeCount || '0',
+//       })
+//     })
+//   }
+//   return result
+// }
 
-const getYoutubeData = async url => {
-  const { title, channelDescription, handleName, subscriberCount, playlistId } = await getYoutubeChannelInfoById(url)
-  const videoIds = await getAllYoutubeVideoIdByPlaylistId(playlistId)
-  const allVideoData = await getAllYoutubeVideoByVidoeIds(videoIds)
-
-  const result = {
-    channelInfo: {
-      title,
-      channelDescription,
-      handleName,
-      subscriberCount,
-    },
-    videoList: allVideoData,
-  }
-
-  return result
-}
-
-module.exports = getYoutubeData
+module.exports = getYoutubeChannelInfoById
