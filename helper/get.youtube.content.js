@@ -80,4 +80,4 @@ const getYoutubeVideoById = async url => {
 //   return result
 // }
 
-module.exports = getYoutubeChannelInfoById
+module.exports = { getYoutubeChannelInfoById, getYoutubeVideoById }
