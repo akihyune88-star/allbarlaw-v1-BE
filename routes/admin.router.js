@@ -1,13 +1,93 @@
 const express = require('express')
 
 const router = express.Router()
+const wrapAsync = require('../helper/wrapAsync')
 
-const authRouter = require('./auth.router')
-const usersRouter = require('./users.router')
-const categoriesRouter = require('./categories.router')
+const tokenValidateMiddleware = require('../middleware/token.validate.middleware')
+const permissionValidateMiddleware = require('../middleware/permission.validate.middleware')
 
-router.use('/auth', authRouter)
-router.use('/users', usersRouter)
-router.use('/categories', categoriesRouter)
+const { iconUpload } = require('../middleware/image.upload.middleware')
+
+const AdminsController = require('../controllers/admins.controller')
+const AuthController = require('../controllers/auth.controller')
+const CategoriesController = require('../controllers/categories.controller')
+
+const authController = new AuthController()
+const categoriesController = new CategoriesController()
+const adminsController = new AdminsController()
+
+router.patch(
+  '/users/:adminId',
+  tokenValidateMiddleware,
+  permissionValidateMiddleware,
+  wrapAsync(adminsController.updateAdmin),
+)
+
+router.get('/users', tokenValidateMiddleware, permissionValidateMiddleware, wrapAsync(adminsController.getAdmins))
+router.delete(
+  '/users/:adminId',
+  tokenValidateMiddleware,
+  permissionValidateMiddleware,
+  wrapAsync(adminsController.deleteAdmin),
+)
+
+router.post(
+  '/categories',
+  tokenValidateMiddleware,
+  permissionValidateMiddleware,
+  iconUpload.single('image'),
+  wrapAsync(categoriesController.createCategory),
+)
+router.post(
+  '/categories/:categoryId',
+  tokenValidateMiddleware,
+  permissionValidateMiddleware,
+  wrapAsync(categoriesController.createSubcategory),
+)
+
+router.patch(
+  '/categories/:categoryId',
+  tokenValidateMiddleware,
+  permissionValidateMiddleware,
+  iconUpload.single('image'),
+  wrapAsync(categoriesController.updateCategory),
+)
+router.patch(
+  '/categories/:categoryId/:subcategoryId',
+  tokenValidateMiddleware,
+  permissionValidateMiddleware,
+  wrapAsync(categoriesController.updateSubcategory),
+)
+
+router.delete(
+  '/categories/:categoryId',
+  tokenValidateMiddleware,
+  permissionValidateMiddleware,
+  wrapAsync(categoriesController.deleteCategory),
+)
+router.delete(
+  '/categories/:categoryId/:subcategoryId',
+  tokenValidateMiddleware,
+  permissionValidateMiddleware,
+  wrapAsync(categoriesController.deleteSubcategory),
+)
+
+router.get(
+  '/categories',
+  tokenValidateMiddleware,
+  permissionValidateMiddleware,
+  wrapAsync(categoriesController.getCategories),
+)
+
+router.post('/auth/login', wrapAsync(authController.login))
+router.post('/auth/signup', wrapAsync(authController.signup))
+router.get(
+  '/auth/initialize',
+  tokenValidateMiddleware,
+  permissionValidateMiddleware,
+  wrapAsync(authController.initialize),
+)
+
+
 
 module.exports = router

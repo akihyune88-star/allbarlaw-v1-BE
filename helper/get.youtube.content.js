@@ -27,6 +27,21 @@ const getYoutubeChannelInfoById = async url => {
     subscriberCount,
   }
 }
+
+const getYoutubeVideoById = async url => {
+  // URL에서 동영상 ID 추출
+  const splitedUrl = url.split('v=')[1]
+  const ampersandPosition = url.split('v=')[1].indexOf('&')
+  const videoId = ampersandPosition !== -1 ? splitedUrl.substring(0, ampersandPosition) : splitedUrl
+
+  const youtubeVideoData = await youtube.videos.list({
+    part: 'snippet',
+    id: videoId,
+  })
+
+  const publishedAt = youtubeVideoData.data.items[0].snippet
+  return { publishedAt }
+}
 // const getAllYoutubeVideoIdByPlaylistId = async playlistId => {
 //   let nextPageToken = ''
 //   const videoIds = []

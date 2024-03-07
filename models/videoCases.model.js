@@ -28,6 +28,10 @@ class VideoCase extends Sequelize.Model {
           type: Sequelize.STRING(30),
           allowNull: true,
         },
+        isCertified: {
+          type: Sequelize.BOOLEAN(),
+          allowNull: false,
+        },
         publishedAt: {
           type: Sequelize.DATE(),
           allowNull: false,
