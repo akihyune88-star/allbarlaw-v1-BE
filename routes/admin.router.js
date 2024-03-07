@@ -88,6 +88,6 @@ router.get(
   wrapAsync(authController.initialize),
 )
 
-
+router.post('/case/video', tokenValidateMiddleware, permissionValidateMiddleware, wrapAsync())
 
 module.exports = router

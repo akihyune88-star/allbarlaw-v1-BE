@@ -47,10 +47,6 @@ class AuthService {
 
       const signupData = await this.authRepository.createAdmin(signupDto, transaction)
 
-      delete signupData.dataValues.password
-      delete signupData.dataValues.createdAt
-      delete signupData.dataValues.updatedAt
-
       const allPermissionIds = await this.authRepository.findAllPermissionIds(permissionDto.identifiers)
 
       const createPermissionGroupsDto = allPermissionIds.map(permission => {
@@ -60,13 +56,13 @@ class AuthService {
         }
       })
 
-      const caretePermissionGroupData = await this.authRepository.bulkCreatePermissionGroup(
-        createPermissionGroupsDto,
-        transaction,
-      )
+      await this.authRepository.bulkCreatePermissionGroup(createPermissionGroupsDto, transaction)
 
       await transaction.commit()
-      return { signupData, caretePermissionGroupData }
+
+      const createdAdminData = await this.authRepository.findAdminPermissionGroup(signupData.id, transaction)
+
+      return createdAdminData
     } catch (err) {
       if (transaction) await transaction.rollback()
       if (err.status === 409) throw new Conflict(err.message)

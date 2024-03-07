@@ -12,6 +12,20 @@ class AuthRepository {
     return this.adminModel.findByPk(id)
   }
 
+  findAdminPermissionGroup = id => {
+    return this.adminModel.findOne({
+      where: { id },
+      attributes: { exclude: ['createdAt', 'updatedAt', 'password'] },
+      include: [
+        {
+          model: this.permissionGroupModel,
+          attributes: { exclude: ['createdAt', 'updatedAt'] },
+          // include: [{ model: this.permissionModel }],
+        },
+      ],
+    })
+  }
+
   createAdmin = (admin, transaction = null) => {
     return this.adminModel.create(admin, { transaction })
   }
@@ -94,7 +108,7 @@ class AuthRepository {
       include: [
         {
           model: this.permissionGroupModel,
-          attributes: { exclude: ['createdAt', 'updatedAt', 'adminId'] },
+          attributes: { exclude: ['createdAt', 'updatedAt'] },
           // include: [{ model: this.permissionModel }],
         },
       ],

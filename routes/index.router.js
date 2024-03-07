@@ -24,7 +24,7 @@ router.get('/', (req, res) => {
 })
 
 router.post('/abc/cba', async (req, res) => {
-  const result = await test(req.body.blogUrl)
+  const result = '123'
   return res.status(200).json(result)
 })
 
