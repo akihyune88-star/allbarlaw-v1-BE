@@ -38,13 +38,25 @@ class AdminsService {
 
       const updatePermissionDto = _.pick(updateAdminRequestDto, ['identifiers'])
 
-      if (_.isEmpty(updatePermissionDto)) return 'OK'
+      if (_.isEmpty(updatePermissionDto)) {
+        await transaction.commit()
+
+        const updatedAdminData = await this.authRepository.findAdminPermissionGroup(updateAdminDto.id)
+
+        return updatedAdminData
+      }
 
       //* 수정할 유저의 Permissions 습득
       const getPermissionGroups = await this.adminsRepository.findIdentifiersByAdminId(updateAdminDto.id)
       const getIdentifiers = getPermissionGroups.map(permission => permission.Permission.identifier)
 
-      if (_.isEqual(updatePermissionDto.identifiers, getIdentifiers)) return 'OK'
+      if (_.isEqual(updatePermissionDto.identifiers, getIdentifiers)) {
+        await transaction.commit()
+
+        const updatedAdminData = await this.authRepository.findAdminPermissionGroup(updateAdminDto.id)
+
+        return updatedAdminData
+      }
 
       const identifierToDuplicate = _.intersection(updatePermissionDto.identifiers, getIdentifiers)
       const identifierToAdd = _.difference(updatePermissionDto.identifiers, identifierToDuplicate)
@@ -73,7 +85,10 @@ class AdminsService {
       // const updatedAdminData = await this.adminsRepository.findIdentifiersByAdminId(updateAdminDto.id)
 
       await transaction.commit()
-      return 'OK'
+
+      const updatedAdminData = await this.authRepository.findAdminPermissionGroup(updateAdminDto.id)
+
+      return updatedAdminData
     } catch (err) {
       if (transaction) await transaction.rollback()
       if (err.status === 409) throw new Conflict(err.message)
