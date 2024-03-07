@@ -154,7 +154,7 @@ module.exports = {
         },
       ],
       responses: {
-        200: {
+        204: {
           description: '대분류 삭제 성공',
         },
         401: {
@@ -245,7 +245,7 @@ module.exports = {
         },
       ],
       responses: {
-        200: {
+        204: {
           description: '소분류 삭제 성공',
         },
         401: {
