@@ -8,7 +8,11 @@ class BlogCase extends Sequelize.Model {
           type: Sequelize.STRING(50),
           allowNull: false,
         },
-        content: {
+        originalContent: {
+          type: Sequelize.TEXT(),
+          allowNull: false,
+        },
+        aiContent: {
           type: Sequelize.TEXT(),
           allowNull: false,
         },
