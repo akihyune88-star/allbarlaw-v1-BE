@@ -26,7 +26,7 @@ const getYoutubeChannelInfoById = async url => {
     // playlistId,
     channelDescription: description,
     handleName: customUrl,
-    subscriberCount,
+    subscriberCount: +subscriberCount,
   }
 }
 

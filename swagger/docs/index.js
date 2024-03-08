@@ -1,13 +1,15 @@
-const initialize = require('./admin/auth/initialize')
-const login = require('./admin/auth/login')
-const signup = require('./admin/auth/signup')
-const categories = require('./admin/categories/categories')
-const users = require('./admin/users/users')
+const admin_auth_initialize = require('./admin/auth/initialize')
+const admin_auth_login = require('./admin/auth/login')
+const admin_auth_signup = require('./admin/auth/signup')
+const admin_categories = require('./admin/categories/categories')
+const admin_users = require('./admin/users/users')
+const admin_cases_video = require('./admin/cases/video')
 
 module.exports = {
-  ...initialize,
-  ...login,
-  ...signup,
-  ...categories,
-  ...users,
+  ...admin_auth_initialize,
+  ...admin_auth_login,
+  ...admin_auth_signup,
+  ...admin_categories,
+  ...admin_users,
+  ...admin_cases_video,
 }

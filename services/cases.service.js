@@ -22,16 +22,16 @@ class CasesService {
 
       const { publishedAt, thumbnails } = await getYoutubeVideoById(createVideoCaseRequestDto.source)
 
-      const { recommendVideoCaseIds } = createVideoCaseRequestDto
+      const { recommendedVideoCaseIds } = createVideoCaseRequestDto
 
-      delete createVideoCaseRequestDto.recommendVideoCaseIds
+      delete createVideoCaseRequestDto.recommendedVideoCaseIds
 
       createVideoCaseRequestDto.publishedAt = publishedAt
       createVideoCaseRequestDto.thumbnail = thumbnails
 
       const createdVideoCaseData = await this.casesRepository.createVideoCase(createVideoCaseRequestDto, transaction)
 
-      const createRecommendRequestDto = recommendVideoCaseIds.map(id => {
+      const createRecommendRequestDto = recommendedVideoCaseIds.map(id => {
         return {
           videoCaseId: createdVideoCaseData.id,
           recommendedVideoCaseId: id,

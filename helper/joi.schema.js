@@ -140,7 +140,7 @@ const channelDescription = joi.string().required().messages({
   'any.required': 'channelDescription 를 입력해 주세요.',
 })
 
-const recommendVideoCaseIds = joi.array().messages({
+const recommendedVideoCaseIds = joi.array().messages({
   'array.base': 'recommendVideoCaseIds 는 arrat 이어야 합니다.',
 })
 
@@ -153,7 +153,7 @@ const videoCaseSchema = joi.object({
   subscriberCount,
   handleName,
   channelDescription,
-  recommendVideoCaseIds,
+  recommendedVideoCaseIds,
 })
 
 module.exports = {
