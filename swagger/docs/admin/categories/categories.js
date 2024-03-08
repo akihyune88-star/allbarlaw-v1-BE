@@ -24,13 +24,20 @@ module.exports = {
       security: [{ bearerAuth: [] }],
       requestBody: {
         content: {
-          'application/json': {
+          'multipart/form-data': {
             schema: {
+              type: 'object',
               properties: {
                 categoryName: {
                   type: 'string',
                   description: '생성할 카테고리의 이름',
                   example: '재산범죄',
+                },
+                image: {
+                  type: 'string',
+                  format: 'binary',
+                  description: '카테고리에 등록할 ICON 파일',
+                  example: '<FILE>',
                 },
               },
             },
@@ -112,13 +119,19 @@ module.exports = {
       ],
       requestBody: {
         content: {
-          'application/json': {
+          'multipart/form-data': {
             schema: {
+              type: 'object',
               properties: {
                 categoryName: {
                   type: 'string',
                   description: '수정할 대분류의 이름',
                   example: '교통사고',
+                },
+                image: {
+                  type: 'string',
+                  format: 'binary',
+                  description: '수정할 ICON FILE',
                 },
               },
             },

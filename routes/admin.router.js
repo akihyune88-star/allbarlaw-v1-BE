@@ -97,4 +97,11 @@ router.post(
   wrapAsync(casesController.createVideoCase),
 )
 
+router.get(
+  '/cases/video/channel',
+  tokenValidateMiddleware,
+  permissionValidateMiddleware,
+  wrapAsync(casesController.getChannelData),
+)
+
 module.exports = router

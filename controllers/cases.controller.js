@@ -1,16 +1,17 @@
 const CasesService = require('../services/cases.service')
 
-const { getYoutubeChannelInfoById } = require('../helper/get.youtube.content')
+const YoutubeHelper = require('../helper/get.youtube.content')
 const { videoCaseSchema } = require('../helper/joi.schema')
 
 class CasesController {
   constructor() {
     this.casesService = new CasesService()
+    this.youtubeHelper = YoutubeHelper
   }
 
   getChannelData = async (req, res) => {
-    const { url } = req.body
-    const result = await getYoutubeChannelInfoById(url)
+    const { url } = req.query
+    const result = await this.youtubeHelper.getYoutubeChannelInfoById(url)
     return res.status(200).json(result)
   }
 
