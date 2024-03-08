@@ -1,0 +1,25 @@
+const CasesService = require('../services/cases.service')
+
+const { getYoutubeChannelInfoById } = require('../helper/get.youtube.content')
+const { videoCaseSchema } = require('../helper/joi.schema')
+
+class CasesController {
+  constructor() {
+    this.casesService = new CasesService()
+  }
+
+  getChannelData = async (req, res) => {
+    const { url } = req.body
+    const result = await getYoutubeChannelInfoById(url)
+    return res.status(200).json(result)
+  }
+
+  createVideoCase = async (req, res) => {
+    const createVideoCaseReqeustDto = await videoCaseSchema.validateAsync(req.body)
+    const result = await this.casesService.createVideoCase(createVideoCaseReqeustDto)
+    return res.status(201).json(result)
+  }
+  // createVideoCaseReqeustDto
+}
+
+module.exports = CasesController

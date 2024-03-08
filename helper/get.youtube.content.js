@@ -1,5 +1,7 @@
 require('dotenv').config()
+const _ = require('lodash')
 const { google } = require('googleapis')
+const { NotFound } = require('./http.exception')
 
 const youtube = google.youtube({
   version: 'v3',
@@ -20,7 +22,7 @@ const getYoutubeChannelInfoById = async url => {
   //   const playlistId = youtubeChannelData.data.items[0].contentDetails.relatedPlaylists.uploads
 
   return {
-    title,
+    channelName: title,
     // playlistId,
     channelDescription: description,
     handleName: customUrl,
@@ -39,8 +41,11 @@ const getYoutubeVideoById = async url => {
     id: videoId,
   })
 
-  const publishedAt = youtubeVideoData.data.items[0].snippet
-  return { publishedAt }
+  if (_.isEmpty(youtubeVideoData.data.items)) throw new NotFound('존재하지 않는 Video 경로 입니다.')
+
+  const { publishedAt } = youtubeVideoData.data.items[0].snippet
+  const thumbnail = youtubeVideoData.data.items[0].snippet.thumbnails.default.url
+  return { publishedAt, thumbnail }
 }
 // const getAllYoutubeVideoIdByPlaylistId = async playlistId => {
 //   let nextPageToken = ''
