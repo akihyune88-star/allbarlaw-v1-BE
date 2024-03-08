@@ -12,8 +12,8 @@ const calculateTimeAgo = time => {
 }
 
 //* TODO: 썸네일 파싱하기.
-const fetchBlogContent = async uri => {
-  const splitedUri = uri.split('/').reverse()
+const fetchBlogContent = async url => {
+  const splitedUri = url.split('/').reverse()
   const logNo = splitedUri[0]
   const blogId = splitedUri[1]
 
@@ -27,13 +27,13 @@ const fetchBlogContent = async uri => {
   const thumbnail = $('meta[property="og:image"]').attr('content')
   const publishDate = $('.se_publishDate').text()
 
-  const date = publishDate.indexOf('시간') >= 0 ? calculateTimeAgo(publishDate) : publishDate
+  const publishedAt = publishDate.indexOf('시간') >= 0 ? calculateTimeAgo(publishDate) : publishDate
 
-  const content = items.replace(/\s+/g, ' ').trim()
+  const originalContent = items.replace(/\s+/g, ' ').trim()
 
   // const content = items.replace(/\n/g, '').replace(/ /g, '')
 
-  return { thumbnail, date, content }
+  return { thumbnail, publishedAt, originalContent, source: url }
 }
 
 module.exports = { fetchBlogContent }

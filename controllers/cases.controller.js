@@ -20,7 +20,18 @@ class CasesController {
     const result = await this.casesService.createVideoCase(createVideoCaseReqeustDto)
     return res.status(201).json(result)
   }
-  // createVideoCaseReqeustDto
+
+  createBlogCase = async (req, res) => {
+    const createBlogCaseReqeustDto = req.body
+    const result = await this.casesService.createBlogCase(createBlogCaseReqeustDto)
+    return res.status(201).json(result)
+  }
+
+  getAISummaryData = async (req, res) => {
+    const { url } = req.query
+    const result = await this.casesService.getAISummaryData(url)
+    return res.status(200).json(result)
+  }
 }
 
 module.exports = CasesController

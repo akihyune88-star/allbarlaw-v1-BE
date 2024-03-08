@@ -104,4 +104,18 @@ router.get(
   wrapAsync(casesController.getChannelData),
 )
 
+router.get(
+  '/cases/blog/ai',
+  tokenValidateMiddleware,
+  permissionValidateMiddleware,
+  wrapAsync(casesController.getAISummaryData),
+)
+
+router.post(
+  '/cases/blog',
+  tokenValidateMiddleware,
+  permissionValidateMiddleware,
+  wrapAsync(casesController.createBlogCase),
+)
+
 module.exports = router
