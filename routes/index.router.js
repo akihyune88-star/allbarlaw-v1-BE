@@ -5,8 +5,6 @@ const router = express.Router()
 const adminRouter = require('./admin.router')
 
 const ApiDocs = require('../swagger/index')
-const { fetchBlogContent } = require('../helper/get.blog.content')
-const test = require('../helper/get.youtube.content')
 
 function getSwaggerOption() {
   const apiDocs = new ApiDocs()
