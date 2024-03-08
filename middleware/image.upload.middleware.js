@@ -17,6 +17,7 @@ const iconUploadStorage = multerS3({
   s3,
   bucket: S3_BUCKET_NAME,
   contentType: multerS3.AUTO_CONTENT_TYPE,
+  acl: 'public-read', //* FIXME: Cloud Front 도임후 삭제
   //   metadata(req, file, cb) {
   //     cb(null, { fieldName: file.fieldName })
   //   },

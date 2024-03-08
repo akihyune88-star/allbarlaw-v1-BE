@@ -17,6 +17,8 @@ const getYoutubeChannelInfoById = async url => {
     forHandle: handle,
   })
 
+  if (_.isEmpty(youtubeChannelData.data.items)) throw new NotFound('존재하지 않는 Channel 입니다.')
+
   const { title, description, customUrl } = youtubeChannelData.data.items[0].snippet
   const { subscriberCount } = youtubeChannelData.data.items[0].statistics
   //   const playlistId = youtubeChannelData.data.items[0].contentDetails.relatedPlaylists.uploads

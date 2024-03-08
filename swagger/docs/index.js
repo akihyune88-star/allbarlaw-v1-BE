@@ -1,9 +1,11 @@
+/* eslint-disable camelcase */
 const admin_auth_initialize = require('./admin/auth/initialize')
 const admin_auth_login = require('./admin/auth/login')
 const admin_auth_signup = require('./admin/auth/signup')
 const admin_categories = require('./admin/categories/categories')
 const admin_users = require('./admin/users/users')
 const admin_cases_video = require('./admin/cases/video')
+const admin_cases_video_channel = require('./admin/cases/video/channel')
 
 module.exports = {
   ...admin_auth_initialize,
@@ -12,4 +14,5 @@ module.exports = {
   ...admin_categories,
   ...admin_users,
   ...admin_cases_video,
+  ...admin_cases_video_channel,
 }
