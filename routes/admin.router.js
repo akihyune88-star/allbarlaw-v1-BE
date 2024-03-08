@@ -11,10 +11,12 @@ const { iconUpload } = require('../middleware/image.upload.middleware')
 const AdminsController = require('../controllers/admins.controller')
 const AuthController = require('../controllers/auth.controller')
 const CategoriesController = require('../controllers/categories.controller')
+const CasesController = require('../controllers/cases.controller')
 
 const authController = new AuthController()
 const categoriesController = new CategoriesController()
 const adminsController = new AdminsController()
+const casesController = new CasesController()
 
 router.patch(
   '/users/:adminId',
@@ -88,6 +90,11 @@ router.get(
   wrapAsync(authController.initialize),
 )
 
-router.post('/case/video', tokenValidateMiddleware, permissionValidateMiddleware, wrapAsync())
+router.post(
+  '/cases/video',
+  tokenValidateMiddleware,
+  permissionValidateMiddleware,
+  wrapAsync(casesController.createVideoCase),
+)
 
 module.exports = router

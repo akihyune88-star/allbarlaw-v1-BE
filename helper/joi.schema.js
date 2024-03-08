@@ -102,6 +102,60 @@ const subcategorySchema = joi.object({ subcategoryName })
 
 const subcategoryParamsSchema = joi.object({ categoryId, subcategoryId })
 
+//* 영상 사례
+//* subcategoryId, isCertified, title, source, channelName, subscriberCount, handleName, channelDescription
+
+const isCertified = joi.boolean().required().messages({
+  'boolean.base': 'isCertified 는 boolean 이어야 합니다.',
+  'any.required': 'isCertified 를 입력해 주세요.',
+})
+
+const title = joi.string().required().messages({
+  'string.base': 'title 은 string 이어야 합니다.',
+  'any.required': 'title 를 입력해 주세요.',
+})
+
+const source = joi.string().required().messages({
+  'string.base': 'source 는 string 이어야 합니다.',
+  'any.required': 'source 를 입력해 주세요.',
+})
+
+const channelName = joi.string().required().messages({
+  'string.base': 'channelName 은 string 이어야 합니다.',
+  'any.required': 'channelName 를 입력해 주세요.',
+})
+
+const subscriberCount = joi.number().required().messages({
+  'number.base': 'subscriberCount 는 number 이어야 합니다.',
+  'any.required': 'subscriberCount 를 입력해 주세요.',
+})
+
+const handleName = joi.string().required().messages({
+  'string.base': 'handleName 은 stirng 이어야 합니다.',
+  'any.required': 'handleName 를 입력해 주세요.',
+})
+
+const channelDescription = joi.string().required().messages({
+  'string.base': 'channelDescription 은 string 이어야 합니다.',
+  'any.required': 'channelDescription 를 입력해 주세요.',
+})
+
+const recommendVideoCaseIds = joi.array().messages({
+  'array.base': 'recommendVideoCaseIds 는 arrat 이어야 합니다.',
+})
+
+const videoCaseSchema = joi.object({
+  subcategoryId,
+  isCertified,
+  title,
+  source,
+  channelName,
+  subscriberCount,
+  handleName,
+  channelDescription,
+  recommendVideoCaseIds,
+})
+
 module.exports = {
   signupSchema,
   loginSchema,
@@ -111,4 +165,5 @@ module.exports = {
   subcategorySchema,
   subcategoryParamsSchema,
   adminParamsSchema,
+  videoCaseSchema,
 }
