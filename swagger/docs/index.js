@@ -9,6 +9,7 @@ const admin_cases_video_channel = require('./admin/cases/video/channel')
 const admin_cases_blog_ai = require('./admin/cases/blog/ai')
 const admin_cases_blog = require('./admin/cases/blog')
 const initialize = require('./initialize')
+const categories_blog = require('./categories/blog')
 
 module.exports = {
   ...admin_auth_initialize,
@@ -21,4 +22,5 @@ module.exports = {
   ...admin_cases_blog_ai,
   ...admin_cases_blog,
   ...initialize,
+  ...categories_blog,
 }
