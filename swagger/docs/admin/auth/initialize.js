@@ -1,7 +1,7 @@
 module.exports = {
   '/admin/auth/initialize': {
     get: {
-      tags: ['Auth'],
+      tags: ['Admin'],
       summary: '초기 데이터 세팅',
       description: '초기 데이터 세팅',
       security: [{ bearerAuth: [] }],

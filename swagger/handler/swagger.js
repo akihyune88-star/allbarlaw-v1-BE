@@ -8,12 +8,12 @@ const swaggerInfo = {
 
 const swaggerTags = [
   {
-    name: 'Auth',
-    description: '인증 관련 API',
+    name: 'Admin',
+    description: '관리자 페이지 API',
   },
   {
-    name: 'Categories',
-    description: '대분류/소분류 관련 API',
+    name: 'User',
+    description: '유저 페이지 API',
   },
 ]
 

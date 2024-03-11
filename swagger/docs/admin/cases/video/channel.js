@@ -1,7 +1,7 @@
 module.exports = {
   '/admin/cases/video/channel': {
     get: {
-      tags: ['Cases'],
+      tags: ['Admin'],
       summary: 'Youtube Channel 데이터 조회',
       description: 'Youtube Channel 데이터 조회',
       security: [{ bearerAuth: [] }],

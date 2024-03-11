@@ -1,7 +1,7 @@
 module.exports = {
   '/admin/auth/signup': {
     post: {
-      tags: ['Auth'],
+      tags: ['Admin'],
       summary: '관리자 회원 가입',
       description: '관리자 회원 가입 (account, password, name, email, enabled, roleid)',
       requestBody: {
