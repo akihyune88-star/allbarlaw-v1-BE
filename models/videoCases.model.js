@@ -12,6 +12,10 @@ class VideoCase extends Sequelize.Model {
           type: Sequelize.TEXT(),
           allowNull: false,
         },
+        thumbnail: {
+          type: Sequelize.TEXT(),
+          allowNull: false,
+        },
         channelName: {
           type: Sequelize.TEXT(),
           allowNull: false,
@@ -25,12 +29,17 @@ class VideoCase extends Sequelize.Model {
           allowNull: false,
         },
         channelDescription: {
-          type: Sequelize.STRING(30),
+          type: Sequelize.TEXT(),
           allowNull: true,
         },
         isCertified: {
           type: Sequelize.BOOLEAN(),
           allowNull: false,
+        },
+        likesCount: {
+          type: Sequelize.INTEGER(),
+          allowNull: false,
+          defaultValue: 0,
         },
         publishedAt: {
           type: Sequelize.DATE(),
@@ -52,10 +61,10 @@ class VideoCase extends Sequelize.Model {
 
   static associate(db) {
     db.VideoCase.belongsTo(db.Subcategory, { foreignKey: 'subcategoryId', allowNull: true, onDelete: 'SET NULL' })
-    db.VideoCase.hasMany(db.Tag, { foreignKey: 'blogCaseId' })
-    db.VideoCase.hasMany(db.BlogCaseLike, { foreignKey: 'blogCaseId' })
-    db.VideoCase.hasMany(db.BlogCaseView, { foreignKey: 'blogCaseId' })
-    db.VideoCase.hasOne(db.BlogCaseIndex, { foreignKey: 'blogCaseId' })
+    db.VideoCase.hasMany(db.Tag, { foreignKey: 'videoCaseId' })
+    db.VideoCase.hasMany(db.VideoCaseLike, { foreignKey: 'videoCaseId' })
+    db.VideoCase.hasMany(db.VideoCaseView, { foreignKey: 'videoCaseId' })
+    db.VideoCase.hasOne(db.VideoCaseIndex, { foreignKey: 'videoCaseId' })
     db.VideoCase.hasMany(db.RecommendedVideoCase, { as: 'Recommentdations', foreignKey: 'videoCaseId' })
   }
 }

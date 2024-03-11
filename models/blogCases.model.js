@@ -48,6 +48,11 @@ class BlogCase extends Sequelize.Model {
           type: Sequelize.BOOLEAN(),
           allowNull: false,
         },
+        likesCount: {
+          type: Sequelize.INTEGER(),
+          allowNull: false,
+          defaultValue: 0,
+        },
         publishedAt: {
           type: Sequelize.DATE(),
           allowNull: false,

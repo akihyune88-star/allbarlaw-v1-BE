@@ -16,21 +16,22 @@ class CasesService {
     this.fetchBlogContent = fetchBlogContent
   }
 
+  //* Admin Page
   createVideoCase = async createVideoCaseRequestDto => {
     const transaction = await sequelize.transaction()
     try {
-      const hasVideoCase = await this.casesRepository.findVideoCaseBySource(createVideoCaseRequestDto.source)
+      // const hasVideoCase = await this.casesRepository.findVideoCaseBySource(createVideoCaseRequestDto.source)
 
-      if (hasVideoCase) throw new Conflict('이미 존재하는 영상입니다.')
+      // if (hasVideoCase) throw new Conflict('이미 존재하는 영상입니다.')
 
-      const { publishedAt, thumbnails } = await getYoutubeVideoById(createVideoCaseRequestDto.source)
+      const { publishedAt, thumbnail } = await getYoutubeVideoById(createVideoCaseRequestDto.source)
 
       const { recommendedVideoCaseIds } = createVideoCaseRequestDto
 
       delete createVideoCaseRequestDto.recommendedVideoCaseIds
 
       createVideoCaseRequestDto.publishedAt = publishedAt
-      createVideoCaseRequestDto.thumbnail = thumbnails
+      createVideoCaseRequestDto.thumbnail = thumbnail
 
       const createdVideoCaseData = await this.casesRepository.createVideoCase(createVideoCaseRequestDto, transaction)
 
@@ -61,8 +62,9 @@ class CasesService {
     const blogContent = await this.fetchBlogContent(url)
     // AI 요약
 
-    const aiContent = '요약된 블로그 본문입니다.'
-    const tags = ['tag1', 'tag2', 'tag3', 'tag4']
+    const aiContent =
+      '보이스피싱 하위 조직원들에 대한 형량은 정부 지침 및 대검찰청 가이드라인에 따라 계속 늘어나고 있고, 구속율과 실형 선고율도 급속히높아졌는데요. 오늘은 바로 이 보이스피싱 인출책에 대하여 검찰 단계에서부터 기소를 막은, 3개가 보이스피싱 하위 조직원들에 대한 형량은 정부 지침 및 대검찰청 가이드라인에 따라 계속 늘어나고 있고, 구속율과 실형 선고율도 급속히높아졌는데요. 오늘은 바로 이 보이스피싱 인출책에 대하여 검찰 단계에서부터 기소를 막은, 3개가'
+    const tags = ['경찰', '고소', '공범', '대포통장', '보이스피싱', '사기', '신고', '은행']
 
     return { aiContent, tags, ...blogContent }
   }
@@ -71,9 +73,9 @@ class CasesService {
     const transaction = await sequelize.transaction()
 
     try {
-      const hasBlogCase = await this.casesRepository.findBlogCaseBySource(createBlogCaseReqeustDto.source)
+      // const hasBlogCase = await this.casesRepository.findBlogCaseBySource(createBlogCaseReqeustDto.source)
 
-      if (hasBlogCase) throw new Conflict('이미 존재하는 블로그입니다.')
+      // if (hasBlogCase) throw new Conflict('이미 존재하는 블로그입니다.')
 
       const { tags } = createBlogCaseReqeustDto
       delete createBlogCaseReqeustDto.tags
@@ -100,6 +102,8 @@ class CasesService {
       throw new InternalServerError(err.message)
     }
   }
+
+  //* UserPage
 }
 
 module.exports = CasesService
