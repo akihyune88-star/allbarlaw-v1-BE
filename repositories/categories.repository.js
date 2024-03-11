@@ -1,7 +1,22 @@
+const { literal } = require('sequelize')
+
 class CategoriesRepository {
-  constructor(CategoryModel, SubcategoryModel) {
+  constructor(
+    CategoryModel,
+    SubcategoryModel,
+    BlogCaseModel,
+    BlogCaseLikeModel,
+    VideoCaseModel,
+    VideoCaseLikeModel,
+    TagModel,
+  ) {
     this.categoryModel = CategoryModel
     this.subcategoryModel = SubcategoryModel
+    this.blogCaseModel = BlogCaseModel
+    this.blogCaseLikeModel = BlogCaseLikeModel
+    this.videoCaseModel = VideoCaseModel
+    this.videoCaseLikeModel = VideoCaseLikeModel
+    this.tagModel = TagModel
   }
 
   getCategories = () => {
@@ -48,6 +63,96 @@ class CategoriesRepository {
   deleteSubcategory = deleteSubcategoryRequestDto => {
     return this.subcategoryModel.destroy({
       where: { id: deleteSubcategoryRequestDto.subcategoryId, categoryId: deleteSubcategoryRequestDto.categoryId },
+    })
+  }
+
+  //* User Page
+
+  getBlogCasesCount = () => {
+    return this.blogCaseModel.count()
+  }
+
+  getSubcategoryTags = getBlogCasesRequestDto => {
+    return this.subcategoryModel.findOne({
+      where: {
+        id: getBlogCasesRequestDto.subcategoryId,
+      },
+      attributes: { exclude: ['createdAt', 'updatedAt'] },
+      include: [
+        { model: this.blogCaseModel, attributes: ['id'], include: [{ model: this.tagModel, attributes: ['tagName'] }] },
+      ],
+    })
+  }
+
+  getPickBlogCases = ip => {
+    return this.blogCaseModel.findAll({
+      limit: 3,
+      include: [
+        { model: this.blogCaseLikeModel, where: { ip }, required: false },
+        {
+          model: this.subcategoryModel,
+          attributes: { exclude: ['createdAt', 'updatedAt'] },
+          include: [{ model: this.categoryModel, attributes: { exclude: ['createdAt', 'updatedAt', 'imgUrl'] } }],
+        },
+      ],
+      attributes: {
+        include: [
+          [
+            literal(
+              `(SELECT COUNT(*) FROM BlogCaseLike WHERE BlogCaseLike.blogCaseId = BlogCase.id AND BlogCaseLike.ip = '${ip}')`,
+            ),
+            'isLiked',
+          ],
+        ],
+        exclude: [
+          'createdAt',
+          'updatedAt',
+          'originalContent',
+          'lawfirmName',
+          'lawyerName',
+          'lawyerEmail',
+          'lawyerContact',
+          'compleate',
+          'source',
+        ],
+      },
+    })
+  }
+
+  getBlogCasesByCursor = getBlogCasesRequestDto => {
+    return this.blogCaseModel.findAll({
+      where: getBlogCasesRequestDto.whereClause,
+      limit: 5,
+      include: [
+        { model: this.blogCaseLikeModel, where: { ip: getBlogCasesRequestDto.ip }, required: false },
+        {
+          model: this.subcategoryModel,
+          attributes: { exclude: ['createdAt', 'updatedAt'] },
+          include: [{ model: this.categoryModel, attributes: { exclude: ['createdAt', 'updatedAt', 'imgUrl'] } }],
+        },
+      ],
+      attributes: {
+        include: [
+          [
+            literal(
+              `(SELECT COUNT(*) FROM BlogCaseLike WHERE BlogCaseLike.blogCaseId = BlogCase.id AND BlogCaseLike.ip = '${getBlogCasesRequestDto.ip}')`,
+            ),
+            'isLiked',
+          ],
+        ],
+        exclude: [
+          'createdAt',
+          'updatedAt',
+          'originalContent',
+          'lawfirmName',
+          'lawyerName',
+          'lawyerEmail',
+          'lawyerContact',
+          'compleate',
+          'source',
+        ],
+      },
+      order: getBlogCasesRequestDto.order,
     })
   }
 }
