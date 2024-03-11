@@ -5,6 +5,7 @@ const { Op, or } = require('sequelize')
 const CategoriesRepository = require('../repositories/categories.repository')
 
 const { Category, Subcategory, BlogCase, BlogCaseLike, VideoCase, VideoCaseLike, Tag } = require('../models')
+const { processingBlogCases } = require('../helper/cases.helper')
 
 class CategoriesService {
   constructor() {
@@ -112,7 +113,7 @@ class CategoriesService {
     } else if (getBlogCasesRequestDto.sort && !getBlogCasesRequestDto.cursor && !getBlogCasesRequestDto.cursorId) {
       whereClause = { subcategoryId: getBlogCasesRequestDto.subcategoryId }
       const getSubcategoryTagsData = await this.categoriesRepository.getSubcategoryTags(getBlogCasesRequestDto)
-      const pickCases = await this.categoriesRepository.getPickBlogCases(getBlogCasesRequestDto.ip)
+      const getPickBlogCasesData = await this.categoriesRepository.getPickBlogCases(getBlogCasesRequestDto.ip)
       const getBlogCasesData = await this.categoriesRepository.getBlogCasesByCursor(getBlogCasesRequestDto)
       const blogCaseCount = await this.categoriesRepository.getBlogCasesCount()
 
@@ -120,12 +121,16 @@ class CategoriesService {
         getSubcategoryTagsData.BlogCases.map(blogCase => blogCase.Tags.map(tag => tag.tagName)).flat(),
       )
 
+      const pickCases = processingBlogCases(getPickBlogCasesData)
+
+      const blogCases = processingBlogCases(getBlogCasesData)
+
       delete getSubcategoryTagsData.dataValues.BlogCases
 
       getSubcategoryTagsData.dataValues.blogCaseCount = blogCaseCount
       getSubcategoryTagsData.dataValues.tags = tags
       getSubcategoryTagsData.dataValues.pickCases = pickCases
-      getSubcategoryTagsData.dataValues.blogCases = getBlogCasesData
+      getSubcategoryTagsData.dataValues.blogCases = blogCases
 
       return getSubcategoryTagsData
     }
@@ -135,7 +140,9 @@ class CategoriesService {
 
     const getBlogCasesData = await this.categoriesRepository.getBlogCasesByCursor(getBlogCasesRequestDto)
 
-    return getBlogCasesData
+    const blogCases = processingBlogCases(getBlogCasesData)
+
+    return blogCases
   }
 }
 
