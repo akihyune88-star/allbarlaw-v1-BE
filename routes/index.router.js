@@ -3,6 +3,7 @@ const express = require('express')
 const router = express.Router()
 
 const adminRouter = require('./admin.router')
+const userRouter = require('./user.router')
 
 const ApiDocs = require('../swagger/index')
 
@@ -27,5 +28,6 @@ router.post('/abc/cba', async (req, res) => {
 })
 
 router.use('/admin', adminRouter)
+router.use('/', userRouter)
 
 module.exports = router

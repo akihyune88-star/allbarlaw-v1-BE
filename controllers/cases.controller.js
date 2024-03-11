@@ -9,6 +9,7 @@ class CasesController {
     this.youtubeHelper = YoutubeHelper
   }
 
+  //* Admin Pages
   getChannelData = async (req, res) => {
     const { url } = req.query
     const result = await this.youtubeHelper.getYoutubeChannelInfoById(url)
@@ -30,6 +31,12 @@ class CasesController {
   getAISummaryData = async (req, res) => {
     const { url } = req.query
     const result = await this.casesService.getAISummaryData(url)
+    return res.status(200).json(result)
+  }
+
+  //* User Pages
+  getInitializeData = async (req, res) => {
+    const result = await this.casesService.getInitializeData()
     return res.status(200).json(result)
   }
 }
