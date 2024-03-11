@@ -1,4 +1,4 @@
-const { literal } = require('sequelize')
+const { literal, Op } = require('sequelize')
 
 class CategoriesRepository {
   constructor(
@@ -68,8 +68,8 @@ class CategoriesRepository {
 
   //* User Page
 
-  getBlogCasesCount = () => {
-    return this.blogCaseModel.count()
+  getBlogCasesCount = subcategoryId => {
+    return this.blogCaseModel.count({ where: { subcategoryId } })
   }
 
   getSubcategoryTags = getBlogCasesRequestDto => {
@@ -122,6 +122,11 @@ class CategoriesRepository {
   getBlogCasesByCursor = getBlogCasesRequestDto => {
     return this.blogCaseModel.findAll({
       where: getBlogCasesRequestDto.whereClause,
+      // where: {
+      //   viewCount: getBlogCasesRequestDto.cursor,
+      //   id: { [Op.lt]: +getBlogCasesRequestDto.cursorId },
+      //   subcategoryId: 1,
+      // },
       limit: 5,
       include: [
         { model: this.blogCaseLikeModel, where: { ip: getBlogCasesRequestDto.ip }, required: false },

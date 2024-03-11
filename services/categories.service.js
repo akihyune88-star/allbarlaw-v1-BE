@@ -60,27 +60,6 @@ class CategoriesService {
   //* User Page
 
   getBlogCases = async getBlogCasesRequestDto => {
-    // const getPosts = async (cursor, limit = 10, sortBy = 'createdAt') => {
-    //   const whereClause = cursor ? { [sortBy]: { [Sequelize.Op.lt]: cursor } } : undefined;
-    //   const order = sortBy === 'likes' ? [[Sequelize.literal('likesCount'), 'DESC']] : [[sortBy, 'DESC']];
-
-    //   const posts = await Post.findAll({
-    //     where: whereClause,
-    //     limit,
-    //     order,
-    //     include: [
-    //       // 좋아요 수를 계산하기 위한 가상 컬럼을 여기에 포함할 수 있습니다.
-    //     ]
-    //   });
-
-    //   return posts;
-    // };
-
-    // whereCondition = Sequelize.or(
-    //   {likesCount: { [Sequelize.Op.lt]: cursor }},
-    //   {likesCount: cursor, id: { [Sequelize.Op.lt]: cursorId }}
-    // );
-
     getBlogCasesRequestDto.sort = getBlogCasesRequestDto.sort === 'latest' ? 'publishedAt' : getBlogCasesRequestDto.sort
 
     const sortMap = {
@@ -90,6 +69,8 @@ class CategoriesService {
     }
 
     const order = [sortMap[getBlogCasesRequestDto.sort], ['id', 'DESC']]
+
+    getBlogCasesRequestDto.order = order
 
     let whereClause
 
@@ -115,7 +96,10 @@ class CategoriesService {
       const getSubcategoryTagsData = await this.categoriesRepository.getSubcategoryTags(getBlogCasesRequestDto)
       const getPickBlogCasesData = await this.categoriesRepository.getPickBlogCases(getBlogCasesRequestDto.ip)
       const getBlogCasesData = await this.categoriesRepository.getBlogCasesByCursor(getBlogCasesRequestDto)
-      const blogCaseCount = await this.categoriesRepository.getBlogCasesCount()
+      const blogCaseCount = await this.categoriesRepository.getBlogCasesCount(getBlogCasesRequestDto.subcategoryId)
+
+      const nextCursor = getBlogCasesData[getBlogCasesData.length - 1][getBlogCasesRequestDto.sort]
+      const nextCursorId = getBlogCasesData[getBlogCasesData.length - 1].id
 
       const tags = _.uniq(
         getSubcategoryTagsData.BlogCases.map(blogCase => blogCase.Tags.map(tag => tag.tagName)).flat(),
@@ -131,6 +115,8 @@ class CategoriesService {
         getBlogCasesRequestDto.sort === 'publishedAt' ? 'latest' : getBlogCasesRequestDto.sort
 
       getSubcategoryTagsData.dataValues.blogCaseCount = blogCaseCount
+      getSubcategoryTagsData.dataValues.nextCursor = nextCursor
+      getSubcategoryTagsData.dataValues.nextCursorId = nextCursorId
       getSubcategoryTagsData.dataValues.tags = tags
       getSubcategoryTagsData.dataValues.pickCases = pickCases
       getSubcategoryTagsData.dataValues.blogCases = blogCases
@@ -139,13 +125,16 @@ class CategoriesService {
     }
 
     getBlogCasesRequestDto.whereClause = whereClause
-    getBlogCasesRequestDto.order = order
 
     const getBlogCasesData = await this.categoriesRepository.getBlogCasesByCursor(getBlogCasesRequestDto)
 
+    const nextCursor =
+      getBlogCasesData.length !== 0 ? getBlogCasesData[getBlogCasesData.length - 1][getBlogCasesRequestDto.sort] : null
+    const nextCursorId = getBlogCasesData.length !== 0 ? getBlogCasesData[getBlogCasesData.length - 1].id : null
+
     const blogCases = processingBlogCases(getBlogCasesData)
 
-    return blogCases
+    return { nextCursor, nextCursorId, blogCases }
   }
 }
 
