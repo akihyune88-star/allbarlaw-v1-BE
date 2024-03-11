@@ -53,6 +53,11 @@ class BlogCase extends Sequelize.Model {
           allowNull: false,
           defaultValue: 0,
         },
+        viewCount: {
+          type: Sequelize.INTEGER(),
+          allowNull: false,
+          defaultValue: 0,
+        },
         publishedAt: {
           type: Sequelize.DATE(),
           allowNull: false,
