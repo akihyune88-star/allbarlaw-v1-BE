@@ -30,10 +30,10 @@ const swaggerSecurityDefinitions = {
 const swaggerProduces = ['application/json']
 
 const swaggerServers = [
-  {
-    url: 'http://localhost:3000',
-    description: '로컬 서버',
-  },
+  // {
+  //   url: 'http://localhost:3000',
+  //   description: '로컬 서버',
+  // },
 ]
 
 const swaggerSecurityScheme = {
