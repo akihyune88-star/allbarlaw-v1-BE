@@ -127,6 +127,9 @@ class CategoriesService {
 
       delete getSubcategoryTagsData.dataValues.BlogCases
 
+      getSubcategoryTagsData.dataValues.sortedBy =
+        getBlogCasesRequestDto.sort === 'publishedAt' ? 'latest' : getBlogCasesRequestDto.sort
+
       getSubcategoryTagsData.dataValues.blogCaseCount = blogCaseCount
       getSubcategoryTagsData.dataValues.tags = tags
       getSubcategoryTagsData.dataValues.pickCases = pickCases
