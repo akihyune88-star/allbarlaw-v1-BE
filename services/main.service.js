@@ -20,6 +20,11 @@ class MainService {
     //* 5개
     const getVideoCases = await this.mainRepository.getVideoCases(ip)
 
+    categories.forEach(category => {
+      category.dataValues.subcategories = category.dataValues.Subcategories
+      delete category.dataValues.Subcategories
+    })
+
     const legalCases = getLegalCases.map(legalCase => {
       return {
         id: legalCase.id,
