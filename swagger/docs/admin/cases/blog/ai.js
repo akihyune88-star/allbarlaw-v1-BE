@@ -1,7 +1,7 @@
 module.exports = {
   '/admin/cases/blog/ai': {
     get: {
-      tags: ['Cases'],
+      tags: ['Admin'],
       summary: 'Blog 내용 AI 요약(임시 목데이터가 들어감)',
       description: 'Blog 내용 AI 요약(임시 목데이터가 들어감)',
       security: [{ bearerAuth: [] }],

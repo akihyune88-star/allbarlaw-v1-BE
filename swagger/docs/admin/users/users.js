@@ -1,7 +1,7 @@
 module.exports = {
   '/admin/users': {
     get: {
-      tags: ['Users'],
+      tags: ['Admin'],
       summary: '관리자 리스트 조회',
       description: '관리자 리스트 조회',
       security: [{ bearerAuth: [] }],
@@ -14,7 +14,7 @@ module.exports = {
   },
   '/admin/users/{adminId}': {
     patch: {
-      tags: ['Users'],
+      tags: ['Admin'],
       summary: '관리자 수정',
       description:
         '관리자 수정 (account, password, email, name, enabled, identifiers, roleId) \n 모든 값은 필수값이 아닙니다. 수정할 값만 넣어도 됩니다.',
@@ -88,7 +88,7 @@ module.exports = {
       },
     },
     delete: {
-      tags: ['Users'],
+      tags: ['Admin'],
       summary: '관리자 삭제',
       description: '관리자 삭제',
       security: [{ bearerAuth: [] }],

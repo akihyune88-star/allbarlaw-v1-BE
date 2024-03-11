@@ -1,7 +1,7 @@
 module.exports = {
   '/admin/categories': {
     get: {
-      tags: ['Categories'],
+      tags: ['Admin'],
       summary: '대분류/소분류 조회',
       description: '대분류/소분류 조회',
       security: [{ bearerAuth: [] }],
@@ -18,7 +18,7 @@ module.exports = {
       },
     },
     post: {
-      tags: ['Categories'],
+      tags: ['Admin'],
       summary: '대분류 생성',
       description: '대분류 생성(categoryName)',
       security: [{ bearerAuth: [] }],
@@ -59,7 +59,7 @@ module.exports = {
   },
   '/admin/categories/{categoryId}': {
     post: {
-      tags: ['Categories'],
+      tags: ['Admin'],
       summary: '소분류 생성',
       description: '소분류 생성 (subCategoryName)',
       security: [{ bearerAuth: [] }],
@@ -102,7 +102,7 @@ module.exports = {
       },
     },
     patch: {
-      tags: ['Categories'],
+      tags: ['Admin'],
       summary: '대분류 수정',
       description: '대분류 수정(subcategoryName)',
       security: [{ bearerAuth: [] }],
@@ -151,7 +151,7 @@ module.exports = {
       },
     },
     delete: {
-      tags: ['Categories'],
+      tags: ['Admin'],
       summary: '대분류 삭제',
       description: '대분류 삭제',
       security: [{ bearerAuth: [] }],
@@ -181,7 +181,7 @@ module.exports = {
   },
   '/admin/categories/{categoryId}/{subcategoryId}': {
     patch: {
-      tags: ['Categories'],
+      tags: ['Admin'],
       summary: '소분류 수정',
       description: '소분류 수정',
       security: [{ bearerAuth: [] }],
@@ -233,7 +233,7 @@ module.exports = {
       },
     },
     delete: {
-      tags: ['Categories'],
+      tags: ['Admin'],
       summary: '소분류 삭제',
       description: '소분류 삭제',
       security: [{ bearerAuth: [] }],

@@ -1,7 +1,7 @@
 module.exports = {
   '/admin/cases/video': {
     post: {
-      tags: ['Cases'],
+      tags: ['Admin'],
       summary: '영상 사례 등록',
       description: '영상 사례 등록',
       security: [{ bearerAuth: [] }],
