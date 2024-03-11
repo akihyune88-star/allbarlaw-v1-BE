@@ -16,7 +16,7 @@ class CategoriesController {
   getCategories = async (req, res) => {
     const result = await this.categoriesService.getCategories()
 
-    res.status(200).json(result)
+    return res.status(200).json(result)
   }
 
   createCategory = async (req, res) => {
@@ -26,7 +26,7 @@ class CategoriesController {
 
     const result = await this.categoriesService.createCategory(createCategoryRequestDto)
 
-    res.status(201).json(result)
+    return res.status(201).json(result)
   }
 
   updateCategory = async (req, res) => {
@@ -40,7 +40,7 @@ class CategoriesController {
 
     const result = await this.categoriesService.updateCategory(updateCategoryRequestDto)
 
-    res.status(200).json(result)
+    return res.status(200).json(result)
   }
 
   deleteCategory = async (req, res) => {
@@ -49,7 +49,7 @@ class CategoriesController {
 
     const result = await this.categoriesService.deleteCategory(deleteCategoryRequestDto)
 
-    res.sendStatus(204)
+    return res.sendStatus(204)
   }
 
   createSubcategory = async (req, res) => {
@@ -59,7 +59,7 @@ class CategoriesController {
 
     const result = await this.categoriesService.createSubcategory(createSubcategoryRequestDto)
 
-    res.status(201).json(result)
+    return res.status(201).json(result)
   }
 
   updateSubcategory = async (req, res) => {
@@ -71,7 +71,7 @@ class CategoriesController {
 
     const result = await this.categoriesService.updateSubcategory(updateSubcategoryRequestDto)
 
-    res.status(200).json(result)
+    return res.status(200).json(result)
   }
 
   deleteSubcategory = async (req, res) => {
@@ -79,7 +79,26 @@ class CategoriesController {
 
     const result = await this.categoriesService.deleteSubcategory(deleteSubcategoryRequestDto)
 
-    res.sendStatus(204)
+    return res.sendStatus(204)
+  }
+
+  //* UserPage
+  getBlogCases = async (req, res) => {
+    const { subcategoryId } = req.params
+    const { sort, cursor, cursorId } = req.query
+    const { ip } = req
+
+    const getBlogCasesRequestDto = {
+      subcategoryId,
+      sort,
+      ip,
+      cursor,
+      cursorId,
+    }
+
+    const result = await this.categoriesService.getBlogCases(getBlogCasesRequestDto)
+
+    return res.status(200).json(result)
   }
 }
 
