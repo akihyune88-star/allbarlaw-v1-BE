@@ -11,5 +11,6 @@ const categoriesController = new CategoriesController()
 
 router.get('/initialize', wrapAsync(mainController.getInitializeData))
 router.get('/categories/:subcategoryId/blog', wrapAsync(categoriesController.getBlogCases))
+router.get('/categories/:subcategoryId/video', wrapAsync(categoriesController.getVideoCases))
 
 module.exports = router
