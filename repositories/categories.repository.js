@@ -72,12 +72,16 @@ class CategoriesRepository {
     return this.blogCaseModel.count({ where: { subcategoryId } })
   }
 
-  getSubcategoryTags = getBlogCasesRequestDto => {
+  getVideoCasesCount = subcategoryId => {
+    return this.videoCaseModel.count({ where: { subcategoryId } })
+  }
+
+  getSubcategoryBlogCaseTags = getBlogCaseTagsRequestDto => {
     return this.subcategoryModel.findOne({
       where: {
-        id: getBlogCasesRequestDto.subcategoryId,
+        id: getBlogCaseTagsRequestDto.subcategoryId,
       },
-      attributes: { exclude: ['createdAt', 'updatedAt'] },
+      attributes: [['id', 'subcategoryId'], 'subcategoryName', 'categoryId'],
       include: [
         { model: this.blogCaseModel, attributes: ['id'], include: [{ model: this.tagModel, attributes: ['tagName'] }] },
       ],
@@ -119,14 +123,42 @@ class CategoriesRepository {
     })
   }
 
+  getPickVideoCases = ip => {
+    return this.videoCaseModel.findAll({
+      limit: 3,
+      include: [
+        { model: this.videoCaseLikeModel, where: { ip }, required: false },
+        {
+          model: this.subcategoryModel,
+          attributes: { exclude: ['createdAt', 'updatedAt'] },
+          include: [{ model: this.categoryModel, attributes: { exclude: ['createdAt', 'updatedAt', 'imgUrl'] } }],
+        },
+      ],
+      attributes: {
+        include: [
+          [
+            literal(
+              `(SELECT COUNT(*) FROM VideoCaseLike WHERE VideoCaseLike.videoCaseId = VideoCase.id AND VideoCaseLike.ip = '${ip}')`,
+            ),
+            'isLiked',
+          ],
+        ],
+        exclude: [
+          'createdAt',
+          'updatedAt',
+          'source',
+          'channelDescription',
+          'handleName',
+          'subscriberCount',
+          'channelName',
+        ],
+      },
+    })
+  }
+
   getBlogCasesByCursor = getBlogCasesRequestDto => {
     return this.blogCaseModel.findAll({
       where: getBlogCasesRequestDto.whereClause,
-      // where: {
-      //   viewCount: getBlogCasesRequestDto.cursor,
-      //   id: { [Op.lt]: +getBlogCasesRequestDto.cursorId },
-      //   subcategoryId: 1,
-      // },
       limit: 5,
       include: [
         { model: this.blogCaseLikeModel, where: { ip: getBlogCasesRequestDto.ip }, required: false },
@@ -158,6 +190,41 @@ class CategoriesRepository {
         ],
       },
       order: getBlogCasesRequestDto.order,
+    })
+  }
+
+  getVideoCasesByCursor = async getVideoCasesRequestDto => {
+    return this.videoCaseModel.findAll({
+      where: getVideoCasesRequestDto.whereClause,
+      limit: 5,
+      include: [
+        { model: this.videoCaseLikeModel, where: { ip: getVideoCasesRequestDto.ip }, required: false },
+        {
+          model: this.subcategoryModel,
+          attributes: { exclude: ['createdAt', 'updatedAt'] },
+          include: [{ model: this.categoryModel, attributes: { exclude: ['createdAt', 'updatedAt', 'imgUrl'] } }],
+        },
+      ],
+      attributes: {
+        include: [
+          [
+            literal(
+              `(SELECT COUNT(*) FROM VideoCaseLike WHERE VideoCaseLike.videoCaseId = VideoCase.id AND VideoCaseLike.ip = '${getVideoCasesRequestDto.ip}')`,
+            ),
+            'isLiked',
+          ],
+        ],
+        exclude: [
+          'createdAt',
+          'updatedAt',
+          'source',
+          'channelDescription',
+          'handleName',
+          'subscriberCount',
+          'channelName',
+        ],
+      },
+      order: getVideoCasesRequestDto.order,
     })
   }
 }

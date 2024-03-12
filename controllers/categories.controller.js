@@ -100,6 +100,24 @@ class CategoriesController {
 
     return res.status(200).json(result)
   }
+
+  getVideoCases = async (req, res) => {
+    const { subcategoryId } = req.params
+    const { sort, cursor, cursorId } = req.query
+    const { ip } = req
+
+    const getVideoCasesRequestDto = {
+      subcategoryId,
+      sort,
+      ip,
+      cursor,
+      cursorId,
+    }
+
+    const result = await this.categoriesService.getVideoCases(getVideoCasesRequestDto)
+
+    return res.status(200).json(result)
+  }
 }
 
 module.exports = CategoriesController
