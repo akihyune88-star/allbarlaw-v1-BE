@@ -29,7 +29,7 @@ const processingVideoCases = videoCases => {
         title: videoCase.title,
         thumbnail: videoCase.thumbnail,
         isCertified: videoCase.isCertified,
-        isLiked: videoCase.isLiked,
+        isLiked: Boolean(videoCase.isLiked),
         likesCount: videoCase.likesCount,
         viewCount: videoCase.viewCount,
         categoryId: videoCase.Subcategory.Category.id,
