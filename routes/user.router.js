@@ -5,12 +5,16 @@ const wrapAsync = require('../helper/wrapAsync')
 
 const MainController = require('../controllers/main.controller')
 const CategoriesController = require('../controllers/categories.controller')
+const CasesController = require('../controllers/cases.controller')
 
 const mainController = new MainController()
 const categoriesController = new CategoriesController()
+const casesController = new CasesController()
 
 router.get('/initialize', wrapAsync(mainController.getInitializeData))
 router.get('/categories/:subcategoryId/blog', wrapAsync(categoriesController.getBlogCases))
 router.get('/categories/:subcategoryId/video', wrapAsync(categoriesController.getVideoCases))
+router.get('/cases/blog', wrapAsync(casesController.getBlogCase))
+router.get('/cases/video', wrapAsync(casesController.getVideoCase))
 
 module.exports = router

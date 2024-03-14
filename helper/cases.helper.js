@@ -1,3 +1,107 @@
+const processingBlogCase = blogCase => {
+  const {
+    id,
+    title,
+    aiContent,
+    thumbnail,
+    lawfirmName,
+    lawyerName,
+    lawyerEmail,
+    lawyerContact,
+    isCertified,
+    isLiked,
+    likesCount,
+    viewCount,
+    publishedAt,
+    Subcategory: {
+      id: subcategoryId,
+      subcategoryName,
+      Category: { id: categoryId, categoryName },
+    },
+    BlogCaseTags,
+  } = blogCase
+
+  return {
+    id,
+    title,
+    aiContent,
+    thumbnail,
+    lawfirmName,
+    lawyerName,
+    lawyerEmail,
+    lawyerContact,
+    isCertified,
+    isLiked: Boolean(isLiked),
+    likesCount,
+    viewCount,
+    categoryId,
+    categoryName,
+    subcategoryId,
+    subcategoryName,
+    publishedAt,
+    tags: BlogCaseTags.map(tag => tag.tagName),
+  }
+}
+
+const processingVideoCase = videoCase => {
+  const {
+    id,
+    title,
+    source,
+    thumbnail,
+    channelName,
+    subscriberCount,
+    handleName,
+    channelDescription,
+    isCertified,
+    likesCount,
+    viewCount,
+    publishedAt,
+    isLiked,
+    VideoCaseTags,
+    Recommendations,
+    Subcategory: {
+      id: subcategoryId,
+      subcategoryName,
+      Category: { id: categoryId, categoryName },
+    },
+  } = videoCase
+
+  return {
+    id,
+    title,
+    thumbnail,
+    source,
+    channelName,
+    handleName,
+    channelDescription,
+    subscriberCount,
+    isCertified,
+    isLiked,
+    likesCount,
+    viewCount,
+    categoryId,
+    categoryName,
+    subcategoryId,
+    subcategoryName,
+    publishedAt,
+    tags: VideoCaseTags.map(tag => tag.tagName),
+    RecommendedVideoCase: Recommendations.map(video => {
+      return {
+        id: video.RecommendedVideoCase.id,
+        title: video.RecommendedVideoCase.title,
+        thumbnail: video.RecommendedVideoCase.thumbnail,
+        isLiked: Boolean(video.RecommendedVideoCase.isLiked),
+        likesCount: video.RecommendedVideoCase.likesCount,
+        categoryId: video.RecommendedVideoCase.Subcategory.Category.id,
+        categoryName: video.RecommendedVideoCase.Subcategory.Category.categoryName,
+        subcategoryId: video.RecommendedVideoCase.Subcategory.id,
+        subcategoryName: video.RecommendedVideoCase.Subcategory.subcategoryName,
+      }
+    }),
+  }
+}
+
 const processingBlogCases = blogCases => {
   if (blogCases.length !== 0) {
     return blogCases.map(blogCase => {
@@ -43,4 +147,4 @@ const processingVideoCases = videoCases => {
   return []
 }
 
-module.exports = { processingBlogCases, processingVideoCases }
+module.exports = { processingBlogCase, processingVideoCase, processingBlogCases, processingVideoCases }

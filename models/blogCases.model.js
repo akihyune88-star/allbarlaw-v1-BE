@@ -78,7 +78,7 @@ class BlogCase extends Sequelize.Model {
 
   static associate(db) {
     db.BlogCase.belongsTo(db.Subcategory, { foreignKey: 'subcategoryId', allowNull: true, onDelete: 'SET NULL' })
-    db.BlogCase.hasMany(db.Tag, { foreignKey: 'blogCaseId' })
+    db.BlogCase.hasMany(db.BlogCaseTag, { foreignKey: 'blogCaseId' })
     db.BlogCase.hasMany(db.BlogCaseLike, { foreignKey: 'blogCaseId' })
     db.BlogCase.hasMany(db.BlogCaseView, { foreignKey: 'blogCaseId' })
     db.BlogCase.hasOne(db.BlogCaseIndex, { foreignKey: 'blogCaseId' })
