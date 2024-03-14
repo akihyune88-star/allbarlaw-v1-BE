@@ -169,6 +169,44 @@ class CasesRepository {
       where: { ip: videoCaseReuqestDto.ip, videoCaseId: videoCaseReuqestDto.id },
     })
   }
+
+  findBlogCaseLike = blogCaseLikeRequestDto => {
+    return this.blogCaseLikeModel.findOne({
+      where: { ...blogCaseLikeRequestDto },
+    })
+  }
+
+  createBlogCaseLike = createBlogCaseLikeRequestDto => {
+    return this.blogCaseLikeModel.create(createBlogCaseLikeRequestDto)
+  }
+
+  deleteBlogCaseLike = deleteBlogCaseLikeRequestDto => {
+    return this.blogCaseLikeModel.destroy({
+      where: {
+        ...deleteBlogCaseLikeRequestDto,
+      },
+    })
+  }
+
+  findVideoCaseLike = videoCaseLikeRequestDto => {
+    return this.videoCaseLikeModel.findOne({
+      where: {
+        ...videoCaseLikeRequestDto,
+      },
+    })
+  }
+
+  createVideoCaseLike = createVideoCaseLikeRequestDto => {
+    return this.videoCaseLikeModel.create(createVideoCaseLikeRequestDto)
+  }
+
+  deleteVideoCaseLike = deleteVideoCaseLikeRequestDto => {
+    return this.videoCaseLikeModel.destroy({
+      where: {
+        ...deleteVideoCaseLikeRequestDto,
+      },
+    })
+  }
 }
 
 module.exports = CasesRepository

@@ -51,6 +51,18 @@ class CasesController {
     const result = await this.casesService.findVideoCase(videoCaseRequestDto)
     return res.status(200).json(result)
   }
+
+  toggleBlogCaseLike = async (req, res) => {
+    const blogCaseLikeRequestDto = { ip: req.ip, blogCaseId: req.params.blogCaseId }
+    const result = await this.casesService.toggleBlogCaseLike(blogCaseLikeRequestDto)
+    return res.status(200).json(result)
+  }
+
+  toggleVideoCaseLike = async (req, res) => {
+    const videoCaseLikeRequestDto = { ip: req.ip, blogCaseId: req.params.videoCaseId }
+    const result = await this.casesService.toggleVideoCaseLike(videoCaseLikeRequestDto)
+    return res.status(200).json(result)
+  }
 }
 
 module.exports = CasesController
