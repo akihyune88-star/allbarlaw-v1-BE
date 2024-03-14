@@ -1,5 +1,5 @@
 module.exports = {
-  '/cases/blog': {
+  '/cases/blog/{blogCaseId}': {
     get: {
       tags: ['User'],
       summary: '블로그 사례 상세 조회',

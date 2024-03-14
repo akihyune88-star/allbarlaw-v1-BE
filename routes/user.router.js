@@ -14,7 +14,7 @@ const casesController = new CasesController()
 router.get('/initialize', wrapAsync(mainController.getInitializeData))
 router.get('/categories/:subcategoryId/blog', wrapAsync(categoriesController.getBlogCases))
 router.get('/categories/:subcategoryId/video', wrapAsync(categoriesController.getVideoCases))
-router.get('/cases/blog', wrapAsync(casesController.getBlogCase))
-router.get('/cases/video', wrapAsync(casesController.getVideoCase))
+router.get('/cases/blog/:blogCaseId', wrapAsync(casesController.getBlogCase))
+router.get('/cases/video/:videoCaseId', wrapAsync(casesController.getVideoCase))
 
 module.exports = router

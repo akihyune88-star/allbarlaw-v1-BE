@@ -1,5 +1,5 @@
 module.exports = {
-  '/cases/video': {
+  '/cases/video/{videoCaseId}': {
     get: {
       tags: ['User'],
       summary: '영상 사례 상세 조회',
