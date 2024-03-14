@@ -2,6 +2,7 @@ const processingBlogCase = blogCase => {
   const {
     id,
     title,
+    source,
     aiContent,
     thumbnail,
     lawfirmName,
@@ -24,6 +25,7 @@ const processingBlogCase = blogCase => {
   return {
     id,
     title,
+    source,
     aiContent,
     thumbnail,
     lawfirmName,
