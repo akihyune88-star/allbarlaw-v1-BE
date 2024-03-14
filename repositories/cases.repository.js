@@ -185,6 +185,7 @@ class CasesRepository {
       where: {
         ...deleteBlogCaseLikeRequestDto,
       },
+      individualHooks: true,
     })
   }
 
@@ -205,6 +206,7 @@ class CasesRepository {
       where: {
         ...deleteVideoCaseLikeRequestDto,
       },
+      individualHooks: true,
     })
   }
 }

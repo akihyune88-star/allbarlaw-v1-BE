@@ -1,3 +1,5 @@
+const requestIp = require('request-ip')
+
 const CasesService = require('../services/cases.service')
 
 const YoutubeHelper = require('../helper/get.youtube.content')
@@ -41,25 +43,25 @@ class CasesController {
   }
 
   getBlogCase = async (req, res) => {
-    const blogCaseReuqestDto = { ip: req.ip, id: req.params.blogCaseId }
+    const blogCaseReuqestDto = { ip: requestIp.getClientIp(req), id: req.params.blogCaseId }
     const result = await this.casesService.findBlogCase(blogCaseReuqestDto)
     return res.status(200).json(result)
   }
 
   getVideoCase = async (req, res) => {
-    const videoCaseRequestDto = { ip: req.ip, id: req.params.videoCaseId }
+    const videoCaseRequestDto = { ip: requestIp.getClientIp(req), id: req.params.videoCaseId }
     const result = await this.casesService.findVideoCase(videoCaseRequestDto)
     return res.status(200).json(result)
   }
 
   toggleBlogCaseLike = async (req, res) => {
-    const blogCaseLikeRequestDto = { ip: req.ip, blogCaseId: req.params.blogCaseId }
+    const blogCaseLikeRequestDto = { ip: requestIp.getClientIp(req), blogCaseId: req.params.blogCaseId }
     const result = await this.casesService.toggleBlogCaseLike(blogCaseLikeRequestDto)
     return res.status(200).json(result)
   }
 
   toggleVideoCaseLike = async (req, res) => {
-    const videoCaseLikeRequestDto = { ip: req.ip, blogCaseId: req.params.videoCaseId }
+    const videoCaseLikeRequestDto = { ip: requestIp.getClientIp(req), videoCaseId: req.params.videoCaseId }
     const result = await this.casesService.toggleVideoCaseLike(videoCaseLikeRequestDto)
     return res.status(200).json(result)
   }
