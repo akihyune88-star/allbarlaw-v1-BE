@@ -18,6 +18,13 @@ class VideoCaseLike extends Sequelize.Model {
         paranoid: false,
         charset: 'utf8',
         collate: 'utf8_general_ci',
+        hooks: {
+          // eslint-disable-next-line no-unused-vars
+          afterCreate: async (videoCaseLike, options) => {
+            const videoCase = await sequelize.models.VideoCase.findByPk(videoCaseLike.videoCaseId)
+            await videoCase.increment('likesCount', { by: 1 })
+          },
+        },
       },
     )
   }

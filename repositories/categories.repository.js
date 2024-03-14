@@ -8,7 +8,8 @@ class CategoriesRepository {
     BlogCaseLikeModel,
     VideoCaseModel,
     VideoCaseLikeModel,
-    TagModel,
+    BlogCaseTagModel,
+    VideoCaseTagModel,
   ) {
     this.categoryModel = CategoryModel
     this.subcategoryModel = SubcategoryModel
@@ -16,7 +17,8 @@ class CategoriesRepository {
     this.blogCaseLikeModel = BlogCaseLikeModel
     this.videoCaseModel = VideoCaseModel
     this.videoCaseLikeModel = VideoCaseLikeModel
-    this.tagModel = TagModel
+    this.blogCaseTagModel = BlogCaseTagModel
+    this.videoCaseTagModel = VideoCaseTagModel
   }
 
   getCategories = () => {
@@ -83,7 +85,27 @@ class CategoriesRepository {
       },
       attributes: [['id', 'subcategoryId'], 'subcategoryName', 'categoryId'],
       include: [
-        { model: this.blogCaseModel, attributes: ['id'], include: [{ model: this.tagModel, attributes: ['tagName'] }] },
+        {
+          model: this.blogCaseModel,
+          attributes: ['id'],
+          include: [{ model: this.blogCaseTagModel, attributes: ['tagName'] }],
+        },
+      ],
+    })
+  }
+
+  getSubcategoryVideoCaseTags = getVideoCaseTagsRequestDto => {
+    return this.subcategoryModel.findOne({
+      where: {
+        id: getVideoCaseTagsRequestDto.subcategoryId,
+      },
+      attributes: [['id', 'subcategoryId'], 'subcategoryName', 'categoryId'],
+      include: [
+        {
+          model: this.videoCaseModel,
+          attributes: ['id'],
+          include: [{ model: this.videoCaseTagModel, attributes: ['tagName'] }],
+        },
       ],
     })
   }

@@ -1,8 +1,8 @@
 const Sequelize = require('sequelize')
 
-class Tag extends Sequelize.Model {
+class VideoCaseTag extends Sequelize.Model {
   static initiate(sequelize) {
-    Tag.init(
+    VideoCaseTag.init(
       {
         tagName: {
           type: Sequelize.STRING(20),
@@ -13,8 +13,8 @@ class Tag extends Sequelize.Model {
         sequelize,
         timestamps: true,
         underscored: false,
-        modelName: 'Tag',
-        tableName: 'Tag',
+        modelName: 'VideoCaseTag',
+        tableName: 'VideoCaseTag',
         paranoid: false,
         charset: 'utf8',
         collate: 'utf8_general_ci',
@@ -23,8 +23,8 @@ class Tag extends Sequelize.Model {
   }
 
   static associate(db) {
-    db.Tag.belongsTo(db.BlogCase, { foreignKey: 'blogCaseId', allowNull: true, onDelete: 'SET NULL' })
+    db.VideoCaseTag.belongsTo(db.VideoCase, { foreignKey: 'videoCaseId', allowNull: true, onDelete: 'SET NULL' })
   }
 }
 
-module.exports = Tag
+module.exports = VideoCaseTag

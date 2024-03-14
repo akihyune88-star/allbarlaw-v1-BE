@@ -14,10 +14,17 @@ class VideoCaseView extends Sequelize.Model {
         timestamps: true,
         underscored: false,
         modelName: 'VideoCaseView',
-        tableName: 'BlogcaseView',
+        tableName: 'VideoCaseView',
         paranoid: false,
         charset: 'utf8',
         collate: 'utf8_general_ci',
+        hooks: {
+          // eslint-disable-next-line no-unused-vars
+          afterCreate: async (videoCaseView, options) => {
+            const videoCase = await sequelize.models.VideoCase.findByPk(videoCaseView.videoCaseId)
+            await videoCase.increment('viewCount', { by: 1 })
+          },
+        },
       },
     )
   }

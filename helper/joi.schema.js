@@ -144,6 +144,10 @@ const recommendedVideoCaseIds = joi.array().messages({
   'array.base': 'recommendVideoCaseIds 는 arrat 이어야 합니다.',
 })
 
+const tags = joi.array().messages({
+  'array.base': 'tags 는 array 이어야 합니다.',
+})
+
 const videoCaseSchema = joi.object({
   subcategoryId,
   isCertified,
@@ -154,6 +158,7 @@ const videoCaseSchema = joi.object({
   handleName,
   channelDescription,
   recommendedVideoCaseIds,
+  tags,
 })
 
 module.exports = {

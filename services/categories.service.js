@@ -4,7 +4,16 @@ const { Op, or } = require('sequelize')
 
 const CategoriesRepository = require('../repositories/categories.repository')
 
-const { Category, Subcategory, BlogCase, BlogCaseLike, VideoCase, VideoCaseLike, Tag } = require('../models')
+const {
+  Category,
+  Subcategory,
+  BlogCase,
+  BlogCaseLike,
+  VideoCase,
+  VideoCaseLike,
+  BlogCaseTag,
+  VideoCaseTag,
+} = require('../models')
 const { processingBlogCases, processingVideoCases } = require('../helper/cases.helper')
 
 class CategoriesService {
@@ -16,7 +25,8 @@ class CategoriesService {
       BlogCaseLike,
       VideoCase,
       VideoCaseLike,
-      Tag,
+      BlogCaseTag,
+      VideoCaseTag,
     )
   }
 
@@ -176,7 +186,8 @@ class CategoriesService {
       whereClause = { subcategoryId: getVideoCasesRequestDto.subcategoryId }
       getVideoCasesRequestDto.whereClause = whereClause
 
-      const getSubcategoryTagsData = await this.categoriesRepository.getSubcategoryBlogCaseTags(getVideoCasesRequestDto)
+      const getSubcategoryTagsData =
+        await this.categoriesRepository.getSubcategoryVideoCaseTags(getVideoCasesRequestDto)
       const getPickVideoCasesData = await this.categoriesRepository.getPickVideoCases(getVideoCasesRequestDto.ip)
       const getVideoCasesData = await this.categoriesRepository.getVideoCasesByCursor(getVideoCasesRequestDto)
       const videoCaseCount = await this.categoriesRepository.getVideoCasesCount(getVideoCasesRequestDto.subcategoryId)
