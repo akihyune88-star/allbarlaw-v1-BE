@@ -35,12 +35,12 @@ const enabled = joi.boolean().required().messages({
   'string.base': 'account 는 string 이어야 합니다.',
   'any.required': 'account 를 입력해 주세요.',
 })
-const identifiers = joi.array().items(joi.string()).messages({
-  'array.base': 'identifiers 는 array 이어야 합니다.',
-  'any.required': 'identifiers 를 입력해 주세요.',
+const permissions = joi.array().items(joi.number()).messages({
+  'array.base': 'permissions 는 array 이어야 합니다.',
+  'any.required': 'permissions 를 입력해 주세요.',
 })
 
-const signupSchema = joi.object({ account, password, email, name, roleId, enabled, identifiers })
+const signupSchema = joi.object({ account, password, email, name, roleId, enabled, permissions })
 const loginSchema = joi.object({ account, password })
 const updateAdminSchema = joi.object({
   account: joi.string().messages({
@@ -70,7 +70,7 @@ const updateAdminSchema = joi.object({
     'boolean.base': 'account 는 boolean 이어야 합니다.',
     'any.required': 'account 를 입력해 주세요.',
   }),
-  identifiers,
+  permissions,
 })
 
 const adminParamsSchema = joi.object({ adminId })

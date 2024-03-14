@@ -21,26 +21,28 @@ module.exports = async (req, res, next) => {
     //   raw: true,
     // })
 
-    const adminData = await Admin.findOne({ where: { id }, attributes: ['id'] })
+    const adminData = await Admin.findOne({
+      where: { id },
+      attributes: ['id'],
+      include: [{ model: PermissionGroup, attributes: ['permissionId'] }],
+    })
 
     if (!adminData) throw new Unauthorized('유효하지 않은 토큰입니다.')
 
-    const permissionData = await PermissionGroup.findAll({
-      where: { adminId: id },
-      include: [{ model: Permission }],
-      //   raw: true,
+    const permissions = adminData.PermissionGroups.map(permission => {
+      return {
+        permissionId: permission.permissionId,
+      }
     })
 
-    if (!permissionData) throw new Forbidden()
-
-    const permissions = permissionData.map(permission => permission.Permission.identifier)
+    if (permissions.length === 0) throw new Forbidden()
 
     // const adminRepository = new AdminRepository(Admin, Role)
 
     // const adminData = await adminRepository.adminModel.findByPk(id)
 
     req.admin = adminData
-    req.permission = permissions
+    req.permissions = permissions
 
     return next()
   } catch (err) {

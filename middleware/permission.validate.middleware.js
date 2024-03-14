@@ -5,22 +5,23 @@ const { Forbidden } = require('../helper/http.exception')
 
 module.exports = async (req, res, next) => {
   try {
-    // console.log(req.route.path, req.originalUrl)
+    // return next()
 
-    return next()
-
+    const path = req.baseUrl + req.route.path
     // const hasParameter = req.route.path.indexOf(':') >= 0
     // const path = hasParameter ? req.originalUrl.replace(/\/[^\/]*$/, '') + req.route.path : req.originalUrl
 
-    const path = req.baseUrl
+    console.log(path, req.route.path, req.originalUrl)
 
-    const requiredPermission = await Permission.findOne({ where: { path }, attributes: ['identifier'] })
+    const requiredPermission = await Permission.findOne({ where: { path }, attributes: ['id'] })
+
+    console.log(requiredPermission)
 
     if (!requiredPermission) next()
 
-    const identifiers = req.permission
+    const { permissions } = req
 
-    const hasPermission = identifiers.includes(requiredPermission.identifier)
+    const hasPermission = permissions.find(permission => permission.permissionId === requiredPermission.id)
 
     if (!hasPermission) throw new Forbidden('접근 권한이 존재하지 않습니다.')
 

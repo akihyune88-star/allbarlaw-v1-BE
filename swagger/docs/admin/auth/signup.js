@@ -39,10 +39,10 @@ module.exports = {
                   description: '관리자 역할의 DB 의 고유한 id',
                   example: 1,
                 },
-                identifiers: {
+                permissions: {
                   type: 'array',
                   description: '관리자에 부여할 권한',
-                  example: ['739dc331-44fd-4ae7-8f2a-266bdf5ef143', 'c0fbef2e-f6a6-4eef-9d7d-9c39866d0110'],
+                  example: [1, 2, 3, 4, 5],
                 },
               },
             },
