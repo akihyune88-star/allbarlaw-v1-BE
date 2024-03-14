@@ -26,8 +26,8 @@ class AuthRepository {
     })
   }
 
-  createAdmin = (admin, transaction = null) => {
-    return this.adminModel.create(admin, { transaction })
+  createAdmin = admin => {
+    return this.adminModel.create(admin, { include: [this.permissionGroupModel] })
   }
 
   findAdminByAccount = account => {

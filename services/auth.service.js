@@ -34,40 +34,23 @@ class AuthService {
   }
 
   signup = async signupRequestDto => {
-    const transaction = await sequelize.transaction()
-    try {
-      const getAdminDataByAccount = await this.authRepository.findAdminByAccount(signupRequestDto.account)
+    const getAdminDataByAccount = await this.authRepository.findAdminByAccount(signupRequestDto.account)
 
-      if (getAdminDataByAccount) throw new Conflict('이미 존재하는 계정 입니다.')
+    if (getAdminDataByAccount) throw new Conflict('이미 존재하는 계정 입니다.')
 
-      signupRequestDto.password = await encrypt.generateHash(signupRequestDto.password)
+    signupRequestDto.password = await encrypt.generateHash(signupRequestDto.password)
 
-      const signupDto = _.omit(signupRequestDto, ['identifiers'])
-      const permissionDto = _.pick(signupRequestDto, ['identifiers'])
+    signupRequestDto.PermissionGroups = signupRequestDto.permissions.map(permission => {
+      return { permissionId: permission }
+    })
 
-      const signupData = await this.authRepository.createAdmin(signupDto, transaction)
+    delete signupRequestDto.permissions
 
-      const allPermissionIds = await this.authRepository.findAllPermissionIds(permissionDto.identifiers)
+    const signupData = await this.authRepository.createAdmin(signupRequestDto)
 
-      const createPermissionGroupsDto = allPermissionIds.map(permission => {
-        return {
-          adminId: signupData.id,
-          permissionId: permission.id,
-        }
-      })
+    delete signupData.password
 
-      await this.authRepository.bulkCreatePermissionGroup(createPermissionGroupsDto, transaction)
-
-      await transaction.commit()
-
-      const createdAdminData = await this.authRepository.findAdminPermissionGroup(signupData.id, transaction)
-
-      return createdAdminData
-    } catch (err) {
-      if (transaction) await transaction.rollback()
-      if (err.status === 409) throw new Conflict(err.message)
-      throw new InternalServerError(err)
-    }
+    return signupData
   }
 
   initialize = async () => {

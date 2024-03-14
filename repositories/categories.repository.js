@@ -196,7 +196,7 @@ class CategoriesRepository {
   getVideoCasesByCursor = async getVideoCasesRequestDto => {
     return this.videoCaseModel.findAll({
       where: getVideoCasesRequestDto.whereClause,
-      limit: 5,
+      limit: 9,
       include: [
         { model: this.videoCaseLikeModel, where: { ip: getVideoCasesRequestDto.ip }, required: false },
         {

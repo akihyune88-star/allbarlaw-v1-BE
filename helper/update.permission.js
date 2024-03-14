@@ -1,6 +1,5 @@
 const _ = require('lodash')
 
-const { v4: uuidv4 } = require('uuid')
 const { Permission } = require('../models')
 
 const removeTrailingSlash = string => {
@@ -52,7 +51,6 @@ const fetchRoutes = initialRouter => {
 }
 
 const createNewPermission = router => {
-  router.identifier = uuidv4()
   Permission.create(router)
 }
 
