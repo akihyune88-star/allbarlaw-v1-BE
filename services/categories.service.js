@@ -114,7 +114,7 @@ class CategoriesService {
       const nextCursorId = getBlogCasesData[getBlogCasesData.length - 1].id
 
       const tags = _.uniq(
-        getSubcategoryTagsData.BlogCases.map(blogCase => blogCase.Tags.map(tag => tag.tagName)).flat(),
+        getSubcategoryTagsData.BlogCases.map(blogCase => blogCase.BlogCaseTags.map(tag => tag.tagName)).flat(),
       )
 
       const pickCases = processingBlogCases(getPickBlogCasesData)
@@ -196,13 +196,13 @@ class CategoriesService {
       const nextCursorId = getVideoCasesData[getVideoCasesData.length - 1].id
 
       const tags = _.uniq(
-        getSubcategoryTagsData.BlogCases.map(blogCase => blogCase.Tags.map(tag => tag.tagName)).flat(),
+        getSubcategoryTagsData.VideoCases.map(videoCase => videoCase.VideoCaseTags.map(tag => tag.tagName)).flat(),
       )
 
       const pickCases = processingVideoCases(getPickVideoCasesData)
       const videoCases = processingVideoCases(getVideoCasesData)
 
-      delete getSubcategoryTagsData.dataValues.BlogCases
+      delete getSubcategoryTagsData.dataValues.VideoCases
 
       getSubcategoryTagsData.dataValues = {
         ...getSubcategoryTagsData.dataValues,

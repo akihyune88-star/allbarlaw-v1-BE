@@ -1,5 +1,5 @@
 module.exports = {
-  'admin/cases/blog': {
+  '/admin/cases/blog': {
     post: {
       tags: ['Admin'],
       summary: '블로그 사례 등록',
