@@ -1,5 +1,3 @@
-const _ = require('lodash')
-
 const { fetchBlogContent } = require('../helper/get.blog.content')
 
 const CasesRepository = require('../repositories/cases.repository')
@@ -18,10 +16,8 @@ const {
   VideoCaseView,
   Subcategory,
   Category,
-  sequelize,
 } = require('../models')
 
-const { Conflict, NotFound, InternalServerError } = require('../helper/http.exception')
 const { processingBlogCase, processingVideoCase } = require('../helper/cases.helper')
 
 class CasesService {
@@ -112,6 +108,26 @@ class CasesService {
 
     const processedVideoCaseData = processingVideoCase(videoCaseData)
     return processedVideoCaseData
+  }
+
+  toggleBlogCaseLike = async blogCaseLikeRequestDto => {
+    const isLiked = await this.casesRepository.findBlogCaseLike(blogCaseLikeRequestDto)
+    if (isLiked) {
+      await this.casesRepository.deleteBlogCaseLike(blogCaseLikeRequestDto)
+      return 'unliked'
+    }
+    await this.casesRepository.createBlogCaseLike(blogCaseLikeRequestDto)
+    return 'liked'
+  }
+
+  toggleVideoCaseLike = async videoCaseLikeRequestDto => {
+    const isLiked = await this.casesRepository.findVideoCaseLike(videoCaseLikeRequestDto)
+    if (isLiked) {
+      await this.casesRepository.deleteVideoCaseLike(videoCaseLikeRequestDto)
+      return 'unliked'
+    }
+    await this.casesRepository.createVideoCaseLike(videoCaseLikeRequestDto)
+    return 'liked'
   }
 }
 

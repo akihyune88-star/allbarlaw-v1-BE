@@ -21,8 +21,16 @@ class BlogCaseLike extends Sequelize.Model {
         hooks: {
           // eslint-disable-next-line no-unused-vars
           afterCreate: async (blogCaseLike, options) => {
-            const blogCase = await sequelize.models.BlogCase.findByPk(blogCaseLike.blogCaseId)
+            const blogCase = await sequelize.models.BlogCase.findByPk(blogCaseLike.blogCaseId, {
+              attributes: ['id', 'likesCount'],
+            })
             await blogCase.increment('likesCount', { by: 1 })
+          },
+          afterDestroy: async (blogCaseLike, options) => {
+            const blogCase = await sequelize.models.BlogCase.findByPk(blogCaseLike.blogCaseId, {
+              attributes: ['id', 'likesCount'],
+            })
+            await blogCase.decrement('likesCount', { by: 1 })
           },
         },
       },
