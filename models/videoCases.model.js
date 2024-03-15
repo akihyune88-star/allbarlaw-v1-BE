@@ -28,6 +28,10 @@ class VideoCase extends Sequelize.Model {
           type: Sequelize.STRING(),
           allowNull: false,
         },
+        channelThumbnail: {
+          type: Sequelize.TEXT(),
+          allowNull: false,
+        },
         channelDescription: {
           type: Sequelize.TEXT(),
           allowNull: true,
