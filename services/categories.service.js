@@ -87,10 +87,10 @@ class CategoriesService {
 
     if (getBlogCasesRequestDto.cursor) {
       const getBlogCasesData = await this.categoriesRepository.getBlogCasesByCursor(getBlogCasesRequestDto)
-      const nextCursor = getBlogCasesData.length !== 0 ? getBlogCasesData[getBlogCasesData.length - 1].id : null
+      const nextCursorId = getBlogCasesData.length !== 0 ? getBlogCasesData[getBlogCasesData.length - 1].id : null
 
       const blogCases = processingBlogCases(getBlogCasesData)
-      return { nextCursor, blogCases }
+      return { nextCursorId, blogCases }
     }
 
     const getSubcategoryBlogTagsData =
@@ -99,7 +99,7 @@ class CategoriesService {
     const getBlogCasesData = await this.categoriesRepository.getBlogCasesByCursor(getBlogCasesRequestDto)
     const blogCaseCount = await this.categoriesRepository.getBlogCasesCount(getBlogCasesRequestDto.subcategoryId)
 
-    const nextCursor = getBlogCasesData[getBlogCasesData.length - 1].id
+    const nextCursorId = getBlogCasesData[getBlogCasesData.length - 1].id
 
     const tags = _.uniq(
       getSubcategoryBlogTagsData.BlogCases.map(blogCase =>
@@ -117,7 +117,7 @@ class CategoriesService {
       getBlogCasesRequestDto.sort === 'publishedAt' ? 'latest' : getBlogCasesRequestDto.sort
 
     getSubcategoryBlogTagsData.dataValues.blogCaseCount = blogCaseCount
-    getSubcategoryBlogTagsData.dataValues.nextCursor = nextCursor
+    getSubcategoryBlogTagsData.dataValues.nextCursorId = nextCursorId
     getSubcategoryBlogTagsData.dataValues.tags = tags
     getSubcategoryBlogTagsData.dataValues.pickCases = pickCases
     getSubcategoryBlogTagsData.dataValues.blogCases = blogCases
@@ -126,87 +126,56 @@ class CategoriesService {
   }
 
   getVideoCases = async getVideoCasesRequestDto => {
-    getVideoCasesRequestDto.sort =
-      getVideoCasesRequestDto.sort === 'latest' ? 'publishedAt' : getVideoCasesRequestDto.sort
-
     const sortMap = {
       likesCount: ['likesCount', 'DESC'],
       viewCount: ['viewCount', 'DESC'],
-      publishedAt: ['publishedAt', 'DESC'],
+      latest: ['publishedAt', 'DESC'],
     }
 
-    const order = [sortMap[getVideoCasesRequestDto.sort], ['id', 'DESC']]
+    getVideoCasesRequestDto.order = [sortMap[getVideoCasesRequestDto.sort], ['id', 'DESC']]
 
-    getVideoCasesRequestDto.order = order
+    getVideoCasesRequestDto.whereClause =
+      getVideoCasesRequestDto.sort && getVideoCasesRequestDto.cursor
+        ? { id: { [Op.lt]: getVideoCasesRequestDto.cursor }, subcategoryId: getVideoCasesRequestDto.subcategoryId }
+        : { subcategoryId: getVideoCasesRequestDto.subcategoryId }
 
-    let whereClause
-    if (getVideoCasesRequestDto.sort && getVideoCasesRequestDto.cursor && getVideoCasesRequestDto.cursorId) {
-      whereClause = or(
-        {
-          [getVideoCasesRequestDto.sort]: { [Op.lt]: getVideoCasesRequestDto.cursor },
-          subcategoryId: getVideoCasesRequestDto.subcategoryId,
-        },
-        {
-          [getVideoCasesRequestDto.sort]: getVideoCasesRequestDto.cursor,
-          id: { [Op.lt]: getVideoCasesRequestDto.cursorId },
-          subcategoryId: getVideoCasesRequestDto.subcategoryId,
-        },
-      )
-    } else if (getVideoCasesRequestDto.sort && getVideoCasesRequestDto.cursor) {
-      whereClause = {
-        [getVideoCasesRequestDto.sort]: { [Op.lt]: getVideoCasesRequestDto.cursor },
-        subcategoryId: getVideoCasesRequestDto.subcategoryId,
-      }
-    } else if (getVideoCasesRequestDto.sort && !getVideoCasesRequestDto.cursor && !getVideoCasesRequestDto.cursorId) {
-      //* VideoCases 첫 조회
-      whereClause = { subcategoryId: getVideoCasesRequestDto.subcategoryId }
-      getVideoCasesRequestDto.whereClause = whereClause
-
-      const getSubcategoryBlogTagsData =
-        await this.categoriesRepository.getSubcategoryVideoCaseTags(getVideoCasesRequestDto)
-      const getPickVideoCasesData = await this.categoriesRepository.getPickVideoCases(getVideoCasesRequestDto.ip)
+    if (getVideoCasesRequestDto.cursor) {
       const getVideoCasesData = await this.categoriesRepository.getVideoCasesByCursor(getVideoCasesRequestDto)
-      const videoCaseCount = await this.categoriesRepository.getVideoCasesCount(getVideoCasesRequestDto.subcategoryId)
+      const nextCursorId = getVideoCasesData.length !== 0 ? getVideoCasesData[getVideoCasesData.length - 1].id : null
 
-      const nextCursor = getVideoCasesData[getVideoCasesData.length - 1][getVideoCasesRequestDto.sort]
-      const nextCursorId = getVideoCasesData[getVideoCasesData.length - 1].id
-
-      const tags = _.uniq(
-        getSubcategoryBlogTagsData.VideoCases.map(videoCase =>
-          videoCase.VideoCaseTags.map(videoCaseTag => videoCaseTag.Tag.tagName),
-        ).flat(),
-      )
-
-      const pickCases = processingVideoCases(getPickVideoCasesData)
       const videoCases = processingVideoCases(getVideoCasesData)
-
-      delete getSubcategoryBlogTagsData.dataValues.VideoCases
-
-      getSubcategoryBlogTagsData.dataValues = {
-        ...getSubcategoryBlogTagsData.dataValues,
-        sortedBy: getVideoCasesRequestDto.sort === 'publishedAt' ? 'latest' : getVideoCasesRequestDto.sort,
-        videoCaseCount,
-        nextCursor,
-        nextCursorId,
-        tags,
-        pickCases,
-        videoCases,
-      }
-
-      return getSubcategoryBlogTagsData
+      return { nextCursorId, videoCases }
     }
 
-    getVideoCasesRequestDto.whereClause = whereClause
-
+    const getSubcategoryVideoTagsData =
+      await this.categoriesRepository.getSubcategoryVideoCaseTags(getVideoCasesRequestDto)
+    const getPickVideoCasesData = await this.categoriesRepository.getPickVideoCases(getVideoCasesRequestDto.ip)
     const getVideoCasesData = await this.categoriesRepository.getVideoCasesByCursor(getVideoCasesRequestDto)
+    const videoCaseCount = await this.categoriesRepository.getVideoCasesCount(getVideoCasesRequestDto.subcategoryId)
 
-    const nextCursor =
-      getVideoCasesData.length !== 0 ? getVideoCasesData[getVideoCasesData.length - 1][getVideoCasesData.sort] : null
-    const nextCursorId = getVideoCasesData.length !== 0 ? getVideoCasesData[getVideoCasesData.length - 1].id : null
+    const nextCursorId = getVideoCasesData[getVideoCasesData.length - 1].id
+
+    const tags = _.uniq(
+      getSubcategoryVideoTagsData.VideoCases.map(videoCase =>
+        videoCase.VideoCaseTags.map(videoCaseTag => videoCaseTag.Tag.tagName),
+      ).flat(),
+    )
+
+    const pickCases = processingVideoCases(getPickVideoCasesData)
 
     const videoCases = processingVideoCases(getVideoCasesData)
 
-    return { nextCursor, nextCursorId, videoCases }
+    delete getSubcategoryVideoTagsData.dataValues.VideoCases
+
+    getSubcategoryVideoTagsData.dataValues.sortedBy = getVideoCasesRequestDto.sort
+
+    getSubcategoryVideoTagsData.dataValues.videoCaseCount = videoCaseCount
+    getSubcategoryVideoTagsData.dataValues.nextCursorId = nextCursorId
+    getSubcategoryVideoTagsData.dataValues.tags = tags
+    getSubcategoryVideoTagsData.dataValues.pickCases = pickCases
+    getSubcategoryVideoTagsData.dataValues.videoCases = videoCases
+
+    return getSubcategoryVideoTagsData
   }
 }
 
