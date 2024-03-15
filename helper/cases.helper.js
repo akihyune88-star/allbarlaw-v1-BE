@@ -10,7 +10,6 @@ const processingBlogCase = blogCase => {
     lawyerEmail,
     lawyerContact,
     isCertified,
-    isLiked,
     likesCount,
     viewCount,
     publishedAt,
@@ -20,6 +19,7 @@ const processingBlogCase = blogCase => {
       Category: { id: categoryId, categoryName },
     },
     BlogCaseTags,
+    BlogCaseLikes,
   } = blogCase
 
   return {
@@ -33,7 +33,7 @@ const processingBlogCase = blogCase => {
     lawyerEmail,
     lawyerContact,
     isCertified,
-    isLiked: Boolean(isLiked),
+    isLiked: Boolean(BlogCaseLikes.length),
     likesCount,
     viewCount,
     categoryId,
@@ -60,7 +60,6 @@ const processingVideoCase = videoCase => {
     likesCount,
     viewCount,
     publishedAt,
-    isLiked,
     VideoCaseTags,
     Recommendations,
     Subcategory: {
@@ -68,6 +67,7 @@ const processingVideoCase = videoCase => {
       subcategoryName,
       Category: { id: categoryId, categoryName },
     },
+    VideoCaseLikes,
   } = videoCase
 
   return {
@@ -82,7 +82,7 @@ const processingVideoCase = videoCase => {
     channelDescription,
     subscriberCount,
     isCertified,
-    isLiked: Boolean(isLiked),
+    isLiked: Boolean(VideoCaseLikes.length),
     likesCount,
     viewCount,
     categoryId,
@@ -116,7 +116,7 @@ const processingBlogCases = blogCases => {
         aiContent: blogCase.aiContent,
         thumbnail: blogCase.thumbnail,
         isCertified: blogCase.isCertified,
-        isLiked: Boolean(blogCase.isLiked),
+        isLiked: Boolean(blogCase.BlogCaseLikes.length),
         likesCount: blogCase.likesCount,
         viewCount: blogCase.viewCount,
         categoryId: blogCase.Subcategory.Category.id,
@@ -138,7 +138,7 @@ const processingVideoCases = videoCases => {
         title: videoCase.title,
         thumbnail: videoCase.thumbnail,
         isCertified: videoCase.isCertified,
-        isLiked: Boolean(videoCase.isLiked),
+        isLiked: Boolean(videoCase.VideoCaseLikes.length),
         likesCount: videoCase.likesCount,
         viewCount: videoCase.viewCount,
         categoryId: videoCase.Subcategory.Category.id,

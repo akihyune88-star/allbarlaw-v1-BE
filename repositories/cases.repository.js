@@ -77,7 +77,12 @@ class CasesRepository {
     return this.blogCaseModel.findOne({
       where: { id: blogCaseRequestDto.id },
       include: [
-        // { model: this.blogCaseLikeModel, where: { ip: blogCaseRequestDto.ip }, required: false },
+        {
+          model: this.blogCaseLikeModel,
+          where: { ip: blogCaseRequestDto.ip },
+          required: false,
+          attributes: ['id'],
+        },
         {
           model: this.blogCaseTagModel,
           attributes: ['id'],
@@ -90,14 +95,6 @@ class CasesRepository {
         },
       ],
       attributes: {
-        include: [
-          [
-            literal(
-              `(SELECT COUNT(*) FROM BlogCaseLike WHERE BlogCaseLike.blogCaseId = BlogCase.id AND BlogCaseLike.ip = '${blogCaseRequestDto.ip}')`,
-            ),
-            'isLiked',
-          ],
-        ],
         exclude: ['createdAt', 'updatedAt', 'originalContent', 'compleate'],
       },
     })
@@ -121,7 +118,12 @@ class CasesRepository {
     return this.videoCaseModel.findOne({
       where: { id: videoCaseRquestDto.id },
       include: [
-        // { model: this.videoCaseLikeModel, where: { ip: videoCaseRquestDto.ip }, required: false },
+        {
+          model: this.videoCaseLikeModel,
+          where: { ip: videoCaseRquestDto.ip },
+          required: false,
+          attributes: ['id'],
+        },
         {
           model: this.videoCaseTagModel,
           attributes: ['id'],
