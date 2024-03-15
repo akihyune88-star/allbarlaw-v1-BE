@@ -13,6 +13,7 @@ const {
   VideoCaseLike,
   BlogCaseTag,
   VideoCaseTag,
+  Tag,
 } = require('../models')
 const { processingBlogCases, processingVideoCases } = require('../helper/cases.helper')
 
@@ -27,6 +28,7 @@ class CategoriesService {
       VideoCaseLike,
       BlogCaseTag,
       VideoCaseTag,
+      Tag,
     )
   }
 
@@ -114,7 +116,9 @@ class CategoriesService {
       const nextCursorId = getBlogCasesData[getBlogCasesData.length - 1].id
 
       const tags = _.uniq(
-        getSubcategoryTagsData.BlogCases.map(blogCase => blogCase.BlogCaseTags.map(tag => tag.tagName)).flat(),
+        getSubcategoryTagsData.BlogCases.map(blogCase =>
+          blogCase.BlogCaseTags.map(blogCaseTag => blogCaseTag.Tag.tagName),
+        ).flat(),
       )
 
       const pickCases = processingBlogCases(getPickBlogCasesData)
@@ -196,7 +200,9 @@ class CategoriesService {
       const nextCursorId = getVideoCasesData[getVideoCasesData.length - 1].id
 
       const tags = _.uniq(
-        getSubcategoryTagsData.VideoCases.map(videoCase => videoCase.VideoCaseTags.map(tag => tag.tagName)).flat(),
+        getSubcategoryTagsData.VideoCases.map(videoCase =>
+          videoCase.VideoCaseTags.map(videoCaseTag => videoCaseTag.Tag.tagName),
+        ).flat(),
       )
 
       const pickCases = processingVideoCases(getPickVideoCasesData)

@@ -16,6 +16,7 @@ const {
   VideoCaseView,
   Subcategory,
   Category,
+  Tag,
 } = require('../models')
 
 const { processingBlogCase, processingVideoCase } = require('../helper/cases.helper')
@@ -34,6 +35,7 @@ class CasesService {
       VideoCaseView,
       Subcategory,
       Category,
+      Tag,
     )
     this.fetchBlogContent = fetchBlogContent
   }
@@ -43,11 +45,7 @@ class CasesService {
     // const isExistVideoCase = await this.casesRepository.findVideoCaseBySource(createVideoCaseRequestDto.source)
     // if (isExistVideoCase) throw new Conflict('이미 존재하는 영상입니다.')
 
-    createVideoCaseRequestDto.VideoCaseTags = createVideoCaseRequestDto.tags.map(tag => {
-      return { tagName: tag }
-    })
-
-    createVideoCaseRequestDto.Recommentdations = createVideoCaseRequestDto.recommendedVideoCaseIds.map(id => {
+    createVideoCaseRequestDto.Recommendations = createVideoCaseRequestDto.recommendedVideoCaseIds.map(id => {
       return { recommendedVideoCaseId: id }
     })
 
@@ -56,8 +54,21 @@ class CasesService {
     createVideoCaseRequestDto.publishedAt = publishedAt
     createVideoCaseRequestDto.thumbnail = thumbnail
 
+    const tagsData = await Promise.all(
+      createVideoCaseRequestDto.tags.map(async tagName => {
+        const [tag, created] = await this.casesRepository.findOrCreateTags(tagName)
+        return tag
+      }),
+    )
+
+    createVideoCaseRequestDto.VideoCaseTags = tagsData.map(tag => {
+      return { tagId: tag.id }
+    })
+
     delete createVideoCaseRequestDto.tags
     delete createVideoCaseRequestDto.recommendedVideoCaseIds
+
+    console.log(createVideoCaseRequestDto)
 
     const createdVideoCaseData = await this.casesRepository.createVideoCase(createVideoCaseRequestDto)
     return createdVideoCaseData
@@ -75,16 +86,20 @@ class CasesService {
   }
 
   createBlogCase = async createBlogCaseReqeustDto => {
-    createBlogCaseReqeustDto.BlogCaseTags = createBlogCaseReqeustDto.tags.map(tag => {
-      return {
-        tagName: tag,
-      }
-    })
+    const tagsData = await Promise.all(
+      createBlogCaseReqeustDto.tags.map(async tagName => {
+        const [tag, created] = await this.casesRepository.findOrCreateTags(tagName)
+        return tag
+      }),
+    )
 
     delete createBlogCaseReqeustDto.tags
 
-    // const isExistBlogCase = await this.casesRepository.findBlogCaseBySource(createBlogCaseReqeustDto.source)
-    // if (isExistBlogCase) throw new Conflict('이미 존재하는 블로그입니다.')
+    createBlogCaseReqeustDto.BlogCaseTags = tagsData.map(tag => {
+      return {
+        tagId: tag.id,
+      }
+    })
 
     const createdBlogCaseData = await this.casesRepository.createBlogCase(createBlogCaseReqeustDto)
 
@@ -96,6 +111,8 @@ class CasesService {
     const isViewed = await this.casesRepository.findBlogCaseView(blogCaseRequestDto)
     if (!isViewed) await this.casesRepository.createBlogCaseView(blogCaseRequestDto)
     const blogCaseData = await this.casesRepository.findBlogCaseById(blogCaseRequestDto)
+
+    console.log(blogCaseData)
 
     const processedBlogCaseData = processingBlogCase(blogCaseData)
     return processedBlogCaseData
@@ -128,6 +145,10 @@ class CasesService {
     }
     await this.casesRepository.createVideoCaseLike(videoCaseLikeRequestDto)
     return 'liked'
+  }
+
+  searchCases = async keyword => {
+    const blogCases = ''
   }
 }
 

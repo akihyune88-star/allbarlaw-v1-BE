@@ -13,6 +13,7 @@ class CasesRepository {
     VideoCaseViewModel,
     SubcategoryModel,
     CategoryModel,
+    TagModel,
   ) {
     this.blogCaseModel = BlogCaseModel
     this.videoCaseModel = VideoCaseModel
@@ -25,11 +26,12 @@ class CasesRepository {
     this.videoCaseViewModel = VideoCaseViewModel
     this.subcategoryModel = SubcategoryModel
     this.categoryModel = CategoryModel
+    this.tagModel = TagModel
   }
 
   createVideoCase = createVideoCaseRequestDto => {
     return this.videoCaseModel.create(createVideoCaseRequestDto, {
-      include: [this.videoCaseTagModel, { model: this.recommendVideoCaseModel, as: 'Recommentdations' }],
+      include: [this.videoCaseTagModel, { model: this.recommendVideoCaseModel, as: 'Recommendations' }],
     })
   }
 
@@ -52,7 +54,9 @@ class CasesRepository {
   }
 
   createBlogCase = createBlogCaseRequestDto => {
-    return this.blogCaseModel.create(createBlogCaseRequestDto, { include: [this.blogCaseTagModel] })
+    return this.blogCaseModel.create(createBlogCaseRequestDto, {
+      include: [{ model: this.blogCaseTagModel }],
+    })
   }
 
   findBlogCase = id => {
@@ -74,7 +78,11 @@ class CasesRepository {
       where: { id: blogCaseRequestDto.id },
       include: [
         // { model: this.blogCaseLikeModel, where: { ip: blogCaseRequestDto.ip }, required: false },
-        { model: this.blogCaseTagModel, attributes: { exclude: ['createdAt', 'updatedAt'] } },
+        {
+          model: this.blogCaseTagModel,
+          attributes: ['id'],
+          include: [{ model: this.tagModel, attributes: ['tagName'] }],
+        },
         {
           model: this.subcategoryModel,
           attributes: { exclude: ['createdAt', 'updatedAt'] },
@@ -114,7 +122,11 @@ class CasesRepository {
       where: { id: videoCaseRquestDto.id },
       include: [
         // { model: this.videoCaseLikeModel, where: { ip: videoCaseRquestDto.ip }, required: false },
-        { model: this.videoCaseTagModel, attributes: { exclude: ['createdAt', 'updatedAt'] } },
+        {
+          model: this.videoCaseTagModel,
+          attributes: ['id'],
+          include: [{ model: this.tagModel, attributes: ['tagName'] }],
+        },
         {
           model: this.recommendVideoCaseModel,
           as: 'Recommendations',
@@ -207,6 +219,14 @@ class CasesRepository {
         ...deleteVideoCaseLikeRequestDto,
       },
       individualHooks: true,
+    })
+  }
+
+  findOrCreateTags = (tagName, transaction = null) => {
+    return this.tagModel.findOrCreate({
+      where: { tagName },
+      attributes: { exclude: ['createdAt', 'updatedAt'] },
+      transaction,
     })
   }
 }

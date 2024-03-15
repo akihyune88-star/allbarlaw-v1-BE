@@ -41,7 +41,7 @@ const processingBlogCase = blogCase => {
     subcategoryId,
     subcategoryName,
     publishedAt,
-    tags: BlogCaseTags.map(tag => tag.tagName),
+    tags: BlogCaseTags.map(tags => tags.Tag.tagName),
   }
 }
 
@@ -79,7 +79,7 @@ const processingVideoCase = videoCase => {
     channelDescription,
     subscriberCount,
     isCertified,
-    isLiked,
+    isLiked: Boolean(isLiked),
     likesCount,
     viewCount,
     categoryId,
@@ -87,7 +87,7 @@ const processingVideoCase = videoCase => {
     subcategoryId,
     subcategoryName,
     publishedAt,
-    tags: VideoCaseTags.map(tag => tag.tagName),
+    tags: VideoCaseTags.map(tags => tags.Tag.tagName),
     RecommendedVideoCase: Recommendations.map(video => {
       return {
         id: video.RecommendedVideoCase.id,
