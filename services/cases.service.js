@@ -110,8 +110,6 @@ class CasesService {
     if (!isViewed) await this.casesRepository.createBlogCaseView(blogCaseRequestDto)
     const blogCaseData = await this.casesRepository.findBlogCaseById(blogCaseRequestDto)
 
-    console.log(blogCaseData.BlogCaseLikes.length)
-
     const processedBlogCaseData = processingBlogCase(blogCaseData)
     return processedBlogCaseData
   }
