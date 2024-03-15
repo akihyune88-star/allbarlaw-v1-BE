@@ -81,11 +81,11 @@ class CategoriesService {
     getBlogCasesRequestDto.order = [sortMap[getBlogCasesRequestDto.sort], ['id', 'DESC']]
 
     getBlogCasesRequestDto.whereClause =
-      getBlogCasesRequestDto.sort && getBlogCasesRequestDto.cursor
-        ? { id: { [Op.lt]: getBlogCasesRequestDto.cursor }, subcategoryId: getBlogCasesRequestDto.subcategoryId }
+      getBlogCasesRequestDto.sort && getBlogCasesRequestDto.cursorId
+        ? { id: { [Op.lt]: getBlogCasesRequestDto.cursorId }, subcategoryId: getBlogCasesRequestDto.subcategoryId }
         : { subcategoryId: getBlogCasesRequestDto.subcategoryId }
 
-    if (getBlogCasesRequestDto.cursor) {
+    if (getBlogCasesRequestDto.cursorId) {
       const getBlogCasesData = await this.categoriesRepository.getBlogCasesByCursor(getBlogCasesRequestDto)
       const nextCursorId = getBlogCasesData.length !== 0 ? getBlogCasesData[getBlogCasesData.length - 1].id : null
 
@@ -135,11 +135,11 @@ class CategoriesService {
     getVideoCasesRequestDto.order = [sortMap[getVideoCasesRequestDto.sort], ['id', 'DESC']]
 
     getVideoCasesRequestDto.whereClause =
-      getVideoCasesRequestDto.sort && getVideoCasesRequestDto.cursor
-        ? { id: { [Op.lt]: getVideoCasesRequestDto.cursor }, subcategoryId: getVideoCasesRequestDto.subcategoryId }
+      getVideoCasesRequestDto.sort && getVideoCasesRequestDto.cursorId
+        ? { id: { [Op.lt]: getVideoCasesRequestDto.cursorId }, subcategoryId: getVideoCasesRequestDto.subcategoryId }
         : { subcategoryId: getVideoCasesRequestDto.subcategoryId }
 
-    if (getVideoCasesRequestDto.cursor) {
+    if (getVideoCasesRequestDto.cursorId) {
       const getVideoCasesData = await this.categoriesRepository.getVideoCasesByCursor(getVideoCasesRequestDto)
       const nextCursorId = getVideoCasesData.length !== 0 ? getVideoCasesData[getVideoCasesData.length - 1].id : null
 

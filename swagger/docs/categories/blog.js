@@ -24,12 +24,6 @@ module.exports = {
           },
         },
         {
-          name: 'cursor',
-          in: 'query',
-          description: '페이지네이션을 위한 Cursor',
-          required: false,
-        },
-        {
           name: 'cursorId',
           in: 'query',
           description: '페이지네이션을 위한 CursorId',
