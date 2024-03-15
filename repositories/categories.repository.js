@@ -117,7 +117,7 @@ class CategoriesRepository {
     return this.blogCaseModel.findAll({
       limit: 3,
       include: [
-        { model: this.blogCaseLikeModel, where: { ip }, required: false },
+        { model: this.blogCaseLikeModel, where: { ip }, required: false, attributes: ['id'] },
         {
           model: this.subcategoryModel,
           attributes: { exclude: ['createdAt', 'updatedAt'] },
@@ -125,14 +125,6 @@ class CategoriesRepository {
         },
       ],
       attributes: {
-        include: [
-          [
-            literal(
-              `(SELECT COUNT(*) FROM BlogCaseLike WHERE BlogCaseLike.blogCaseId = BlogCase.id AND BlogCaseLike.ip = '${ip}')`,
-            ),
-            'isLiked',
-          ],
-        ],
         exclude: [
           'createdAt',
           'updatedAt',
@@ -152,7 +144,7 @@ class CategoriesRepository {
     return this.videoCaseModel.findAll({
       limit: 3,
       include: [
-        { model: this.videoCaseLikeModel, where: { ip }, required: false },
+        { model: this.videoCaseLikeModel, where: { ip }, required: false, attributes: ['id'] },
         {
           model: this.subcategoryModel,
           attributes: { exclude: ['createdAt', 'updatedAt'] },
@@ -160,14 +152,6 @@ class CategoriesRepository {
         },
       ],
       attributes: {
-        include: [
-          [
-            literal(
-              `(SELECT COUNT(*) FROM VideoCaseLike WHERE VideoCaseLike.videoCaseId = VideoCase.id AND VideoCaseLike.ip = '${ip}')`,
-            ),
-            'isLiked',
-          ],
-        ],
         exclude: [
           'createdAt',
           'updatedAt',
@@ -186,7 +170,12 @@ class CategoriesRepository {
       where: getBlogCasesRequestDto.whereClause,
       limit: 5,
       include: [
-        { model: this.blogCaseLikeModel, where: { ip: getBlogCasesRequestDto.ip }, required: false },
+        {
+          model: this.blogCaseLikeModel,
+          where: { ip: getBlogCasesRequestDto.ip },
+          required: false,
+          attributes: ['id'],
+        },
         {
           model: this.subcategoryModel,
           attributes: { exclude: ['createdAt', 'updatedAt'] },
@@ -194,14 +183,6 @@ class CategoriesRepository {
         },
       ],
       attributes: {
-        include: [
-          [
-            literal(
-              `(SELECT COUNT(*) FROM BlogCaseLike WHERE BlogCaseLike.blogCaseId = BlogCase.id AND BlogCaseLike.ip = '${getBlogCasesRequestDto.ip}')`,
-            ),
-            'isLiked',
-          ],
-        ],
         exclude: [
           'createdAt',
           'updatedAt',
@@ -223,7 +204,12 @@ class CategoriesRepository {
       where: getVideoCasesRequestDto.whereClause,
       limit: 9,
       include: [
-        { model: this.videoCaseLikeModel, where: { ip: getVideoCasesRequestDto.ip }, required: false },
+        {
+          model: this.videoCaseLikeModel,
+          where: { ip: getVideoCasesRequestDto.ip },
+          required: false,
+          attributes: ['id'],
+        },
         {
           model: this.subcategoryModel,
           attributes: { exclude: ['createdAt', 'updatedAt'] },
@@ -231,14 +217,6 @@ class CategoriesRepository {
         },
       ],
       attributes: {
-        include: [
-          [
-            literal(
-              `(SELECT COUNT(*) FROM VideoCaseLike WHERE VideoCaseLike.videoCaseId = VideoCase.id AND VideoCaseLike.ip = '${getVideoCasesRequestDto.ip}')`,
-            ),
-            'isLiked',
-          ],
-        ],
         exclude: [
           'createdAt',
           'updatedAt',

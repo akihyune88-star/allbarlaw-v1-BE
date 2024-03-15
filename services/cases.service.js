@@ -68,8 +68,6 @@ class CasesService {
     delete createVideoCaseRequestDto.tags
     delete createVideoCaseRequestDto.recommendedVideoCaseIds
 
-    console.log(createVideoCaseRequestDto)
-
     const createdVideoCaseData = await this.casesRepository.createVideoCase(createVideoCaseRequestDto)
     return createdVideoCaseData
   }
@@ -112,7 +110,7 @@ class CasesService {
     if (!isViewed) await this.casesRepository.createBlogCaseView(blogCaseRequestDto)
     const blogCaseData = await this.casesRepository.findBlogCaseById(blogCaseRequestDto)
 
-    console.log(blogCaseData)
+    console.log(blogCaseData.BlogCaseLikes.length)
 
     const processedBlogCaseData = processingBlogCase(blogCaseData)
     return processedBlogCaseData
