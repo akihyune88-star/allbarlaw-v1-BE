@@ -10,6 +10,7 @@ class CategoriesRepository {
     VideoCaseLikeModel,
     BlogCaseTagModel,
     VideoCaseTagModel,
+    TagModel,
   ) {
     this.categoryModel = CategoryModel
     this.subcategoryModel = SubcategoryModel
@@ -19,6 +20,7 @@ class CategoriesRepository {
     this.videoCaseLikeModel = VideoCaseLikeModel
     this.blogCaseTagModel = BlogCaseTagModel
     this.videoCaseTagModel = VideoCaseTagModel
+    this.tagModel = TagModel
   }
 
   getCategories = () => {
@@ -88,12 +90,13 @@ class CategoriesRepository {
         {
           model: this.blogCaseModel,
           attributes: ['id'],
-          include: [{ model: this.blogCaseTagModel, attributes: ['tagName'] }],
+          include: [{ model: this.blogCaseTagModel, attributes: ['id'], include: [{ model: this.tagModel }] }],
         },
       ],
     })
   }
 
+  // 데이터 플로우를 어떻게 구성할지, API를 동적으로 체이닝 하는 기술을 서칭
   getSubcategoryVideoCaseTags = getVideoCaseTagsRequestDto => {
     return this.subcategoryModel.findOne({
       where: {
@@ -104,7 +107,7 @@ class CategoriesRepository {
         {
           model: this.videoCaseModel,
           attributes: ['id'],
-          include: [{ model: this.videoCaseTagModel, attributes: ['tagName'] }],
+          include: [{ model: this.videoCaseTagModel, attributes: ['id'], include: [{ model: this.tagModel }] }],
         },
       ],
     })

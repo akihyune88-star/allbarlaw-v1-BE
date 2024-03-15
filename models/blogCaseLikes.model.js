@@ -30,7 +30,7 @@ class BlogCaseLike extends Sequelize.Model {
             const blogCase = await sequelize.models.BlogCase.findByPk(blogCaseLike.blogCaseId, {
               attributes: ['id', 'likesCount'],
             })
-            console.log(blogCase)
+            // console.log(blogCase)
             await blogCase.decrement('likesCount', { by: 1 })
           },
         },
