@@ -20,7 +20,7 @@ class BlogCase extends Sequelize.Model {
           type: Sequelize.TEXT(),
           allowNull: false,
         },
-        compleate: {
+        complete: {
           type: Sequelize.BOOLEAN(),
           allowNull: false,
         },
