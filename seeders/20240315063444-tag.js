@@ -10,18 +10,24 @@ module.exports = {
      *   isBetaMember: false
      * }], {});
      */
-    const tagData = {
+    const date = {
       createdAt: new Date(),
       updatedAt: new Date(),
     }
+    // for (let i = 1; i < 101; i++) {
+    //   await queryInterface.bulkInsert('Tag', [
+    //     {
+    //       tagName: `태그${i}`,
+    //       ...tagData,
+    //     },
+    //   ])
+    // }
+    const tagsData = []
     for (let i = 1; i < 101; i++) {
-      await queryInterface.bulkInsert('Tag', [
-        {
-          tagName: `태그${i}`,
-          ...tagData,
-        },
-      ])
+      tagsData.push({ tagName: `tag${i}`, ...date })
     }
+
+    await queryInterface.bulkInsert('Tag', tagsData)
   },
 
   async down(queryInterface, Sequelize) {

@@ -1,4 +1,4 @@
-const { literal, Op } = require('sequelize')
+const { literal, where, Op } = require('sequelize')
 
 class CasesRepository {
   constructor(
@@ -136,18 +136,15 @@ class CasesRepository {
             {
               model: this.videoCaseModel,
               as: 'RecommendedVideoCase',
-              attributes: {
-                include: [
-                  [
-                    literal(
-                      `(SELECT COUNT(*) FROM VideoCaseLike WHERE VideoCaseLike.videoCaseId = VideoCase.id AND VideoCaseLike.ip = '${videoCaseRquestDto.ip}')`,
-                    ),
-                    'isLiked',
-                  ],
-                ],
-                exclude: ['createdAt', 'updatedAt'],
-              },
-              include: [{ model: this.subcategoryModel, include: [{ model: this.categoryModel }] }],
+              include: [
+                { model: this.subcategoryModel, include: [{ model: this.categoryModel }] },
+                {
+                  model: this.videoCaseLikeModel,
+                  where: { ip: videoCaseRquestDto.ip },
+                  required: false,
+                  attributes: ['id'],
+                },
+              ],
             },
           ],
         },
@@ -157,17 +154,6 @@ class CasesRepository {
           include: [{ model: this.categoryModel, attributes: { exclude: ['createdAt', 'updatedAt', 'imgUrl'] } }],
         },
       ],
-      attributes: {
-        include: [
-          [
-            literal(
-              `(SELECT COUNT(*) FROM VideoCaseLike WHERE VideoCaseLike.videoCaseId = VideoCase.id AND VideoCaseLike.ip = '${videoCaseRquestDto.ip}')`,
-            ),
-            'isLiked',
-          ],
-        ],
-        exclude: ['createdAt', 'updatedAt'],
-      },
     })
   }
 
@@ -229,6 +215,113 @@ class CasesRepository {
       where: { tagName },
       attributes: { exclude: ['createdAt', 'updatedAt'] },
       transaction,
+    })
+  }
+
+  searchBlogCases = searchCasesRequestDto => {
+    return this.blogCaseModel.findAll({
+      limit: searchCasesRequestDto.limit,
+      where: {
+        [Op.or]: [
+          { title: { [Op.like]: `%${searchCasesRequestDto.keyword}%` } },
+          { aiContent: { [Op.like]: `%${searchCasesRequestDto.keyword}%` } },
+          literal(
+            `EXISTS ( SELECT 1 FROM BlogCaseTag INNER JOIN Tag ON BlogCaseTag.tagId = Tag.id WHERE BlogCaseTag.blogCaseId = BlogCase.id AND Tag.tagName = '${searchCasesRequestDto.keyword}' )`,
+          ),
+        ],
+        ...searchCasesRequestDto.whereClause,
+      },
+      include: [
+        {
+          model: this.blogCaseLikeModel,
+          where: { ip: searchCasesRequestDto.ip },
+          required: false,
+          attributes: ['id'],
+        },
+        {
+          model: this.subcategoryModel,
+          attributes: { exclude: ['createdAt', 'updatedAt'] },
+          include: [{ model: this.categoryModel, attributes: { exclude: ['createdAt', 'updatedAt', 'imgUrl'] } }],
+        },
+        {
+          model: this.blogCaseTagModel,
+          attributes: ['id'],
+          required: false,
+          include: [
+            {
+              model: this.tagModel,
+              as: 'Tag',
+              attributes: ['tagName'],
+              required: false,
+            },
+          ],
+        },
+      ],
+      attributes: {
+        exclude: [
+          'createdAt',
+          'updatedAt',
+          'originalContent',
+          'lawfirmName',
+          'lawyerName',
+          'lawyerEmail',
+          'lawyerContact',
+          'compleate',
+          'source',
+        ],
+      },
+      order: [
+        ['viewCount', 'DESC'],
+        ['id', 'DESC'],
+      ],
+    })
+  }
+
+  searchVideoCases = searchCasesRequestDto => {
+    return this.videoCaseModel.findAll({
+      limit: searchCasesRequestDto.limit,
+      where: {
+        [Op.or]: [
+          { title: { [Op.like]: `%${searchCasesRequestDto.keyword}%` } },
+          literal(
+            `EXISTS ( SELECT 1 FROM VideoCaseTag INNER JOIN Tag ON VideoCaseTag.tagId = Tag.id WHERE VideoCaseTag.videoCaseId = VideoCase.id AND Tag.tagName = '${searchCasesRequestDto.keyword}' )`,
+          ),
+        ],
+        ...searchCasesRequestDto.whereClause,
+      },
+      include: [
+        {
+          model: this.videoCaseLikeModel,
+          where: { ip: searchCasesRequestDto.ip },
+          required: false,
+          attributes: ['id'],
+        },
+        {
+          model: this.subcategoryModel,
+          attributes: { exclude: ['createdAt', 'updatedAt'] },
+          include: [{ model: this.categoryModel, attributes: { exclude: ['createdAt', 'updatedAt', 'imgUrl'] } }],
+        },
+        {
+          model: this.videoCaseTagModel,
+          attributes: ['id'],
+          include: [{ model: this.tagModel, attributes: ['tagName'] }],
+        },
+      ],
+      attributes: {
+        exclude: [
+          'createdAt',
+          'updatedAt',
+          'source',
+          'channelDescription',
+          'handleName',
+          'subscriberCount',
+          'channelName',
+        ],
+      },
+      order: [
+        ['viewCount', 'DESC'],
+        ['id', 'DESC'],
+      ],
     })
   }
 }

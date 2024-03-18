@@ -1,3 +1,4 @@
+const { Op, or } = require('sequelize')
 const { fetchBlogContent } = require('../helper/get.blog.content')
 
 const CasesRepository = require('../repositories/cases.repository')
@@ -19,7 +20,12 @@ const {
   Tag,
 } = require('../models')
 
-const { processingBlogCase, processingVideoCase } = require('../helper/cases.helper')
+const {
+  processingBlogCase,
+  processingVideoCase,
+  processingBlogCases,
+  processingVideoCases,
+} = require('../helper/cases.helper')
 
 class CasesService {
   constructor() {
@@ -143,8 +149,50 @@ class CasesService {
     return 'liked'
   }
 
-  searchCases = async keyword => {
-    const blogCases = ''
+  searchCases = async searchCasesRequestDto => {
+    searchCasesRequestDto.limit = 3
+
+    if (searchCasesRequestDto.cursorId) {
+      searchCasesRequestDto.whereClause = { id: { [Op.lt]: searchCasesRequestDto.cursorId } }
+    }
+
+    if (searchCasesRequestDto.type === 'blog') {
+      if (searchCasesRequestDto.userAgent.isMobile) {
+        searchCasesRequestDto.limit = 9
+      } else {
+        searchCasesRequestDto.limit = 8
+      }
+
+      const blogCasesData = await this.casesRepository.searchBlogCases(searchCasesRequestDto)
+      const blogCases = processingBlogCases(blogCasesData)
+
+      const nextCursorId = blogCases.length !== 0 ? blogCases[blogCases.length - 1].id : null
+
+      return { nextCursorId, blogCases }
+    }
+
+    if (searchCasesRequestDto.type === 'video') {
+      if (searchCasesRequestDto.userAgent.isMobile) {
+        searchCasesRequestDto.limit = 9
+      } else {
+        searchCasesRequestDto.limit = 8
+      }
+
+      const videoCasesData = await this.casesRepository.searchVideoCases(searchCasesRequestDto)
+      const videoCases = processingVideoCases(videoCasesData)
+
+      const nextCursorId = videoCases.length !== 0 ? videoCases[videoCases.length - 1].id : null
+
+      return { nextCursorId, videoCases }
+    }
+
+    const blogCasesData = await this.casesRepository.searchBlogCases(searchCasesRequestDto)
+    const videoCasesData = await this.casesRepository.searchVideoCases(searchCasesRequestDto)
+
+    const blogCases = processingBlogCases(blogCasesData)
+    const videoCases = processingVideoCases(videoCasesData)
+
+    return { blogCases, videoCases }
   }
 }
 
