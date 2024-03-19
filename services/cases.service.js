@@ -163,8 +163,6 @@ class CasesService {
           : searchCasesRequestDto.type === 'blog' && !searchCasesRequestDto.userAgent.isMobile && 8
 
       const blogCasesData = await this.casesRepository.searchBlogCases(searchCasesRequestDto)
-<<<<<<< Updated upstream
-=======
 
       if (blogCasesData.length === 0) {
         searchCasesRequestDto.limit = 12
@@ -173,7 +171,6 @@ class CasesService {
         return { blogCases }
       }
 
->>>>>>> Stashed changes
       const blogCases = processingBlogCases(blogCasesData)
 
       const nextCursorId = blogCases.length !== 0 ? blogCases[blogCases.length - 1].id : null
@@ -188,8 +185,6 @@ class CasesService {
           : searchCasesRequestDto.type === 'video' && !searchCasesRequestDto.userAgent.isMobile && 12
 
       const videoCasesData = await this.casesRepository.searchVideoCases(searchCasesRequestDto)
-<<<<<<< Updated upstream
-=======
 
       if (videoCasesData.length === 0) {
         const findVideoCasesData = await this.casesRepository.findVideoCases(searchCasesRequestDto)
@@ -197,7 +192,6 @@ class CasesService {
         return { videoCases }
       }
 
->>>>>>> Stashed changes
       const videoCases = processingVideoCases(videoCasesData)
 
       const nextCursorId = videoCases.length !== 0 ? videoCases[videoCases.length - 1].id : null
