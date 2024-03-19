@@ -164,6 +164,13 @@ class CasesService {
       }
 
       const blogCasesData = await this.casesRepository.searchBlogCases(searchCasesRequestDto)
+
+      if (blogCasesData.length === 0) {
+        const findBlogCasesData = await this.casesRepository.findBlogCases(searchCasesRequestDto)
+        const findBlogCases = processingBlogCases(findBlogCasesData)
+        return findBlogCases
+      }
+
       const blogCases = processingBlogCases(blogCasesData)
 
       const nextCursorId = blogCases.length !== 0 ? blogCases[blogCases.length - 1].id : null
@@ -179,6 +186,13 @@ class CasesService {
       }
 
       const videoCasesData = await this.casesRepository.searchVideoCases(searchCasesRequestDto)
+
+      if (videoCasesData.length === 0) {
+        const findVideoCasesData = await this.casesRepository.findVideoCases(searchCasesRequestDto)
+        const findVideoCases = processingVideoCases(findVideoCasesData)
+        return findVideoCases
+      }
+
       const videoCases = processingVideoCases(videoCasesData)
 
       const nextCursorId = videoCases.length !== 0 ? videoCases[videoCases.length - 1].id : null

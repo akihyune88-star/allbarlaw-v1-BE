@@ -10,6 +10,14 @@ module.exports = {
      *   isBetaMember: false
      * }], {});
      */
+    const rand1 = () => {
+      return Math.floor(Math.random() * 50000) + 1
+    }
+
+    const rand2 = () => {
+      return Math.floor(Math.random() * 10000) + 1
+    }
+
     const date = {
       createdAt: new Date(),
       updatedAt: new Date(),
@@ -31,8 +39,8 @@ module.exports = {
           lawyerEmail: 'allbarlaw@allbarlaw.com',
           lawyerContact: '010-1234-5678',
           isCertified: true,
-          likesCount: 0,
-          viewCount: 0,
+          likesCount: rand2(),
+          viewCount: rand1(),
           publishedAt: new Date(),
           ...date,
           subcategoryId: i,

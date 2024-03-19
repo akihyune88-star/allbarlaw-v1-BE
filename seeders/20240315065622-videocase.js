@@ -10,6 +10,15 @@ module.exports = {
      *   isBetaMember: false
      * }], {});
      */
+
+    const rand1 = () => {
+      return Math.floor(Math.random() * 50000) + 1
+    }
+
+    const rand2 = () => {
+      return Math.floor(Math.random() * 10000) + 1
+    }
+
     const date = {
       createdAt: new Date(),
       updatedAt: new Date(),
@@ -30,8 +39,8 @@ module.exports = {
           channelThumbnail:
             'https://yt3.googleusercontent.com/ytc/AIdro_ntETnne3ag6xRSku-tTzxl1WsIVYU5ZT-XKez9sQ=s176-c-k-c0x00ffffff-no-rj',
           isCertified: true,
-          likesCount: 0,
-          viewCount: 0,
+          likesCount: rand2(),
+          viewCount: rand1(),
           publishedAt: new Date(),
           subcategoryId: i,
           ...date,
