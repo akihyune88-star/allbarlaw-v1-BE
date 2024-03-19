@@ -18,23 +18,20 @@ module.exports = {
       return Math.floor(Math.random() * 10) + 1
     }
 
-    const data = {
+    const date = {
       createdAt: new Date(),
       updatedAt: new Date(),
     }
 
+    const videoCaseTagsData = []
+
     for (let i = 1; i < 3862; i++) {
       for (let j = 1; j < rand2() + 1; j++) {
         const r = rand1()
-        await queryInterface.bulkInsert('VideoCaseTag', [
-          {
-            ...data,
-            videoCaseId: i,
-            tagId: r,
-          },
-        ])
+        videoCaseTagsData.push({ ...date, videoCaseId: i, tagId: r })
       }
     }
+    await queryInterface.bulkInsert('VideoCaseTag', videoCaseTagsData)
   },
 
   async down(queryInterface, Sequelize) {

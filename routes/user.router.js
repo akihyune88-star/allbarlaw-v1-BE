@@ -18,5 +18,6 @@ router.get('/cases/blog/:blogCaseId', wrapAsync(casesController.getBlogCase))
 router.get('/cases/video/:videoCaseId', wrapAsync(casesController.getVideoCase))
 router.put('/cases/blog/:blogCaseId/like', wrapAsync(casesController.toggleBlogCaseLike))
 router.put('/cases/video/:videoCaseId/like', wrapAsync(casesController.toggleVideoCaseLike))
+router.get('/cases/search', wrapAsync(casesController.searchCases))
 
 module.exports = router

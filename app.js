@@ -4,6 +4,7 @@ const express = require('express')
 const cookieParser = require('cookie-parser')
 const cors = require('cors')
 const morgan = require('morgan')
+const useragent = require('express-useragent')
 
 const app = express()
 
@@ -29,6 +30,7 @@ sequelize
 app.use(cookieParser())
 app.use(express.json({ limit: '100mb' }))
 app.use(express.urlencoded({ extended: true, limit: '100mb' }))
+app.use(useragent.express())
 
 // app.use()
 app.use(
