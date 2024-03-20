@@ -152,52 +152,57 @@ class CasesService {
   searchCases = async searchCasesRequestDto => {
     searchCasesRequestDto.limit = 3
 
-    if (searchCasesRequestDto.cursorId) {
-      searchCasesRequestDto.whereClause = { id: { [Op.lt]: searchCasesRequestDto.cursorId } }
-    }
+    searchCasesRequestDto.whereClause =
+      searchCasesRequestDto.cursor &&
+      searchCasesRequestDto.cursorId &&
+      or(
+        { viewCount: { [Op.lt]: searchCasesRequestDto.cursor } },
+        { viewCount: searchCasesRequestDto.cursor, id: { [Op.lt]: searchCasesRequestDto.cursorId } },
+      )
 
     if (searchCasesRequestDto.type === 'blog') {
-      if (searchCasesRequestDto.userAgent.isMobile) {
-        searchCasesRequestDto.limit = 9
-      } else {
-        searchCasesRequestDto.limit = 8
-      }
+      searchCasesRequestDto.limit =
+        searchCasesRequestDto.type === 'blog' && searchCasesRequestDto.userAgent.isMobile
+          ? 9
+          : searchCasesRequestDto.type === 'blog' && !searchCasesRequestDto.userAgent.isMobile && 8
 
       const blogCasesData = await this.casesRepository.searchBlogCases(searchCasesRequestDto)
 
       if (blogCasesData.length === 0) {
+        searchCasesRequestDto.limit = 12
         const findBlogCasesData = await this.casesRepository.findBlogCases(searchCasesRequestDto)
-        const findBlogCases = processingBlogCases(findBlogCasesData)
-        return findBlogCases
+        const blogCases = processingBlogCases(findBlogCasesData)
+        return { blogCases }
       }
 
       const blogCases = processingBlogCases(blogCasesData)
 
+      const nextCursor = blogCases.length !== 0 ? blogCases[blogCases.length - 1].viewCount : null
       const nextCursorId = blogCases.length !== 0 ? blogCases[blogCases.length - 1].id : null
 
-      return { nextCursorId, blogCases }
+      return { nextCursor, nextCursorId, blogCases }
     }
 
     if (searchCasesRequestDto.type === 'video') {
-      if (searchCasesRequestDto.userAgent.isMobile) {
-        searchCasesRequestDto.limit = 9
-      } else {
-        searchCasesRequestDto.limit = 8
-      }
+      searchCasesRequestDto.limit =
+        searchCasesRequestDto.type === 'video' && searchCasesRequestDto.userAgent.isMobile
+          ? 9
+          : searchCasesRequestDto.type === 'video' && !searchCasesRequestDto.userAgent.isMobile && 12
 
       const videoCasesData = await this.casesRepository.searchVideoCases(searchCasesRequestDto)
 
       if (videoCasesData.length === 0) {
         const findVideoCasesData = await this.casesRepository.findVideoCases(searchCasesRequestDto)
-        const findVideoCases = processingVideoCases(findVideoCasesData)
-        return findVideoCases
+        const videoCases = processingVideoCases(findVideoCasesData)
+        return { videoCases }
       }
 
       const videoCases = processingVideoCases(videoCasesData)
 
+      const nextCursor = videoCases.length !== 0 ? videoCases[videoCases.length - 1].viewCount : null
       const nextCursorId = videoCases.length !== 0 ? videoCases[videoCases.length - 1].id : null
 
-      return { nextCursorId, videoCases }
+      return { nextCursor, nextCursorId, videoCases }
     }
 
     const blogCasesData = await this.casesRepository.searchBlogCases(searchCasesRequestDto)
