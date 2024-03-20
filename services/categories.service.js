@@ -126,7 +126,7 @@ class CategoriesService {
 
     const tags = _.uniq(
       getSubcategoryBlogTagsData.BlogCases.map(blogCase =>
-        blogCase.BlogCaseTags.map(blogCaseTag => blogCaseTag.Tag.tagName),
+        blogCase.BlogCaseTags.map(blogCaseTag => blogCaseTag.Tag.name),
       ).flat(),
     )
 
@@ -205,7 +205,7 @@ class CategoriesService {
 
     const tags = _.uniq(
       getSubcategoryVideoTagsData.VideoCases.map(videoCase =>
-        videoCase.VideoCaseTags.map(videoCaseTag => videoCaseTag.Tag.tagName),
+        videoCase.VideoCaseTags.map(videoCaseTag => videoCaseTag.Tag.name),
       ).flat(),
     )
 

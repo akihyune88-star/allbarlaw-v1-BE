@@ -34,7 +34,7 @@ class MainRepository {
         exclude: [
           'createdAt',
           'updatedAt',
-          'originalContent',
+          'originalContentLength',
           'lawfirmName',
           'lawyerName',
           'lawyerEmail',
@@ -69,7 +69,7 @@ class MainRepository {
         exclude: [
           'createdAt',
           'updatedAt',
-          'originalContent',
+          'originalContentLength',
           'lawfirmName',
           'lawyerName',
           'lawyerEmail',

@@ -41,7 +41,7 @@ const processingBlogCase = blogCase => {
     subcategoryId,
     subcategoryName,
     publishedAt,
-    tags: BlogCaseTags.map(tags => tags.Tag.tagName),
+    tags: BlogCaseTags.map(tags => tags.Tag.name),
   }
 }
 
@@ -90,7 +90,7 @@ const processingVideoCase = videoCase => {
     subcategoryId,
     subcategoryName,
     publishedAt,
-    tags: VideoCaseTags.map(tags => tags.Tag.tagName),
+    tags: VideoCaseTags.map(tags => tags.Tag.name),
     RecommendedVideoCase: Recommendations.map(video => {
       return {
         id: video.RecommendedVideoCase.id,

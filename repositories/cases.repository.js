@@ -86,7 +86,7 @@ class CasesRepository {
         {
           model: this.blogCaseTagModel,
           attributes: ['id'],
-          include: [{ model: this.tagModel, attributes: ['tagName'] }],
+          include: [{ model: this.tagModel, attributes: ['name'] }],
         },
         {
           model: this.subcategoryModel,
@@ -127,7 +127,7 @@ class CasesRepository {
         {
           model: this.videoCaseTagModel,
           attributes: ['id'],
-          include: [{ model: this.tagModel, attributes: ['tagName'] }],
+          include: [{ model: this.tagModel, attributes: ['name'] }],
         },
         {
           model: this.recommendVideoCaseModel,
@@ -210,9 +210,9 @@ class CasesRepository {
     })
   }
 
-  findOrCreateTags = (tagName, transaction = null) => {
+  findOrCreateTags = (name, transaction = null) => {
     return this.tagModel.findOrCreate({
-      where: { tagName },
+      where: { name },
       attributes: { exclude: ['createdAt', 'updatedAt'] },
       transaction,
     })
@@ -238,7 +238,7 @@ class CasesRepository {
         exclude: [
           'createdAt',
           'updatedAt',
-          'originalContent',
+          'originalContentLength',
           'lawfirmName',
           'lawyerName',
           'lawyerEmail',
@@ -298,7 +298,7 @@ class CasesRepository {
               { title: { [Op.like]: `%${searchCasesRequestDto.keyword}%` } },
               { aiContent: { [Op.like]: `%${searchCasesRequestDto.keyword}%` } },
               literal(
-                `EXISTS ( SELECT 1 FROM BlogCaseTag INNER JOIN Tag ON BlogCaseTag.tagId = Tag.id WHERE BlogCaseTag.blogCaseId = BlogCase.id AND Tag.tagName = '${searchCasesRequestDto.keyword}' )`,
+                `EXISTS ( SELECT 1 FROM BlogCaseTag INNER JOIN Tag ON BlogCaseTag.tagId = Tag.id WHERE BlogCaseTag.blogCaseId = BlogCase.id AND Tag.name = '${searchCasesRequestDto.keyword}' )`,
               ),
             ],
           },
@@ -325,7 +325,7 @@ class CasesRepository {
             {
               model: this.tagModel,
               as: 'Tag',
-              attributes: ['tagName'],
+              attributes: ['name'],
               required: false,
             },
           ],
@@ -335,7 +335,7 @@ class CasesRepository {
         exclude: [
           'createdAt',
           'updatedAt',
-          'originalContent',
+          'originalContentLength',
           'lawfirmName',
           'lawyerName',
           'lawyerEmail',
@@ -360,7 +360,7 @@ class CasesRepository {
             [Op.or]: [
               { title: { [Op.like]: `%${searchCasesRequestDto.keyword}%` } },
               literal(
-                `EXISTS ( SELECT 1 FROM VideoCaseTag INNER JOIN Tag ON VideoCaseTag.tagId = Tag.id WHERE VideoCaseTag.videoCaseId = VideoCase.id AND Tag.tagName = '${searchCasesRequestDto.keyword}' )`,
+                `EXISTS ( SELECT 1 FROM VideoCaseTag INNER JOIN Tag ON VideoCaseTag.tagId = Tag.id WHERE VideoCaseTag.videoCaseId = VideoCase.id AND Tag.name = '${searchCasesRequestDto.keyword}' )`,
               ),
             ],
           },
@@ -382,7 +382,7 @@ class CasesRepository {
         {
           model: this.videoCaseTagModel,
           attributes: ['id'],
-          include: [{ model: this.tagModel, attributes: ['tagName'] }],
+          include: [{ model: this.tagModel, attributes: ['name'] }],
         },
       ],
       attributes: {

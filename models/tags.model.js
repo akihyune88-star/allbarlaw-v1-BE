@@ -4,7 +4,7 @@ class Tag extends Sequelize.Model {
   static initiate(sequelize) {
     Tag.init(
       {
-        tagName: {
+        name: {
           type: Sequelize.STRING(20),
           allowNull: false,
         },

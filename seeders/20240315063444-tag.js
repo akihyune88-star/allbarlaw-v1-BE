@@ -24,7 +24,7 @@ module.exports = {
     // }
     const tagsData = []
     for (let i = 1; i < 101; i++) {
-      tagsData.push({ tagName: `tag${i}`, ...date })
+      tagsData.push({ name: `tag${i}`, ...date })
     }
 
     await queryInterface.bulkInsert('Tag', tagsData)
