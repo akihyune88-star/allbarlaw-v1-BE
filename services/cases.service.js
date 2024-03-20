@@ -152,9 +152,13 @@ class CasesService {
   searchCases = async searchCasesRequestDto => {
     searchCasesRequestDto.limit = 3
 
-    if (searchCasesRequestDto.cursorId) {
-      searchCasesRequestDto.whereClause = { id: { [Op.lt]: searchCasesRequestDto.cursorId } }
-    }
+    searchCasesRequestDto.whereClause =
+      searchCasesRequestDto.cursor &&
+      searchCasesRequestDto.cursorId &&
+      or(
+        { viewCount: { [Op.lt]: searchCasesRequestDto.cursor } },
+        { viewCount: searchCasesRequestDto.cursor, id: { [Op.lt]: searchCasesRequestDto.cursorId } },
+      )
 
     if (searchCasesRequestDto.type === 'blog') {
       searchCasesRequestDto.limit =
@@ -173,9 +177,10 @@ class CasesService {
 
       const blogCases = processingBlogCases(blogCasesData)
 
+      const nextCursor = blogCases.length !== 0 ? blogCases[blogCases.length - 1].viewCount : null
       const nextCursorId = blogCases.length !== 0 ? blogCases[blogCases.length - 1].id : null
 
-      return { nextCursorId, blogCases }
+      return { nextCursor, nextCursorId, blogCases }
     }
 
     if (searchCasesRequestDto.type === 'video') {
@@ -194,9 +199,10 @@ class CasesService {
 
       const videoCases = processingVideoCases(videoCasesData)
 
+      const nextCursor = videoCases.length !== 0 ? videoCases[videoCases.length - 1].viewCount : null
       const nextCursorId = videoCases.length !== 0 ? videoCases[videoCases.length - 1].id : null
 
-      return { nextCursorId, videoCases }
+      return { nextCursor, nextCursorId, videoCases }
     }
 
     const blogCasesData = await this.casesRepository.searchBlogCases(searchCasesRequestDto)

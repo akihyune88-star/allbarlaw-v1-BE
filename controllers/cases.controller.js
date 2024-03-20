@@ -70,6 +70,7 @@ class CasesController {
     const searchCasesRequestDto = {
       ip: requestIp.getClientIp(req),
       keyword: req.query.keyword,
+      cursor: req.query.cursor,
       cursorId: req.query.cursorId,
       type: req.query.type,
       userAgent: req.useragent,
