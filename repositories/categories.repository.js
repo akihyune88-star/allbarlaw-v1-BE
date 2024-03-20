@@ -128,7 +128,7 @@ class CategoriesRepository {
         exclude: [
           'createdAt',
           'updatedAt',
-          'originalContent',
+          'originalContentLength',
           'lawfirmName',
           'lawyerName',
           'lawyerEmail',
@@ -187,7 +187,7 @@ class CategoriesRepository {
         exclude: [
           'createdAt',
           'updatedAt',
-          'originalContent',
+          'originalContentLength',
           'lawfirmName',
           'lawyerName',
           'lawyerEmail',

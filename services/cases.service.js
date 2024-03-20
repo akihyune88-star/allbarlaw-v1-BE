@@ -61,8 +61,8 @@ class CasesService {
     createVideoCaseRequestDto.thumbnail = thumbnail
 
     const tagsData = await Promise.all(
-      createVideoCaseRequestDto.tags.map(async tagName => {
-        const [tag, created] = await this.casesRepository.findOrCreateTags(tagName)
+      createVideoCaseRequestDto.tags.map(async name => {
+        const [tag, created] = await this.casesRepository.findOrCreateTags(name)
         return tag
       }),
     )
@@ -91,8 +91,8 @@ class CasesService {
 
   createBlogCase = async createBlogCaseReqeustDto => {
     const tagsData = await Promise.all(
-      createBlogCaseReqeustDto.tags.map(async tagName => {
-        const [tag, created] = await this.casesRepository.findOrCreateTags(tagName)
+      createBlogCaseReqeustDto.tags.map(async name => {
+        const [tag, created] = await this.casesRepository.findOrCreateTags(name)
         return tag
       }),
     )

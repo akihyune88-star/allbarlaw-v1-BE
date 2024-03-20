@@ -8,8 +8,8 @@ class BlogCase extends Sequelize.Model {
           type: Sequelize.STRING(50),
           allowNull: false,
         },
-        originalContent: {
-          type: Sequelize.TEXT(),
+        originalContentLength: {
+          type: Sequelize.INTEGER(),
           allowNull: false,
         },
         aiContent: {
@@ -20,7 +20,7 @@ class BlogCase extends Sequelize.Model {
           type: Sequelize.TEXT(),
           allowNull: false,
         },
-        complete: {
+        completed: {
           type: Sequelize.BOOLEAN(),
           allowNull: false,
         },

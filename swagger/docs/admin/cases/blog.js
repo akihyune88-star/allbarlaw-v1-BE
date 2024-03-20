@@ -26,11 +26,10 @@ module.exports = {
                   example:
                     'https://blogthumb.pstatic.net/MjAyNDAzMDhfMTU5/MDAxNzA5ODY3OTU0MTg0.bkV-ZFjCUj2YWHW7Q4gr9nXG0cqBsV_6lfh-Ap8ik-Eg.kIf5txfyEnVVH_MPPxRSzHLVOzIC7krrIebAeNpk9sQg.JPEG/%C3%CB%C3%CB%C7%D1_%C4%ED%BC%C7_%282%29.JPG?type=w2',
                 },
-                originalContent: {
-                  type: 'string',
-                  description: '요약되기전 블로그의 본문',
-                  example:
-                    '안녕하세요 손쌤입니당 !​​​오늘은 제가 그동안 사용해봤던 여러제품들중에 가장 촉촉한 쿠션으로 손꼽은에스쁘아 비글로우를 소개드리려해여 ',
+                originalContentLength: {
+                  type: 'number',
+                  description: '요약되기전 본문의 길이',
+                  example: 3579,
                 },
                 aiContent: {
                   type: 'stirng',

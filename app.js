@@ -35,7 +35,7 @@ app.use(useragent.express())
 // app.use()
 app.use(
   cors({
-    methods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'],
+    methods: ['GET', 'POST', 'PATCH', 'DELETE', 'PUT', 'OPTIONS'],
   }),
 )
 
