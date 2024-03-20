@@ -1,4 +1,4 @@
-const { literal, where, Op } = require('sequelize')
+const { literal, Op } = require('sequelize')
 
 class CasesRepository {
   constructor(
@@ -218,18 +218,92 @@ class CasesRepository {
     })
   }
 
+  findBlogCases = blogCasesRequestDto => {
+    return this.blogCaseModel.findAll({
+      limit: blogCasesRequestDto.limit,
+      include: [
+        {
+          model: this.blogCaseLikeModel,
+          where: { ip: blogCasesRequestDto.ip },
+          required: false,
+          attributes: ['id'],
+        },
+        {
+          model: this.subcategoryModel,
+          attributes: { exclude: ['createdAt', 'updatedAt'] },
+          include: [{ model: this.categoryModel, attributes: { exclude: ['createdAt', 'updatedAt', 'imgUrl'] } }],
+        },
+      ],
+      attributes: {
+        exclude: [
+          'createdAt',
+          'updatedAt',
+          'originalContent',
+          'lawfirmName',
+          'lawyerName',
+          'lawyerEmail',
+          'lawyerContact',
+          'compleate',
+          'source',
+        ],
+      },
+      order: [
+        ['viewCount', 'DESC'],
+        ['id', 'DESC'],
+      ],
+    })
+  }
+
+  findVideoCases = videoCasesRequestDto => {
+    return this.videoCaseModel.findAll({
+      limit: videoCasesRequestDto.limit,
+      include: [
+        {
+          model: this.videoCaseLikeModel,
+          where: { ip: videoCasesRequestDto.ip },
+          required: false,
+          attributes: ['id'],
+        },
+        {
+          model: this.subcategoryModel,
+          attributes: { exclude: ['createdAt', 'updatedAt'] },
+          include: [{ model: this.categoryModel, attributes: { exclude: ['createdAt', 'updatedAt', 'imgUrl'] } }],
+        },
+      ],
+      attributes: {
+        exclude: [
+          'createdAt',
+          'updatedAt',
+          'source',
+          'channelDescription',
+          'handleName',
+          'subscriberCount',
+          'channelName',
+        ],
+      },
+      order: [
+        ['viewCount', 'DESC'],
+        ['id', 'DESC'],
+      ],
+    })
+  }
+
   searchBlogCases = searchCasesRequestDto => {
     return this.blogCaseModel.findAll({
       limit: searchCasesRequestDto.limit,
       where: {
-        [Op.or]: [
-          { title: { [Op.like]: `%${searchCasesRequestDto.keyword}%` } },
-          { aiContent: { [Op.like]: `%${searchCasesRequestDto.keyword}%` } },
-          literal(
-            `EXISTS ( SELECT 1 FROM BlogCaseTag INNER JOIN Tag ON BlogCaseTag.tagId = Tag.id WHERE BlogCaseTag.blogCaseId = BlogCase.id AND Tag.tagName = '${searchCasesRequestDto.keyword}' )`,
-          ),
+        [Op.and]: [
+          {
+            [Op.or]: [
+              { title: { [Op.like]: `%${searchCasesRequestDto.keyword}%` } },
+              { aiContent: { [Op.like]: `%${searchCasesRequestDto.keyword}%` } },
+              literal(
+                `EXISTS ( SELECT 1 FROM BlogCaseTag INNER JOIN Tag ON BlogCaseTag.tagId = Tag.id WHERE BlogCaseTag.blogCaseId = BlogCase.id AND Tag.tagName = '${searchCasesRequestDto.keyword}' )`,
+              ),
+            ],
+          },
+          searchCasesRequestDto.whereClause,
         ],
-        ...searchCasesRequestDto.whereClause,
       },
       include: [
         {
@@ -281,13 +355,17 @@ class CasesRepository {
     return this.videoCaseModel.findAll({
       limit: searchCasesRequestDto.limit,
       where: {
-        [Op.or]: [
-          { title: { [Op.like]: `%${searchCasesRequestDto.keyword}%` } },
-          literal(
-            `EXISTS ( SELECT 1 FROM VideoCaseTag INNER JOIN Tag ON VideoCaseTag.tagId = Tag.id WHERE VideoCaseTag.videoCaseId = VideoCase.id AND Tag.tagName = '${searchCasesRequestDto.keyword}' )`,
-          ),
+        [Op.and]: [
+          {
+            [Op.or]: [
+              { title: { [Op.like]: `%${searchCasesRequestDto.keyword}%` } },
+              literal(
+                `EXISTS ( SELECT 1 FROM VideoCaseTag INNER JOIN Tag ON VideoCaseTag.tagId = Tag.id WHERE VideoCaseTag.videoCaseId = VideoCase.id AND Tag.tagName = '${searchCasesRequestDto.keyword}' )`,
+              ),
+            ],
+          },
+          searchCasesRequestDto.whereClause,
         ],
-        ...searchCasesRequestDto.whereClause,
       },
       include: [
         {
@@ -316,11 +394,47 @@ class CasesRepository {
           'handleName',
           'subscriberCount',
           'channelName',
+          'channelThumbnail',
         ],
       },
       order: [
         ['viewCount', 'DESC'],
         ['id', 'DESC'],
+      ],
+    })
+  }
+
+  findRandomVideoCases = randomVideoCasesRequestDto => {
+    return this.videoCaseModel.findAll({
+      limit: randomVideoCasesRequestDto.limit,
+      order: literal('rand()'),
+      where: {
+        id: { [Op.ne]: randomVideoCasesRequestDto.id },
+      },
+      attributes: {
+        exclude: [
+          'createdAt',
+          'updatedAt',
+          'source',
+          'channelDescription',
+          'handleName',
+          'subscriberCount',
+          'channelName',
+          'channelThumbnail',
+        ],
+      },
+      include: [
+        {
+          model: this.videoCaseLikeModel,
+          where: { ip: randomVideoCasesRequestDto.ip },
+          required: false,
+          attributes: ['id'],
+        },
+        {
+          model: this.subcategoryModel,
+          attributes: { exclude: ['createdAt', 'updatedAt'] },
+          include: [{ model: this.categoryModel, attributes: { exclude: ['createdAt', 'updatedAt', 'imgUrl'] } }],
+        },
       ],
     })
   }
