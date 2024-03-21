@@ -11,7 +11,7 @@ class MainService {
   }
 
   getInitializeData = async ip => {
-    const keyword = []
+    const keywords = []
 
     const categories = await this.categoriesRepository.getCategories()
     //* 5개
@@ -32,7 +32,7 @@ class MainService {
 
     const videoCases = processingVideoCases(getVideoCases)
 
-    return { keyword, categories, legalCases, blogCases, videoCases }
+    return { keywords, categories, legalCases, blogCases, videoCases }
   }
 }
 

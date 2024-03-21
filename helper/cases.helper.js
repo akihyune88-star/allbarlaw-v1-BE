@@ -197,7 +197,15 @@ const getLimit = (isMobile, type) => {
   return limit
 }
 
-const getWhereClause = (isBlog, keyword, cursor, cursorId, hasCategory) => {
+const getLimitWithoutCases = (isMobile, type) => {
+  let limit = 12
+
+  if (type === 'video' && isMobile) limit = 9
+
+  return limit
+}
+
+const getCommonSearchConditions = (isBlog, keyword, cursor, cursorId, hasCategory) => {
   const cursorCondition =
     cursor && cursorId ? [or({ viewCount: { [Op.lt]: cursor } }, { viewCount: cursor, id: { [Op.lt]: cursorId } })] : []
 
@@ -209,22 +217,30 @@ const getWhereClause = (isBlog, keyword, cursor, cursorId, hasCategory) => {
       ),
     ],
   }
-
   if (hasCategory) {
     commonSearchConditions[Op.or].push({ subcategoryId: { [Op.in]: hasCategory } })
   }
+
+  if (isBlog) commonSearchConditions[Op.or].push({ aiContent: { [Op.like]: `%${keyword}%` } })
 
   const baseWhereClause = {
     [Op.and]: [commonSearchConditions, ...cursorCondition],
   }
 
-  const videoWhereClause = _.cloneDeep(baseWhereClause)
+  return baseWhereClause
+}
 
-  commonSearchConditions[Op.or].push({ aiContent: { [Op.like]: `%${keyword}%` } })
-
-  const blogWhereClause = { ...baseWhereClause }
+const getWhereClause = (keyword, cursor, cursorId, hasCategory) => {
+  const videoWhereClause = getCommonSearchConditions(false, keyword, cursor, cursorId, hasCategory)
+  const blogWhereClause = getCommonSearchConditions(true, keyword, cursor, cursorId, hasCategory)
 
   return { blogWhereClause, videoWhereClause }
+}
+
+const getMethod = (isFirst, isBlog, hasCases = true) => {
+  if (!hasCases) return isBlog ? 'findBlogCases' : 'findVideoCases'
+
+  return isBlog ? `searchBlogCases${isFirst && 'AndCount'}` : `searchVideoCases${isFirst && 'AndCount'}`
 }
 
 module.exports = {
@@ -236,4 +252,6 @@ module.exports = {
   searchCategoriesByKeyword,
   getLimit,
   getWhereClause,
+  getLimitWithoutCases,
+  getMethod,
 }

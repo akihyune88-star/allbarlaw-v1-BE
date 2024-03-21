@@ -29,6 +29,8 @@ const {
   searchCategoriesByKeyword,
   getLimit,
   getWhereClause,
+  getLimitWithoutCases,
+  getMethod,
 } = require('../helper/cases.helper')
 
 class CasesService {
@@ -165,9 +167,6 @@ class CasesService {
   }
 
   searchCases = async searchCasesRequestDto => {
-    const isBlog = searchCasesRequestDto.type === 'blog'
-    const isFirst = !searchCasesRequestDto.cursor && !searchCasesRequestDto.cursorId
-
     searchCasesRequestDto.limit = getLimit(searchCasesRequestDto.userAgent.isMobile, searchCasesRequestDto.type)
 
     const findCategories = await this.categoriesRepository.getCategories()
@@ -175,7 +174,6 @@ class CasesService {
     const hasCategory = searchCategoriesByKeyword(proccessedCategories, searchCasesRequestDto.keyword)
 
     const { blogWhereClause, videoWhereClause } = getWhereClause(
-      isBlog,
       searchCasesRequestDto.keyword,
       searchCasesRequestDto.cursor,
       searchCasesRequestDto.cursorId,
@@ -185,12 +183,31 @@ class CasesService {
     searchCasesRequestDto.blogWhereClause = blogWhereClause
     searchCasesRequestDto.videoWhereClause = videoWhereClause
 
-    const method = isBlog ? `searchBlogCases${isFirst && 'AndCount'}` : `searchVideoCases${isFirst && 'AndCount'}`
+    const isBlog = searchCasesRequestDto.type === 'blog'
+    const isFirst = !searchCasesRequestDto.cursor && !searchCasesRequestDto.cursorId
 
     if (searchCasesRequestDto.type) {
-      const casesData = await this.casesRepository[method](searchCasesRequestDto)
+      const casesData = await this.casesRepository[getMethod(isFirst, isBlog)](searchCasesRequestDto)
 
-      //* 케이스 없을경우
+      if (!casesData || casesData.count === 0) {
+        searchCasesRequestDto.limit = getLimitWithoutCases(
+          searchCasesRequestDto.userAgent.isMobile,
+          searchCasesRequestDto.type,
+        )
+
+        const recommendedCasesData =
+          await this.casesRepository[getMethod(isFirst, isBlog, false)](searchCasesRequestDto)
+
+        const recommendedCases = isBlog
+          ? processingBlogCases(recommendedCasesData)
+          : processingVideoCases(recommendedCasesData)
+
+        return {
+          ...(isBlog ? { blogCaseCount: 0 } : { videoCaseCount: 0 }),
+          ...(isBlog ? { recommendedBlogCases: recommendedCases } : { recommendedVideoCases: recommendedCases },
+          { keywords: [] }),
+        }
+      }
 
       const cases = isBlog
         ? processingBlogCases(isFirst ? casesData.rows : casesData)
@@ -209,14 +226,21 @@ class CasesService {
     }
 
     const blogCasesData = await this.casesRepository.searchBlogCasesAndCount(searchCasesRequestDto)
-    const blogCases = processingBlogCases(blogCasesData.rows)
+    const videoCasesData = await this.casesRepository.searchVideoCasesAndCount(searchCasesRequestDto)
+
+    const blogCases = blogCasesData.count !== 0 ? processingBlogCases(blogCasesData.rows) : []
     const blogCaseCount = blogCasesData.count
 
-    const videoCasesData = await this.casesRepository.searchVideoCasesAndCount(searchCasesRequestDto)
-    const videoCases = processingVideoCases(videoCasesData.rows)
+    const videoCases = videoCasesData.count !== 0 ? processingVideoCases(videoCasesData.rows) : []
     const videoCaseCount = videoCasesData.count
 
-    return { blogCaseCount, videoCaseCount, blogCases, videoCases }
+    return {
+      blogCaseCount,
+      videoCaseCount,
+      ...((blogCaseCount === 0 || videoCaseCount === 0) && { keywords: [] }),
+      blogCases,
+      videoCases,
+    }
   }
 }
 
