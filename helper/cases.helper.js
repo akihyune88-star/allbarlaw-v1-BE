@@ -176,11 +176,14 @@ const processingCategories = categoriesData => {
 
 const searchCategoriesByKeyword = (object, keyword) => {
   const foundCategory = object.categories.find(category => category.categoryName === keyword)
+  console.log(object.subcategories)
   const foundSubcategory = foundCategory
     ? object.subcategories
         .filter(subcategory => subcategory.categoryId === foundCategory.id)
         .map(subcategory => subcategory.id)
-    : object.subcategories.find(subcategory => subcategory.subcategoryName === keyword) || false
+    : object.subcategories
+        .filter(subcategory => subcategory.subcategoryName === keyword)
+        .map(subcategory => subcategory.id) || false
 
   return foundSubcategory
 }
