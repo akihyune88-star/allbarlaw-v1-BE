@@ -176,7 +176,6 @@ const processingCategories = categoriesData => {
 
 const searchCategoriesByKeyword = (object, keyword) => {
   const foundCategory = object.categories.find(category => category.categoryName === keyword)
-  console.log(object.subcategories)
   const foundSubcategory = foundCategory
     ? object.subcategories
         .filter(subcategory => subcategory.categoryId === foundCategory.id)
