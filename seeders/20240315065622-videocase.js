@@ -15,7 +15,7 @@ module.exports = {
         await queryInterface.bulkInsert('VideoCase', [
           {
             title: `영상 사례 ${j}`,
-            source: 'https://www.youtube.com',
+            source: 'https://www.youtube.com/watch?v=REH3y-jSRDk',
             thumbnail: 'https://djsf6237taw1.cloudfront.net/allbarlaw/samples/VideoCase+Sample1.png',
             channelName: '정현석 변호사(Korean Lawyer)',
             subscriberCount: 20500,
