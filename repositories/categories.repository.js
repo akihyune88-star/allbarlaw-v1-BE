@@ -167,7 +167,6 @@ class CategoriesRepository {
 
   getBlogCasesByCursor = getBlogCasesRequestDto => {
     return this.blogCaseModel.findAll({
-      logging: console.log,
       where: getBlogCasesRequestDto.whereClause,
       limit: 5,
       include: [

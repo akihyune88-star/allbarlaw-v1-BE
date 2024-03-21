@@ -1,7 +1,7 @@
-const { Op, or } = require('sequelize')
 const { fetchBlogContent } = require('../helper/get.blog.content')
 
 const CasesRepository = require('../repositories/cases.repository')
+const CategoriesRepository = require('../repositories/categories.repository')
 
 const { getYoutubeVideoById } = require('../helper/get.youtube.content')
 
@@ -25,6 +25,10 @@ const {
   processingVideoCase,
   processingBlogCases,
   processingVideoCases,
+  processingCategories,
+  searchCategoriesByKeyword,
+  getLimit,
+  getWhereClause,
 } = require('../helper/cases.helper')
 
 class CasesService {
@@ -41,6 +45,17 @@ class CasesService {
       VideoCaseView,
       Subcategory,
       Category,
+      Tag,
+    )
+    this.categoriesRepository = new CategoriesRepository(
+      Category,
+      Subcategory,
+      BlogCase,
+      BlogCaseLike,
+      VideoCase,
+      VideoCaseLike,
+      BlogCaseTag,
+      VideoCaseTag,
       Tag,
     )
     this.fetchBlogContent = fetchBlogContent
@@ -150,68 +165,54 @@ class CasesService {
   }
 
   searchCases = async searchCasesRequestDto => {
-    searchCasesRequestDto.limit = 3
+    searchCasesRequestDto.limit = getLimit(searchCasesRequestDto.userAgent.isMobile, searchCasesRequestDto.type)
 
-    searchCasesRequestDto.whereClause =
-      searchCasesRequestDto.cursor &&
-      searchCasesRequestDto.cursorId &&
-      or(
-        { viewCount: { [Op.lt]: searchCasesRequestDto.cursor } },
-        { viewCount: searchCasesRequestDto.cursor, id: { [Op.lt]: searchCasesRequestDto.cursorId } },
-      )
+    const findCategories = await this.categoriesRepository.getCategories()
+    const proccessedCategories = processingCategories(findCategories)
+    const hasCategory = searchCategoriesByKeyword(proccessedCategories, searchCasesRequestDto.keyword)
 
-    if (searchCasesRequestDto.type === 'blog') {
-      searchCasesRequestDto.limit =
-        searchCasesRequestDto.type === 'blog' && searchCasesRequestDto.userAgent.isMobile
-          ? 9
-          : searchCasesRequestDto.type === 'blog' && !searchCasesRequestDto.userAgent.isMobile && 8
+    const { blogWhereClause, videoWhereClause } = getWhereClause(
+      searchCasesRequestDto.keyword,
+      searchCasesRequestDto.cursor,
+      searchCasesRequestDto.cursorId,
+      hasCategory,
+    )
 
-      const blogCasesData = await this.casesRepository.searchBlogCases(searchCasesRequestDto)
+    searchCasesRequestDto.blogWhereClause = blogWhereClause
+    searchCasesRequestDto.videoWhereClause = videoWhereClause
 
-      if (blogCasesData.length === 0) {
-        searchCasesRequestDto.limit = 12
-        const findBlogCasesData = await this.casesRepository.findBlogCases(searchCasesRequestDto)
-        const blogCases = processingBlogCases(findBlogCasesData)
-        return { blogCases }
+    const isFirst = !searchCasesRequestDto.cursor && !searchCasesRequestDto.cursorId
+    const isBlog = searchCasesRequestDto.type === 'blog'
+
+    const method = isBlog ? `searchBlogCases${isFirst && 'AndCount'}` : `searchVideoCases${isFirst && 'AndCount'}`
+
+    if (searchCasesRequestDto.type) {
+      const casesData = await this.casesRepository[method](searchCasesRequestDto)
+      const cases = isBlog
+        ? processingBlogCases(isFirst ? casesData.rows : casesData)
+        : processingVideoCase(isFirst ? casesData.rows : casesData)
+
+      const nextCursor = cases.length !== 0 ? cases[cases.length - 1].viewCount : null
+      const nextCursorId = cases.length !== 0 ? cases[cases.length - 1].id : null
+      const caseCount = isFirst ? casesData.count : null
+
+      return {
+        ...(isBlog ? caseCount && { blogCaseCount: caseCount } : caseCount && { videoCaseCount: caseCount }),
+        nextCursor,
+        nextCursorId,
+        ...(isBlog ? { blogCases: cases } : { videoCases: cases }),
       }
-
-      const blogCases = processingBlogCases(blogCasesData)
-
-      const nextCursor = blogCases.length !== 0 ? blogCases[blogCases.length - 1].viewCount : null
-      const nextCursorId = blogCases.length !== 0 ? blogCases[blogCases.length - 1].id : null
-
-      return { nextCursor, nextCursorId, blogCases }
     }
 
-    if (searchCasesRequestDto.type === 'video') {
-      searchCasesRequestDto.limit =
-        searchCasesRequestDto.type === 'video' && searchCasesRequestDto.userAgent.isMobile
-          ? 9
-          : searchCasesRequestDto.type === 'video' && !searchCasesRequestDto.userAgent.isMobile && 12
+    const blogCasesData = await this.casesRepository.searchBlogCasesAndCount(searchCasesRequestDto)
+    const blogCases = processingBlogCases(blogCasesData.rows)
+    const blogCaseCount = blogCasesData.count
 
-      const videoCasesData = await this.casesRepository.searchVideoCases(searchCasesRequestDto)
+    const videoCasesData = await this.casesRepository.searchVideoCasesAndCount(searchCasesRequestDto)
+    const videoCases = processingVideoCases(videoCasesData.rows)
+    const videoCaseCount = videoCasesData.count
 
-      if (videoCasesData.length === 0) {
-        const findVideoCasesData = await this.casesRepository.findVideoCases(searchCasesRequestDto)
-        const videoCases = processingVideoCases(findVideoCasesData)
-        return { videoCases }
-      }
-
-      const videoCases = processingVideoCases(videoCasesData)
-
-      const nextCursor = videoCases.length !== 0 ? videoCases[videoCases.length - 1].viewCount : null
-      const nextCursorId = videoCases.length !== 0 ? videoCases[videoCases.length - 1].id : null
-
-      return { nextCursor, nextCursorId, videoCases }
-    }
-
-    const blogCasesData = await this.casesRepository.searchBlogCases(searchCasesRequestDto)
-    const videoCasesData = await this.casesRepository.searchVideoCases(searchCasesRequestDto)
-
-    const blogCases = processingBlogCases(blogCasesData)
-    const videoCases = processingVideoCases(videoCasesData)
-
-    return { blogCases, videoCases }
+    return { blogCaseCount, videoCaseCount, blogCases, videoCases }
   }
 }
 

@@ -1,9 +1,12 @@
+const { Op, or, literal } = require('sequelize')
+
 const processingBlogCase = blogCase => {
   const {
     id,
     title,
     source,
     aiContent,
+    originalContentLength,
     thumbnail,
     lawfirmName,
     lawyerName,
@@ -27,6 +30,7 @@ const processingBlogCase = blogCase => {
     title,
     source,
     aiContent,
+    originalContentLength,
     thumbnail,
     lawfirmName,
     lawyerName,
@@ -152,4 +156,88 @@ const processingVideoCases = videoCases => {
   return []
 }
 
-module.exports = { processingBlogCase, processingVideoCase, processingBlogCases, processingVideoCases }
+const processingCategories = categoriesData => {
+  const categories = []
+  const subcategories = []
+
+  categoriesData.forEach(category => {
+    categories.push({ id: category.id, categoryName: category.categoryName })
+    category.Subcategories.forEach(subcategory => {
+      subcategories.push({
+        id: subcategory.id,
+        subcategoryName: subcategory.subcategoryName,
+        categoryId: subcategory.categoryId,
+      })
+    })
+  })
+  return { categories, subcategories }
+}
+
+const searchCategoriesByKeyword = (object, keyword) => {
+  const foundCategory = object.categories.find(category => category.categoryName === keyword)
+  const foundSubcategory = foundCategory
+    ? object.subcategories
+        .filter(subcategory => subcategory.categoryId === foundCategory.id)
+        .map(subcategory => subcategory.id)
+    : object.subcategories.find(subcategory => subcategory.subcategoryName === keyword) || false
+
+  return foundSubcategory
+}
+
+const getLimit = (isMobile, type) => {
+  let limit = 3
+
+  if (type === 'blog' && isMobile) limit = 9
+  else if (type === 'blog' && !isMobile) limit = 8
+
+  if (type === 'video' && isMobile) limit = 9
+  else if (type === 'video' && !isMobile) limit = 12
+
+  return limit
+}
+
+const getWhereClause = (keyword, cursor, cursorId, hasCategory) => {
+  const cursorCondition =
+    cursor && cursorId ? [or({ viewCount: { [Op.lt]: cursor } }, { viewCount: cursor, id: { [Op.lt]: cursorId } })] : []
+
+  const commonSearchConditions = {
+    [Op.or]: [
+      { title: { [Op.like]: `%${keyword}%` } },
+      { aiContent: { [Op.like]: `%${keyword}%` } },
+      literal(
+        `EXISTS ( SELECT 1 FROM BlogCaseTag INNER JOIN Tag ON BlogCaseTag.tagId = Tag.id WHERE BlogCaseTag.blogCaseId = BlogCase.id AND Tag.name = '${keyword}' )`,
+      ),
+    ],
+  }
+
+  if (hasCategory) {
+    commonSearchConditions[Op.or].push({ subcategoryId: { [Op.in]: hasCategory } })
+  }
+
+  const baseWhereClause = {
+    [Op.and]: [commonSearchConditions, ...cursorCondition],
+  }
+
+  const blogWhereClause = { ...baseWhereClause }
+  const videoWhereClause = {
+    [Op.and]: [
+      {
+        [Op.or]: [{ title: { [Op.like]: `%${keyword}%` } }],
+      },
+      ...cursorCondition,
+    ],
+  }
+
+  return { blogWhereClause, videoWhereClause }
+}
+
+module.exports = {
+  processingBlogCase,
+  processingVideoCase,
+  processingBlogCases,
+  processingVideoCases,
+  processingCategories,
+  searchCategoriesByKeyword,
+  getLimit,
+  getWhereClause,
+}
