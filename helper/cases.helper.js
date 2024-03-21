@@ -206,8 +206,11 @@ const getLimitWithoutCases = (isMobile, type) => {
 }
 
 const getCommonSearchConditions = (isBlog, keyword, cursor, cursorId, hasCategory) => {
+  //* FIXME: !!+ 지우기
   const cursorCondition =
-    cursor && cursorId ? [or({ viewCount: { [Op.lt]: cursor } }, { viewCount: cursor, id: { [Op.lt]: cursorId } })] : []
+    !!+cursor && !!+cursorId
+      ? [or({ viewCount: { [Op.lt]: cursor } }, { viewCount: cursor, id: { [Op.lt]: cursorId } })]
+      : []
 
   const commonSearchConditions = {
     [Op.or]: [
