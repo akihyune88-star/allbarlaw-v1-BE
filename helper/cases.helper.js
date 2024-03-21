@@ -1,3 +1,4 @@
+const _ = require('lodash')
 const { Op, or, literal } = require('sequelize')
 
 const processingBlogCase = blogCase => {
@@ -188,24 +189,23 @@ const getLimit = (isMobile, type) => {
   let limit = 3
 
   if (type === 'blog' && isMobile) limit = 9
-  else if (type === 'blog' && !isMobile) limit = 8
+  if (type === 'blog' && !isMobile) limit = 8
 
   if (type === 'video' && isMobile) limit = 9
-  else if (type === 'video' && !isMobile) limit = 12
+  if (type === 'video' && !isMobile) limit = 12
 
   return limit
 }
 
-const getWhereClause = (keyword, cursor, cursorId, hasCategory) => {
+const getWhereClause = (isBlog, keyword, cursor, cursorId, hasCategory) => {
   const cursorCondition =
     cursor && cursorId ? [or({ viewCount: { [Op.lt]: cursor } }, { viewCount: cursor, id: { [Op.lt]: cursorId } })] : []
 
   const commonSearchConditions = {
     [Op.or]: [
       { title: { [Op.like]: `%${keyword}%` } },
-      { aiContent: { [Op.like]: `%${keyword}%` } },
       literal(
-        `EXISTS ( SELECT 1 FROM BlogCaseTag INNER JOIN Tag ON BlogCaseTag.tagId = Tag.id WHERE BlogCaseTag.blogCaseId = BlogCase.id AND Tag.name = '${keyword}' )`,
+        `EXISTS ( SELECT 1 FROM ${isBlog ? 'Blog' : 'Video'}CaseTag INNER JOIN Tag ON ${isBlog ? 'Blog' : 'Video'}CaseTag.tagId = Tag.id WHERE ${isBlog ? 'Blog' : 'Video'}CaseTag.${isBlog ? 'blog' : 'video'}CaseId = ${isBlog ? 'Blog' : 'Video'}Case.id AND Tag.name = '${keyword}' )`,
       ),
     ],
   }
@@ -218,15 +218,11 @@ const getWhereClause = (keyword, cursor, cursorId, hasCategory) => {
     [Op.and]: [commonSearchConditions, ...cursorCondition],
   }
 
+  const videoWhereClause = _.cloneDeep(baseWhereClause)
+
+  commonSearchConditions[Op.or].push({ aiContent: { [Op.like]: `%${keyword}%` } })
+
   const blogWhereClause = { ...baseWhereClause }
-  const videoWhereClause = {
-    [Op.and]: [
-      {
-        [Op.or]: [{ title: { [Op.like]: `%${keyword}%` } }],
-      },
-      ...cursorCondition,
-    ],
-  }
 
   return { blogWhereClause, videoWhereClause }
 }

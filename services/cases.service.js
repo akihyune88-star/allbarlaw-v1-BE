@@ -165,6 +165,9 @@ class CasesService {
   }
 
   searchCases = async searchCasesRequestDto => {
+    const isBlog = searchCasesRequestDto.type === 'blog'
+    const isFirst = !searchCasesRequestDto.cursor && !searchCasesRequestDto.cursorId
+
     searchCasesRequestDto.limit = getLimit(searchCasesRequestDto.userAgent.isMobile, searchCasesRequestDto.type)
 
     const findCategories = await this.categoriesRepository.getCategories()
@@ -172,6 +175,7 @@ class CasesService {
     const hasCategory = searchCategoriesByKeyword(proccessedCategories, searchCasesRequestDto.keyword)
 
     const { blogWhereClause, videoWhereClause } = getWhereClause(
+      isBlog,
       searchCasesRequestDto.keyword,
       searchCasesRequestDto.cursor,
       searchCasesRequestDto.cursorId,
@@ -181,16 +185,16 @@ class CasesService {
     searchCasesRequestDto.blogWhereClause = blogWhereClause
     searchCasesRequestDto.videoWhereClause = videoWhereClause
 
-    const isFirst = !searchCasesRequestDto.cursor && !searchCasesRequestDto.cursorId
-    const isBlog = searchCasesRequestDto.type === 'blog'
-
     const method = isBlog ? `searchBlogCases${isFirst && 'AndCount'}` : `searchVideoCases${isFirst && 'AndCount'}`
 
     if (searchCasesRequestDto.type) {
       const casesData = await this.casesRepository[method](searchCasesRequestDto)
+
+      //* 케이스 없을경우
+
       const cases = isBlog
         ? processingBlogCases(isFirst ? casesData.rows : casesData)
-        : processingVideoCase(isFirst ? casesData.rows : casesData)
+        : processingVideoCases(isFirst ? casesData.rows : casesData)
 
       const nextCursor = cases.length !== 0 ? cases[cases.length - 1].viewCount : null
       const nextCursorId = cases.length !== 0 ? cases[cases.length - 1].id : null
