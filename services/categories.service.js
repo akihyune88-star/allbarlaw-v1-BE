@@ -166,7 +166,7 @@ class CategoriesService {
         ? or(
             {
               [getVideoCasesRequestDto.sort]: { [Op.lt]: getVideoCasesRequestDto.cursor },
-              subcategortId: getVideoCasesRequestDto.subcategortId,
+              subcategoryId: getVideoCasesRequestDto.subcategoryId,
             },
             {
               [getVideoCasesRequestDto.sort]: getVideoCasesRequestDto.cursor,
