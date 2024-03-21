@@ -240,7 +240,7 @@ const getWhereClause = (keyword, cursor, cursorId, hasCategory) => {
 const getMethod = (isFirst, isBlog, hasCases = true) => {
   if (!hasCases) return isBlog ? 'findBlogCases' : 'findVideoCases'
 
-  return isBlog ? `searchBlogCases${isFirst && 'AndCount'}` : `searchVideoCases${isFirst && 'AndCount'}`
+  return isBlog ? `searchBlogCases${isFirst ? 'AndCount' : ''}` : `searchVideoCases${isFirst ? 'AndCount' : ''}`
 }
 
 module.exports = {
