@@ -1,10 +1,13 @@
 const _ = require('lodash')
+const requestIp = require('request-ip')
 
 const {
   categorySchema,
   categoryParamsSchema,
   subcategorySchema,
   subcategoryParamsSchema,
+  getBlogCasesParmasSchema,
+  getBlogCasesSchema,
 } = require('../helper/joi.schema')
 const CategoriesService = require('../services/categories.service')
 
@@ -84,9 +87,9 @@ class CategoriesController {
 
   //* UserPage
   getBlogCases = async (req, res) => {
-    const { subcategoryId } = req.params
-    const { sort, cursor, cursorId } = req.query
-    const { ip } = req
+    const { subcategoryId } = await getBlogCasesParmasSchema.validateAsync(req.params)
+    const { sort, cursor, cursorId } = await getBlogCasesSchema.validateAsync(req.query)
+    const ip = requestIp.getClientIp(req)
 
     const getBlogCasesRequestDto = {
       subcategoryId,
@@ -104,7 +107,7 @@ class CategoriesController {
   getVideoCases = async (req, res) => {
     const { subcategoryId } = req.params
     const { sort, cursor, cursorId } = req.query
-    const { ip } = req
+    const ip = requestIp.getClientIp(req)
 
     const getVideoCasesRequestDto = {
       subcategoryId,
