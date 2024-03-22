@@ -189,7 +189,7 @@ class CasesService {
     if (searchCasesRequestDto.type) {
       const casesData = await this.casesRepository[getMethod(isFirst, isBlog)](searchCasesRequestDto)
 
-      if (isFirst || casesData.count === 0) {
+      if (isFirst && casesData.count === 0) {
         searchCasesRequestDto.limit = getLimitWithoutCases(
           searchCasesRequestDto.userAgent.isMobile,
           searchCasesRequestDto.type,
