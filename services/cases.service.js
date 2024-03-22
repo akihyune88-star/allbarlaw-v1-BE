@@ -204,8 +204,8 @@ class CasesService {
 
         return {
           ...(isBlog ? { blogCaseCount: casesData.count } : { videoCaseCount: casesData.count }),
-          ...(isBlog ? { recommendedBlogCases: recommendedCases } : { recommendedVideoCases: recommendedCases },
-          { keywords: [] }),
+          ...(isBlog ? { recommendedBlogCases: recommendedCases } : { recommendedVideoCases: recommendedCases }),
+          keywords: [],
         }
       }
 
