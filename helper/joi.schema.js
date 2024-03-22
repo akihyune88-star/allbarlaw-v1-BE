@@ -12,6 +12,7 @@ const account = joi.string().required().messages({
   'string.base': 'account 는 string 이어야 합니다.',
   'any.required': 'account 를 입력해 주세요.',
 })
+// eslint-disable-next-line newline-per-chained-call
 const password = joi.string().min(8).max(16).required().messages({
   'string.base': 'password 는 string 이어야 합니다.',
   'any.required': 'password 를 입력해 주세요.',
@@ -178,6 +179,12 @@ const searchCasesSchema = joi.object({
   type,
 })
 
+//* getBlogCase | getVideoCase
+const blogCaseId = joi.number().required()
+const videoCaseId = joi.number().required()
+
+const getBlogCaseSchema = joi.object({ blogCaseId })
+const getVideoCaseSchema = joi.object({ videoCaseId })
 //* Categories
 const sort = joi.string().required()
 
@@ -197,4 +204,6 @@ module.exports = {
   searchCasesSchema,
   getCasesParmasSchema,
   getCasesSchema,
+  getBlogCaseSchema,
+  getVideoCaseSchema,
 }

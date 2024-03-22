@@ -3,7 +3,7 @@ const requestIp = require('request-ip')
 const CasesService = require('../services/cases.service')
 
 const YoutubeHelper = require('../helper/get.youtube.content')
-const { videoCaseSchema, searchCasesSchema } = require('../helper/joi.schema')
+const { videoCaseSchema, searchCasesSchema, getBlogCaseSchema, getVideoCaseSchema } = require('../helper/joi.schema')
 
 class CasesController {
   constructor() {
@@ -43,13 +43,15 @@ class CasesController {
   }
 
   getBlogCase = async (req, res) => {
-    const blogCaseReuqestDto = { ip: requestIp.getClientIp(req), id: req.params.blogCaseId }
+    const { blogCaseId } = await getBlogCaseSchema.validateAsync(req.params)
+    const blogCaseReuqestDto = { ip: requestIp.getClientIp(req), id: blogCaseId }
     const result = await this.casesService.findBlogCase(blogCaseReuqestDto)
     return res.status(200).json(result)
   }
 
   getVideoCase = async (req, res) => {
-    const videoCaseRequestDto = { ip: requestIp.getClientIp(req), id: req.params.videoCaseId }
+    const { videoCaseId } = await getVideoCaseSchema.validateAsync(req.params)
+    const videoCaseRequestDto = { ip: requestIp.getClientIp(req), id: videoCaseId }
     const result = await this.casesService.findVideoCase(videoCaseRequestDto)
     return res.status(200).json(result)
   }
