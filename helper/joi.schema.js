@@ -161,6 +161,21 @@ const videoCaseSchema = joi.object({
   tags,
 })
 
+//* Cases
+
+//* searchCases
+const keyword = joi.string().required()
+const cursor = joi.alternatives().try(joi.string(), joi.number())
+const cursorId = joi.number()
+const type = joi.string()
+
+const searchCasesSchema = joi.object({
+  keyword,
+  cursor,
+  cursorId,
+  type,
+})
+
 module.exports = {
   signupSchema,
   loginSchema,
@@ -171,4 +186,5 @@ module.exports = {
   subcategoryParamsSchema,
   adminParamsSchema,
   videoCaseSchema,
+  searchCasesSchema,
 }
