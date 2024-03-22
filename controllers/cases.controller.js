@@ -57,13 +57,15 @@ class CasesController {
   }
 
   toggleBlogCaseLike = async (req, res) => {
-    const blogCaseLikeRequestDto = { ip: requestIp.getClientIp(req), blogCaseId: req.params.blogCaseId }
+    const { blogCaseId } = await getBlogCaseSchema.validateAsync(req.params)
+    const blogCaseLikeRequestDto = { ip: requestIp.getClientIp(req), blogCaseId }
     const result = await this.casesService.toggleBlogCaseLike(blogCaseLikeRequestDto)
     return res.status(200).json(result)
   }
 
   toggleVideoCaseLike = async (req, res) => {
-    const videoCaseLikeRequestDto = { ip: requestIp.getClientIp(req), videoCaseId: req.params.videoCaseId }
+    const { videoCaseId } = await getVideoCaseSchema.validateAsync(req.params)
+    const videoCaseLikeRequestDto = { ip: requestIp.getClientIp(req), videoCaseId }
     const result = await this.casesService.toggleVideoCaseLike(videoCaseLikeRequestDto)
     return res.status(200).json(result)
   }
