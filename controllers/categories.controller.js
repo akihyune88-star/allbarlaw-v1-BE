@@ -6,8 +6,8 @@ const {
   categoryParamsSchema,
   subcategorySchema,
   subcategoryParamsSchema,
-  getBlogCasesParmasSchema,
-  getBlogCasesSchema,
+  getCasesParmasSchema,
+  getCasesSchema,
 } = require('../helper/joi.schema')
 const CategoriesService = require('../services/categories.service')
 
@@ -87,8 +87,8 @@ class CategoriesController {
 
   //* UserPage
   getBlogCases = async (req, res) => {
-    const { subcategoryId } = await getBlogCasesParmasSchema.validateAsync(req.params)
-    const { sort, cursor, cursorId } = await getBlogCasesSchema.validateAsync(req.query)
+    const { subcategoryId } = await getCasesParmasSchema.validateAsync(req.params)
+    const { sort, cursor, cursorId } = await getCasesSchema.validateAsync(req.query)
     const ip = requestIp.getClientIp(req)
 
     const getBlogCasesRequestDto = {
@@ -105,8 +105,8 @@ class CategoriesController {
   }
 
   getVideoCases = async (req, res) => {
-    const { subcategoryId } = req.params
-    const { sort, cursor, cursorId } = req.query
+    const { subcategoryId } = await getCasesParmasSchema.validateAsync(req.params)
+    const { sort, cursor, cursorId } = await getCasesSchema.validateAsync(req.query)
     const ip = requestIp.getClientIp(req)
 
     const getVideoCasesRequestDto = {

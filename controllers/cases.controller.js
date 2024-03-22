@@ -67,7 +67,6 @@ class CasesController {
   }
 
   searchCases = async (req, res) => {
-    console.log(req.query)
     const searchCasesRequestDto = await searchCasesSchema.validateAsync(req.query)
     searchCasesRequestDto.userAgent = req.useragent
     searchCasesRequestDto.ip = requestIp.getClientIp(req)
