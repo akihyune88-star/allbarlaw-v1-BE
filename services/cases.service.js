@@ -31,6 +31,7 @@ const {
   getWhereClause,
   getLimitWithoutCases,
   getMethod,
+  processingRecommendedVideoCases,
 } = require('../helper/cases.helper')
 
 class CasesService {
@@ -142,7 +143,22 @@ class CasesService {
     if (!isViewed) await this.casesRepository.createVideoCaseView(videoCaseRequestDto)
     const videoCaseData = await this.casesRepository.findVideoCaseById(videoCaseRequestDto)
 
+    const videoCaseIds = [
+      videoCaseData.id,
+      ...videoCaseData.Recommendations.map(videoCase => videoCase.recommendedVideoCaseId),
+    ]
+
+    const randomVideoCaseRequestDto = {
+      ids: videoCaseIds,
+      ip: videoCaseRequestDto.ip,
+      limit: 3 - videoCaseData.Recommendations.length,
+    }
+
+    const randomVideoCasesData = await this.casesRepository.findRandomVideoCases(randomVideoCaseRequestDto)
+    const randomVideoCases = processingRecommendedVideoCases(randomVideoCasesData)
+
     const processedVideoCaseData = processingVideoCase(videoCaseData)
+    processedVideoCaseData.RecommendedVideoCase.push(...randomVideoCases)
     return processedVideoCaseData
   }
 

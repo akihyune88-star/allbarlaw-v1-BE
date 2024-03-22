@@ -111,6 +111,24 @@ const processingVideoCase = videoCase => {
     }),
   }
 }
+const processingRecommendedVideoCases = videoCases => {
+  return videoCases.map(videoCase => {
+    return {
+      id: videoCase.id,
+      title: videoCase.title,
+      thumbnail: videoCase.thumbnail,
+      isCertified: videoCase.isCertified,
+      isLiked: Boolean(videoCase.VideoCaseLikes.length),
+      likesCount: videoCase.likesCount,
+      viewCount: videoCase.viewCount,
+      categoryId: videoCase.Subcategory.Category.id,
+      categoryName: videoCase.Subcategory.Category.categoryName,
+      subcategoryId: videoCase.Subcategory.id,
+      subcategoryName: videoCase.Subcategory.subcategoryName,
+      publishedAt: videoCase.publishedAt,
+    }
+  })
+}
 
 const processingBlogCases = blogCases => {
   if (blogCases.length !== 0) {
@@ -251,6 +269,7 @@ module.exports = {
   processingBlogCases,
   processingVideoCases,
   processingCategories,
+  processingRecommendedVideoCases,
   searchCategoriesByKeyword,
   getLimit,
   getWhereClause,
