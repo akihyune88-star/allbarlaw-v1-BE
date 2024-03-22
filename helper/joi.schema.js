@@ -161,6 +161,8 @@ const videoCaseSchema = joi.object({
   tags,
 })
 
+//* User
+
 //* Cases
 
 //* searchCases
@@ -176,6 +178,12 @@ const searchCasesSchema = joi.object({
   type,
 })
 
+//* Categories
+const sort = joi.string().required()
+
+const getBlogCasesParmasSchema = joi.object({ subcategoryId })
+const getBlogCasesSchema = joi.object({ sort, cursor, cursorId })
+
 module.exports = {
   signupSchema,
   loginSchema,
@@ -187,4 +195,6 @@ module.exports = {
   adminParamsSchema,
   videoCaseSchema,
   searchCasesSchema,
+  getBlogCasesParmasSchema,
+  getBlogCasesSchema,
 }
