@@ -477,7 +477,7 @@ class CasesRepository {
       limit: randomVideoCasesRequestDto.limit,
       order: literal('rand()'),
       where: {
-        id: { [Op.ne]: randomVideoCasesRequestDto.id },
+        id: { [Op.notIn]: randomVideoCasesRequestDto.ids },
       },
       attributes: {
         exclude: [
