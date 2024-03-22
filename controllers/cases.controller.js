@@ -3,7 +3,7 @@ const requestIp = require('request-ip')
 const CasesService = require('../services/cases.service')
 
 const YoutubeHelper = require('../helper/get.youtube.content')
-const { videoCaseSchema } = require('../helper/joi.schema')
+const { videoCaseSchema, searchCasesSchema } = require('../helper/joi.schema')
 
 class CasesController {
   constructor() {
@@ -67,14 +67,10 @@ class CasesController {
   }
 
   searchCases = async (req, res) => {
-    const searchCasesRequestDto = {
-      ip: requestIp.getClientIp(req),
-      keyword: req.query.keyword,
-      cursor: req.query.cursor,
-      cursorId: req.query.cursorId,
-      type: req.query.type,
-      userAgent: req.useragent,
-    }
+    const searchCasesRequestDto = await searchCasesSchema.validateAsync(req.query)
+    searchCasesRequestDto.userAgent = req.useragent
+    searchCasesRequestDto.ip = requestIp.getClientIp(req)
+
     const result = await this.casesService.searchCases(searchCasesRequestDto)
     return res.status(200).json(result)
   }
