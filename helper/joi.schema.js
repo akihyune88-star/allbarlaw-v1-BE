@@ -165,9 +165,9 @@ const videoCaseSchema = joi.object({
 
 //* searchCases
 const keyword = joi.string().required()
-const cursor = joi.alternatives().try(joi.string(), joi.number())
-const cursorId = joi.number()
-const type = joi.string()
+const cursor = joi.alternatives().try(joi.string(), joi.number()).allow('')
+const cursorId = joi.number().allow('')
+const type = joi.string().allow('')
 
 const searchCasesSchema = joi.object({
   keyword,
