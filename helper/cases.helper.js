@@ -1,4 +1,3 @@
-const _ = require('lodash')
 const { Op, or, literal } = require('sequelize')
 
 const processingBlogCase = blogCase => {
@@ -119,6 +118,7 @@ const processingBlogCases = blogCases => {
         id: blogCase.id,
         title: blogCase.title,
         aiContent: blogCase.aiContent,
+        originalContentLength: blogCase.originalContentLength,
         thumbnail: blogCase.thumbnail,
         isCertified: blogCase.isCertified,
         isLiked: Boolean(blogCase.BlogCaseLikes.length),
@@ -195,6 +195,8 @@ const getLimit = (isMobile, type) => {
 
   if (type === 'video' && isMobile) limit = 9
   if (type === 'video' && !isMobile) limit = 12
+
+  if (!type && !isMobile) limit = 6
 
   return limit
 }

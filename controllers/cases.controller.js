@@ -36,6 +36,18 @@ class CasesController {
     return res.status(200).json(result)
   }
 
+  updatePickBlogCases = async (req, res) => {
+    const updatePickBlogCasesRequestDto = req.body
+    const result = await this.casesService.updatePickBlogCases(updatePickBlogCasesRequestDto)
+    return res.status(200).json(result)
+  }
+
+  updatePickVideoCases = async (req, res) => {
+    const updatePickVideoCasesRequestDto = req.body
+    const result = await this.casesService.updatePrickVideoCases(updatePickVideoCasesRequestDto)
+    return res.status(200).json(result)
+  }
+
   //* User Pages
   getInitializeData = async (req, res) => {
     const result = await this.casesService.getInitializeData()

@@ -242,6 +242,10 @@ class CasesService {
       videoCases,
     }
   }
+
+  updatePickBlogCases = async updatePickBlogCasesRequestDto => {}
+
+  updatePickVideoCases = async updatePickVideoCasesRequestDto => {}
 }
 
 module.exports = CasesService
