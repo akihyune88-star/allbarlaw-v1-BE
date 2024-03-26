@@ -131,6 +131,21 @@ class CasesService {
     return createdBlogCaseData
   }
 
+  updateBlogCase = async updateBlogCaseRequestDto => {}
+
+  updateVideoCase = async updateVideoCaseRequestDto => {}
+
+  deleteBlogCases = async deleteBlogCaseRequestDto => {
+    const deleteBlogCasesData = await this.casesRepository.deleteBlogCases(deleteBlogCaseRequestDto)
+    return deleteBlogCasesData
+  }
+
+  deleteVideoCases = async deleteVideoCaseRequestDto => {}
+
+  updatePickBlogCases = async updatePickBlogCasesRequestDto => {}
+
+  updatePickVideoCases = async updatePickVideoCasesRequestDto => {}
+
   //* UserPage
   findBlogCase = async blogCaseRequestDto => {
     const isViewed = await this.casesRepository.findBlogCaseView(blogCaseRequestDto)
@@ -261,10 +276,6 @@ class CasesService {
       videoCases,
     }
   }
-
-  updatePickBlogCases = async updatePickBlogCasesRequestDto => {}
-
-  updatePickVideoCases = async updatePickVideoCasesRequestDto => {}
 }
 
 module.exports = CasesService

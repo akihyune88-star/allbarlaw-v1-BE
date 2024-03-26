@@ -118,4 +118,32 @@ router.post(
   wrapAsync(casesController.createBlogCase),
 )
 
+router.patch(
+  '/cases/blog/:blogCaseId',
+  tokenValidateMiddleware,
+  permissionValidateMiddleware,
+  wrapAsync(casesController.updateBlogCase),
+)
+
+router.patch(
+  '/cases/video/:videoCaseId',
+  tokenValidateMiddleware,
+  permissionValidateMiddleware,
+  wrapAsync(casesController.updateVideoCase),
+)
+
+router.delete(
+  '/cases/blog',
+  tokenValidateMiddleware,
+  permissionValidateMiddleware,
+  wrapAsync(casesController.deleteBlogCases),
+)
+
+router.delete(
+  '/cases/video',
+  tokenValidateMiddleware,
+  permissionValidateMiddleware,
+  wrapAsync(casesController.deleteVideoCases),
+)
+
 module.exports = router
