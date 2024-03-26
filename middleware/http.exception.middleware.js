@@ -13,7 +13,7 @@ const {
 
 //* Error Handling Middleware
 module.exports = (err, req, res, next) => {
-  const mode = process.env.MODE
+  const mode = process.env.NODE_ENV
   console.error(err)
   //* dev 모드 일 경우.
   if (mode === 'dev') {
