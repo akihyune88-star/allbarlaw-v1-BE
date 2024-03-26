@@ -24,7 +24,7 @@ const fetchBlogContent = async url => {
   const $ = cheerio.load(blogContent.data)
 
   const items = $('div.se-main-container').text()
-  const thumbnail = $('meta[property="og:image"]').attr('content')
+  // const thumbnail = $('meta[property="og:image"]').attr('content')
   const publishDate = $('.se_publishDate').text()
 
   const publishedAt = publishDate.indexOf('시간') >= 0 ? calculateTimeAgo(publishDate) : publishDate
@@ -33,7 +33,7 @@ const fetchBlogContent = async url => {
 
   // const content = items.replace(/\n/g, '').replace(/ /g, '')
 
-  return { thumbnail, publishedAt, originalContent, source: url }
+  return { publishedAt, originalContentLength: originalContent.length, source: url }
 }
 
 module.exports = { fetchBlogContent }

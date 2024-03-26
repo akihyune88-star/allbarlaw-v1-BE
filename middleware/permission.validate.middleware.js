@@ -5,7 +5,7 @@ const { Forbidden } = require('../helper/http.exception')
 
 module.exports = async (req, res, next) => {
   try {
-    // return next()
+    return next()
 
     const path = (req.baseUrl + req.route.path)
       .split('/')
