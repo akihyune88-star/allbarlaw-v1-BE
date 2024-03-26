@@ -140,7 +140,10 @@ class CasesService {
     return deleteBlogCasesData
   }
 
-  deleteVideoCases = async deleteVideoCaseRequestDto => {}
+  deleteVideoCases = async deleteVideoCaseRequestDto => {
+    const deleteVideoCasesData = await this.casesRepository.deleteVideoCases(deleteVideoCaseRequestDto)
+    return deleteVideoCasesData
+  }
 
   updatePickBlogCases = async updatePickBlogCasesRequestDto => {}
 
