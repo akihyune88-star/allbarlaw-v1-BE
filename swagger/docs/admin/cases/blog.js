@@ -55,6 +55,11 @@ module.exports = {
                   description: '블로그 포스팅 일자',
                   example: '2024-03-08T04:15:58.089Z',
                 },
+                subcategoryId: {
+                  type: 'number',
+                  description: '블로그 사례가 속할 소분류의 id',
+                  example: 1,
+                },
               },
             },
           },
@@ -66,6 +71,32 @@ module.exports = {
         },
         409: {
           description: '이미 존재하는 블로그(Source 기준)를 추가할 경우',
+        },
+      },
+    },
+    delete: {
+      tags: ['Admin'],
+      summary: '블로그 사례 삭제',
+      description: '블로그 사례 삭제 ( blogCaseIds )',
+      security: [{ bearerAuth: [] }],
+      requestBody: {
+        content: {
+          'application/json': {
+            schema: {
+              properties: {
+                blogCaseIds: {
+                  type: 'array',
+                  description: '삭제할 블로그 사례의 id 배열',
+                  example: [1, 2, 3, 4, 5],
+                },
+              },
+            },
+          },
+        },
+      },
+      responses: {
+        204: {
+          description: '블로그 사례 삭제 성공',
         },
       },
     },
