@@ -57,6 +57,10 @@ class CasesRepository {
     return this.blogCaseModel.create(createBlogCaseRequestDto)
   }
 
+  deleteBlogCases = deleteBlogCaseRequestDto => {
+    return this.blogCaseModel.destroy({ where: { id: deleteBlogCaseRequestDto.blogCaseIds } })
+  }
+
   findBlogCase = id => {
     return this.blogCaseModel.findOne({
       where: { id },
