@@ -18,11 +18,12 @@ class BlogCase extends Sequelize.Model {
         },
         thumbnail: {
           type: Sequelize.TEXT(),
-          allowNull: false,
+          allowNull: true,
         },
         completed: {
           type: Sequelize.BOOLEAN(),
           allowNull: false,
+          defaultValue: false,
         },
         source: {
           type: Sequelize.STRING(),

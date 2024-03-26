@@ -54,9 +54,7 @@ class CasesRepository {
   }
 
   createBlogCase = createBlogCaseRequestDto => {
-    return this.blogCaseModel.create(createBlogCaseRequestDto, {
-      include: [{ model: this.blogCaseTagModel }],
-    })
+    return this.blogCaseModel.create(createBlogCaseRequestDto)
   }
 
   findBlogCase = id => {

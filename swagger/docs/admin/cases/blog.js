@@ -6,7 +6,7 @@ module.exports = {
       description: '블로그 사례 등록',
       security: [{ bearerAuth: [] }],
       requestBody: {
-        constent: {
+        content: {
           'application/json': {
             schema: {
               properties: {
@@ -19,12 +19,6 @@ module.exports = {
                   type: 'string',
                   description: '요약된 블로그의 주소',
                   example: 'https://blog.naver.com/woojung357/223377021176',
-                },
-                thumbnail: {
-                  type: 'string',
-                  description: '블로그의 썸네일',
-                  example:
-                    'https://blogthumb.pstatic.net/MjAyNDAzMDhfMTU5/MDAxNzA5ODY3OTU0MTg0.bkV-ZFjCUj2YWHW7Q4gr9nXG0cqBsV_6lfh-Ap8ik-Eg.kIf5txfyEnVVH_MPPxRSzHLVOzIC7krrIebAeNpk9sQg.JPEG/%C3%CB%C3%CB%C7%D1_%C4%ED%BC%C7_%282%29.JPG?type=w2',
                 },
                 originalContentLength: {
                   type: 'number',
@@ -55,11 +49,6 @@ module.exports = {
                   type: 'string',
                   description: '인증 여부',
                   example: true,
-                },
-                tags: {
-                  type: 'array',
-                  description: 'AI 요약시 발생한 Tag 리스트',
-                  example: ['tag1', 'tag2'],
                 },
                 publishedAt: {
                   type: 'string',

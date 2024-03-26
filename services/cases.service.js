@@ -33,6 +33,7 @@ const {
   getMethod,
   processingRecommendedVideoCases,
 } = require('../helper/cases.helper')
+const { summarize } = require('../helper/blog.summarize')
 
 class CasesService {
   constructor() {
@@ -108,22 +109,24 @@ class CasesService {
   }
 
   createBlogCase = async createBlogCaseReqeustDto => {
-    const tagsData = await Promise.all(
-      createBlogCaseReqeustDto.tags.map(async name => {
-        const [tag, created] = await this.casesRepository.findOrCreateTags(name)
-        return tag
-      }),
-    )
+    // const tagsData = await Promise.all(
+    //   createBlogCaseReqeustDto.tags.map(async name => {
+    //     const [tag, created] = await this.casesRepository.findOrCreateTags(name)
+    //     return tag
+    //   }),
+    // )
 
-    delete createBlogCaseReqeustDto.tags
+    // delete createBlogCaseReqeustDto.tags
 
-    createBlogCaseReqeustDto.BlogCaseTags = tagsData.map(tag => {
-      return {
-        tagId: tag.id,
-      }
-    })
+    // createBlogCaseReqeustDto.BlogCaseTags = tagsData.map(tag => {
+    //   return {
+    //     tagId: tag.id,
+    //   }
+    // })
 
     const createdBlogCaseData = await this.casesRepository.createBlogCase(createBlogCaseReqeustDto)
+
+    await summarize(createdBlogCaseData.source)
 
     return createdBlogCaseData
   }
