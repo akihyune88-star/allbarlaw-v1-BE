@@ -30,7 +30,9 @@ class AuthService {
 
     delete getAdminData.dataValues.password
 
-    return { getAdminData, accessToken }
+    const admin = _.cloneDeep(getAdminData)
+
+    return { admin, accessToken }
   }
 
   signup = async signupRequestDto => {
