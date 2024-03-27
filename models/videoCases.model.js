@@ -50,6 +50,10 @@ class VideoCase extends Sequelize.Model {
           allowNull: false,
           defaultValue: 0,
         },
+        orderIndex: {
+          type: Sequelize.STRING(),
+          allowNull: false,
+        },
         publishedAt: {
           type: Sequelize.DATE(),
           allowNull: false,

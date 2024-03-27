@@ -1,4 +1,4 @@
-const { literal, Op } = require('sequelize')
+const { literal, Op, fn, col } = require('sequelize')
 
 class CasesRepository {
   constructor(
@@ -511,6 +511,33 @@ class CasesRepository {
         },
       ],
     })
+  }
+
+  findBlogCaseOrderIndex = () => {
+    return this.blogCaseModel.findOne({
+      attributes: [[fn('max', col('orderIndex')), 'orderIndex']],
+    })
+  }
+
+  findAllBlogCasesOrderByOrderIndex = () => {
+    return this.blogCaseModel.findAll({
+      attributes: ['id', 'orderIndex', 'viewCount', 'likesCount'],
+      order: [['orderIndex', 'ASC']],
+    })
+  }
+
+  updateBlogCaseOrderIndex = updateBlogCaseOrderIndexRequestDto => {
+    return this.blogCaseModel.update(
+      { orderIndex: updateBlogCaseOrderIndexRequestDto.orderIndex },
+      { where: { id: updateBlogCaseOrderIndexRequestDto.id } },
+    )
+  }
+
+  updateVideoCaseOrderIndex = updateVideoCaseOrderIndexRequestDto => {
+    return this.videoCaseModel.update(
+      { orderIndex: updateVideoCaseOrderIndexRequestDto.orderIndex },
+      { where: { id: updateVideoCaseOrderIndexRequestDto.id } },
+    )
   }
 }
 

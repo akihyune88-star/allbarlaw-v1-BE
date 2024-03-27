@@ -122,14 +122,14 @@ router.patch(
   '/cases/blog/:blogCaseId',
   tokenValidateMiddleware,
   permissionValidateMiddleware,
-  wrapAsync(casesController.updateBlogCase),
+  wrapAsync(casesController.updateBlogCaseOrderIndex),
 )
 
 router.patch(
   '/cases/video/:videoCaseId',
   tokenValidateMiddleware,
   permissionValidateMiddleware,
-  wrapAsync(casesController.updateVideoCase),
+  wrapAsync(casesController.updateVideoCaseOrderIndex),
 )
 
 router.delete(

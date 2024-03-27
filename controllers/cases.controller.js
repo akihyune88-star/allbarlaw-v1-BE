@@ -36,15 +36,17 @@ class CasesController {
     return res.status(200).json(result)
   }
 
-  updateBlogCase = async (req, res) => {
-    const updateBlogCaseRequestDto = req.body
-    const result = await this.casesService.updateBlogCase(updateBlogCaseRequestDto)
+  updateBlogCaseOrderIndex = async (req, res) => {
+    const updateBlogCaseOrderIndexRequestDto = req.body
+    updateBlogCaseOrderIndexRequestDto.id = req.params.blogCaseId
+    const result = await this.casesService.updateBlogCaseOrderIndex(updateBlogCaseOrderIndexRequestDto)
     return res.status(200).json(result)
   }
 
-  updateVideoCase = async (req, res) => {
-    const updateVideoCaseRequestDto = req.body
-    const result = await this.casesService.updateVideoCase(updateVideoCaseRequestDto)
+  updateVideoCaseOrderIndex = async (req, res) => {
+    const updateVideoCaseOrderIndexRequestDto = req.body
+    updateVideoCaseOrderIndexRequestDto.videoCaseId = req.params.videoCaseId
+    const result = await this.casesService.updateVideoCaseOrderIndex(updateVideoCaseOrderIndexRequestDto)
     return res.status(200).json(result)
   }
 

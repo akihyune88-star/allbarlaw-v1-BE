@@ -1,3 +1,5 @@
+const { generateKeyBetween } = require('../helper/index.generator')
+
 /** @type {import('sequelize-cli').Migration} */
 module.exports = {
   async up(queryInterface, Sequelize) {
@@ -25,6 +27,7 @@ module.exports = {
     }
 
     const videoCasesData = []
+    let orderIndex = generateKeyBetween(null, null)
     for (let i = 1; i < 40; i++) {
       for (let j = 1; j < 100; j++) {
         videoCasesData.push({
@@ -40,10 +43,13 @@ module.exports = {
           isCertified: true,
           likesCount: rand2(),
           viewCount: rand1(),
+          orderIndex,
           publishedAt: new Date(),
           subcategoryId: i,
           ...date,
         })
+
+        orderIndex = generateKeyBetween(orderIndex, null)
       }
     }
     await queryInterface.bulkInsert('VideoCase', videoCasesData)
