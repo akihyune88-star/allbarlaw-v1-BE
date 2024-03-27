@@ -13,7 +13,7 @@ class AuthController {
 
     res.header('Authorization', `Bearer ${result.accessToken}`)
 
-    return res.status(200).json(result.getAdminData)
+    return res.status(200).json(result)
   }
 
   signup = async (req, res) => {
