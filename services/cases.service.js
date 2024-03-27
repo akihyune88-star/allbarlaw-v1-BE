@@ -34,6 +34,7 @@ const {
   processingRecommendedVideoCases,
 } = require('../helper/cases.helper')
 const { summarize } = require('../helper/blog.summarize')
+const { generateKeyBetween } = require('../helper/index.generator')
 
 class CasesService {
   constructor() {
@@ -109,21 +110,8 @@ class CasesService {
   }
 
   createBlogCase = async createBlogCaseReqeustDto => {
-    // const tagsData = await Promise.all(
-    //   createBlogCaseReqeustDto.tags.map(async name => {
-    //     const [tag, created] = await this.casesRepository.findOrCreateTags(name)
-    //     return tag
-    //   }),
-    // )
-
-    // delete createBlogCaseReqeustDto.tags
-
-    // createBlogCaseReqeustDto.BlogCaseTags = tagsData.map(tag => {
-    //   return {
-    //     tagId: tag.id,
-    //   }
-    // })
-
+    const prevOrderIndex = await this.casesRepository.findBlogCaseOrderIndex()
+    createBlogCaseReqeustDto.orderIndex = generateKeyBetween(prevOrderIndex.orderIndex, null)
     const createdBlogCaseData = await this.casesRepository.createBlogCase(createBlogCaseReqeustDto)
 
     await summarize(createdBlogCaseData.source)
@@ -131,9 +119,37 @@ class CasesService {
     return createdBlogCaseData
   }
 
-  updateBlogCase = async updateBlogCaseRequestDto => {}
+  updateBlogCaseOrderIndex = async updateBlogCaseOrderIndexRequestDto => {
+    updateBlogCaseOrderIndexRequestDto.orderIndex = generateKeyBetween(
+      updateBlogCaseOrderIndexRequestDto.prevOrderIndex,
+      updateBlogCaseOrderIndexRequestDto.nextOrderIndex,
+    )
 
-  updateVideoCase = async updateVideoCaseRequestDto => {}
+    const updatedBlogCaseData = await this.casesRepository.updateBlogCaseOrderIndex(updateBlogCaseOrderIndexRequestDto)
+    return updatedBlogCaseData
+  }
+
+  updateVideoCaseOrderIndex = async updateVideoCaseOrderIndexRequestDto => {
+    updateVideoCaseOrderIndexRequestDto.orderIndex = generateKeyBetween(
+      updateVideoCaseOrderIndexRequestDto.prevOrderIndex,
+      updateVideoCaseOrderIndexRequestDto.nextOrderIndex,
+    )
+
+    const updatedVideoCaseData = await this.casesRepository.updateVideoCaseOrderIndex(
+      updateVideoCaseOrderIndexRequestDto,
+    )
+    return updatedVideoCaseData
+  }
+
+  findAllBlogCasesOrderByOrderIndex = async () => {
+    const blogCasesData = await this.casesRepository.findAllBlogCasesOrderByOrderIndex()
+    return blogCasesData
+  }
+
+  findAllVideoCasesOrderByOrderIndex = async () => {
+    const videoCasesData = await this.casesRepository.findAllVideoCasesOrderByOrderIndex()
+    return videoCasesData
+  }
 
   deleteBlogCases = async deleteBlogCaseRequestDto => {
     const deleteBlogCasesData = await this.casesRepository.deleteBlogCases(deleteBlogCaseRequestDto)

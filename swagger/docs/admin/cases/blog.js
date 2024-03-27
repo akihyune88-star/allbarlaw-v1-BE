@@ -101,4 +101,52 @@ module.exports = {
       },
     },
   },
+  '/admin/cases/blog/{blogId}': {
+    patch: {
+      tags: ['Admin'],
+      summary: '블로그 사례 순서 변경',
+      description: '블로그 사례 순서 변경',
+      security: [{ bearerAuth: [] }],
+      parameters: [
+        {
+          name: 'blogId',
+          in: 'path',
+          description: '블로그 사례의 id',
+          required: true,
+          example: 1,
+        },
+      ],
+      requestBody: {
+        content: {
+          'application/json': {
+            schema: {
+              properties: {
+                prevOrderIndex: {
+                  type: 'string',
+                  description: '순서를 변경할 사례의 이전 사례',
+                  example: 'a0',
+                },
+                nextOrderIndex: {
+                  type: 'string',
+                  description: '순서를 변경할 사례의 다음 사례',
+                  example: 'a1',
+                },
+              },
+            },
+          },
+        },
+      },
+      responses: {
+        200: {
+          description: '블로그 사례 순서 변경 성공',
+        },
+        400: {
+          description: '유효성 검사 실패',
+        },
+        401: {
+          description: '토큰 검증 실패',
+        },
+      },
+    },
+  },
 }
