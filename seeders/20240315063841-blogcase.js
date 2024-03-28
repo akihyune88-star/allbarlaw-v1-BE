@@ -54,7 +54,6 @@ module.exports = {
           subcategoryId: i,
         })
       }
-      console.log(orderIndex)
     }
 
     await queryInterface.bulkInsert('BlogCase', blogCasesData)

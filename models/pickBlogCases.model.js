@@ -1,10 +1,10 @@
 const Sequelize = require('sequelize')
 
-class BlogCaseIndex extends Sequelize.Model {
+class PickBlogCase extends Sequelize.Model {
   static initiate(sequelize) {
-    BlogCaseIndex.init(
+    PickBlogCase.init(
       {
-        index: {
+        orderIndex: {
           type: Sequelize.INTEGER(),
           allowNull: false,
         },
@@ -13,8 +13,8 @@ class BlogCaseIndex extends Sequelize.Model {
         sequelize,
         timestamps: true,
         underscored: false,
-        modelName: 'BlogCaseIndex',
-        tableName: 'BlogCaseIndex',
+        modelName: 'PickBlogCase',
+        tableName: 'PickBlogCase',
         paranoid: false,
         charset: 'utf8',
         collate: 'utf8_general_ci',
@@ -23,8 +23,8 @@ class BlogCaseIndex extends Sequelize.Model {
   }
 
   static associate(db) {
-    db.BlogCaseIndex.belongsTo(db.BlogCase, { foreignKey: 'blogCaseId', allowNull: true, onDelete: 'SET NULL' })
+    db.PickBlogCase.belongsTo(db.BlogCase, { foreignKey: 'blogCaseId', allowNull: true, onDelete: 'SET NULL' })
   }
 }
 
-module.exports = BlogCaseIndex
+module.exports = PickBlogCase
