@@ -36,17 +36,17 @@ class CasesController {
     return res.status(200).json(result)
   }
 
-  updateBlogCaseOrderIndex = async (req, res) => {
-    const updateBlogCaseOrderIndexRequestDto = req.body
-    updateBlogCaseOrderIndexRequestDto.id = req.params.blogCaseId
-    const result = await this.casesService.updateBlogCaseOrderIndex(updateBlogCaseOrderIndexRequestDto)
+  updatePickBlogCase = async (req, res) => {
+    const updatePickBlogCaseRequestDto = req.body
+    updatePickBlogCaseRequestDto.id = req.params.blogCaseId
+    const result = await this.casesService.updatePickBlogCase(updatePickBlogCaseRequestDto)
     return res.status(200).json(result)
   }
 
-  updateVideoCaseOrderIndex = async (req, res) => {
-    const updateVideoCaseOrderIndexRequestDto = req.body
-    updateVideoCaseOrderIndexRequestDto.videoCaseId = req.params.videoCaseId
-    const result = await this.casesService.updateVideoCaseOrderIndex(updateVideoCaseOrderIndexRequestDto)
+  updatePickVideoCase = async (req, res) => {
+    const updatePickVideoCaseRequestDto = req.body
+    updatePickVideoCaseRequestDto.videoCaseId = req.params.videoCaseId
+    const result = await this.casesService.updatePickVideoCase(updatePickVideoCaseRequestDto)
     return res.status(200).json(result)
   }
 
@@ -62,15 +62,31 @@ class CasesController {
     return res.status(204).json(result)
   }
 
+  createPickBlogCases = async (req, res) => {
+    const createPickBlogCasesRequestDto = req.body
+    createPickBlogCasesRequestDto.type = 'blog'
+    const result = await this.casesService.createPickCases(createPickBlogCasesRequestDto)
+    return res.status(201).json(result)
+  }
+
+  createPickVideoCases = async (req, res) => {
+    const createPickVideoCasesRequestDto = req.body
+    createPickVideoCasesRequestDto.type = 'video'
+    const result = await this.casesService.createPickCases(createPickVideoCasesRequestDto)
+    return res.status(201).json(result)
+  }
+
   updatePickBlogCases = async (req, res) => {
     const updatePickBlogCasesRequestDto = req.body
-    const result = await this.casesService.updatePickBlogCases(updatePickBlogCasesRequestDto)
+    updatePickBlogCasesRequestDto.type = 'blog'
+    const result = await this.casesService.updatePickCase(updatePickBlogCasesRequestDto)
     return res.status(200).json(result)
   }
 
   updatePickVideoCases = async (req, res) => {
     const updatePickVideoCasesRequestDto = req.body
-    const result = await this.casesService.updatePrickVideoCases(updatePickVideoCasesRequestDto)
+    updatePickVideoCasesRequestDto.type = 'video'
+    const result = await this.casesService.updatePickCase(updatePickVideoCasesRequestDto)
     return res.status(200).json(result)
   }
 
