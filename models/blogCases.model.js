@@ -86,7 +86,7 @@ class BlogCase extends Sequelize.Model {
     db.BlogCase.hasMany(db.BlogCaseTag, { foreignKey: 'blogCaseId' })
     db.BlogCase.hasMany(db.BlogCaseLike, { foreignKey: 'blogCaseId' })
     db.BlogCase.hasMany(db.BlogCaseView, { foreignKey: 'blogCaseId' })
-    db.BlogCase.hasOne(db.BlogCaseIndex, { foreignKey: 'blogCaseId' })
+    db.BlogCase.hasOne(db.PickBlogCase, { foreignKey: 'blogCaseId' })
   }
 }
 

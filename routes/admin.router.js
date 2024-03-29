@@ -118,29 +118,43 @@ router.post(
   wrapAsync(casesController.createBlogCase),
 )
 
-router.patch(
-  '/cases/blog/:blogCaseId',
+router.post(
+  '/cases/blog/pick',
   tokenValidateMiddleware,
   permissionValidateMiddleware,
-  wrapAsync(casesController.updateBlogCaseOrderIndex),
+  wrapAsync(casesController.createPickBlogCases),
+)
+
+router.post(
+  '/cases/video/pick',
+  tokenValidateMiddleware,
+  permissionValidateMiddleware,
+  wrapAsync(casesController.createPickVideoCases),
 )
 
 router.patch(
-  '/cases/video/:videoCaseId',
+  '/cases/blog/pick/:blogCaseId',
   tokenValidateMiddleware,
   permissionValidateMiddleware,
-  wrapAsync(casesController.updateVideoCaseOrderIndex),
+  wrapAsync(casesController.updatePickBlogCases),
+)
+
+router.patch(
+  '/cases/video/pick/:videoCaseId',
+  tokenValidateMiddleware,
+  permissionValidateMiddleware,
+  wrapAsync(casesController.updatePickVideoCases),
 )
 
 router.delete(
-  '/cases/blog',
+  '/cases/blog/pick/:blogCaseId',
   tokenValidateMiddleware,
   permissionValidateMiddleware,
   wrapAsync(casesController.deleteBlogCases),
 )
 
 router.delete(
-  '/cases/video',
+  '/cases/video/pick/:videoCaseId',
   tokenValidateMiddleware,
   permissionValidateMiddleware,
   wrapAsync(casesController.deleteVideoCases),

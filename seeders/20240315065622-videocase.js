@@ -29,9 +29,9 @@ module.exports = {
     const videoCasesData = []
     let orderIndex = generateKeyBetween(null, null)
     for (let i = 1; i < 40; i++) {
-      for (let j = 1; j < 100; j++) {
+      for (let j = 1; j < 101; j++) {
         videoCasesData.push({
-          title: `영상 사례 ${j}`,
+          title: `영상 사례 ${(i - 1) * 100 + j}`,
           source: 'https://www.youtube.com/watch?v=REH3y-jSRDk',
           thumbnail: 'https://djsf6237taw1.cloudfront.net/allbarlaw/samples/VideoCase+Sample1.png',
           channelName: '정현석 변호사(Korean Lawyer)',

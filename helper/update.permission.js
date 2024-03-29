@@ -99,7 +99,8 @@ const createPermission = async routerList => {
   uniqueRouterList.forEach(router => {
     const isPermission = allPermissions.find(object => isDeepEqual(object, router))
 
-    if (!isPermission) {
+    const isAdminPage = router.path.includes('/admin')
+    if (!isPermission && isAdminPage) {
       createNewPermission(router)
       console.log(`[Permission]: Path : ${router.path} 가 추가 되었습니다.`)
     }

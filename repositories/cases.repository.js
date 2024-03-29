@@ -14,6 +14,8 @@ class CasesRepository {
     SubcategoryModel,
     CategoryModel,
     TagModel,
+    PickBlogCaseModel,
+    PickVideoCaseModel,
   ) {
     this.blogCaseModel = BlogCaseModel
     this.videoCaseModel = VideoCaseModel
@@ -27,6 +29,8 @@ class CasesRepository {
     this.subcategoryModel = SubcategoryModel
     this.categoryModel = CategoryModel
     this.tagModel = TagModel
+    this.pickBlogCaseModel = PickBlogCaseModel
+    this.pickVideoCaseModel = PickVideoCaseModel
   }
 
   createVideoCase = createVideoCaseRequestDto => {
@@ -537,6 +541,37 @@ class CasesRepository {
     return this.videoCaseModel.update(
       { orderIndex: updateVideoCaseOrderIndexRequestDto.orderIndex },
       { where: { id: updateVideoCaseOrderIndexRequestDto.id } },
+    )
+  }
+
+  findPickBlogCases = () => {
+    return this.pickBlogCaseModel.findAll({})
+  }
+
+  findPickVideoCases = () => {
+    return this.pickVideoCaseModel.findAll({})
+  }
+
+  createPickBlogCases = createPickBlogCaseRequestDto => {
+    console.log(createPickBlogCaseRequestDto.pickCases)
+    return this.pickBlogCaseModel.bulkCreate(createPickBlogCaseRequestDto.pickCases)
+  }
+
+  createPickVideoCases = createPickVideoCaseRequestDto => {
+    return this.pickVideoCaseModel.bulkCreate(createPickVideoCaseRequestDto.pickCases)
+  }
+
+  updatePickBlogCase = updatePickBlogCaseRequestDto => {
+    return this.pickBlogCaseModel.update(
+      { orderIndex: updatePickBlogCaseRequestDto.orderIndex },
+      { where: { id: updatePickBlogCaseRequestDto.id } },
+    )
+  }
+
+  updatePickVideoCase = updatePickVideoCaseRequestDto => {
+    return this.pickVideoCaseModel.update(
+      { orderIndex: updatePickVideoCaseRequestDto.orderIndex },
+      { where: { id: updatePickVideoCaseRequestDto.id } },
     )
   }
 }

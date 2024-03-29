@@ -1,8 +1,8 @@
 const Sequelize = require('sequelize')
 
-class VideoCaseIndex extends Sequelize.Model {
+class PickVideoCase extends Sequelize.Model {
   static initiate(sequelize) {
-    VideoCaseIndex.init(
+    PickVideoCase.init(
       {
         index: {
           type: Sequelize.INTEGER(),
@@ -13,8 +13,8 @@ class VideoCaseIndex extends Sequelize.Model {
         sequelize,
         timestamps: true,
         underscored: false,
-        modelName: 'VideoCaseIndex',
-        tableName: 'VideoCaseIndex',
+        modelName: 'PickVideoCase',
+        tableName: 'PickVideoCase',
         paranoid: false,
         charset: 'utf8',
         collate: 'utf8_general_ci',
@@ -23,8 +23,8 @@ class VideoCaseIndex extends Sequelize.Model {
   }
 
   static associate(db) {
-    db.VideoCaseIndex.belongsTo(db.VideoCase, { foreignKey: 'videoCaseId', allowNull: true, onDelete: 'SET NULL' })
+    db.PickVideoCase.belongsTo(db.VideoCase, { foreignKey: 'videoCaseId', allowNull: true, onDelete: 'SET NULL' })
   }
 }
 
-module.exports = VideoCaseIndex
+module.exports = PickVideoCase

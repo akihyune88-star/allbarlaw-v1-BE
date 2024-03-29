@@ -18,6 +18,8 @@ const {
   Subcategory,
   Category,
   Tag,
+  PickBlogCase,
+  PickVideoCase,
 } = require('../models')
 
 const {
@@ -35,6 +37,7 @@ const {
 } = require('../helper/cases.helper')
 const { summarize } = require('../helper/blog.summarize')
 const { generateKeyBetween } = require('../helper/index.generator')
+const { Conflict } = require('../helper/http.exception')
 
 class CasesService {
   constructor() {
@@ -51,6 +54,8 @@ class CasesService {
       Subcategory,
       Category,
       Tag,
+      PickBlogCase,
+      PickVideoCase,
     )
     this.categoriesRepository = new CategoriesRepository(
       Category,
@@ -64,6 +69,7 @@ class CasesService {
       Tag,
     )
     this.fetchBlogContent = fetchBlogContent
+    this.maxPickCases = process.env.MAX_PICK_CASES
   }
 
   //* Admin Page
@@ -161,9 +167,55 @@ class CasesService {
     return deleteVideoCasesData
   }
 
-  updatePickBlogCases = async updatePickBlogCasesRequestDto => {}
+  createPickCases = async createPickCasesRequestDto => {
+    const pickCasesFinder = {
+      blog: () => this.casesRepository.findPickBlogCases(createPickCasesRequestDto),
+      video: () => this.casesRepository.findPickVideoCases(createPickCasesRequestDto),
+    }
+    const pickCasesCreator = {
+      blog: () => this.casesRepository.createPickBlogCases(createPickCasesRequestDto),
+      video: () => this.casesRepository.createPickVideoCases(createPickCasesRequestDto),
+    }
 
-  updatePickVideoCases = async updatePickVideoCasesRequestDto => {}
+    const pickCasesData = await pickCasesFinder[createPickCasesRequestDto.type]()
+
+    if (
+      pickCasesData.length + createPickCasesRequestDto[`${createPickCasesRequestDto.type}CaseIds`].length >
+      this.maxPickCases
+    ) {
+      throw new Conflict('최대 등록 개수를 초과하였습니다.')
+    }
+
+    const maxOrderIndex = !!pickCasesData.length ? Math.max(...pickCasesData.map(pickCase => pickCase.orderIndex)) : 0
+
+    createPickCasesRequestDto.pickCases = createPickCasesRequestDto[`${createPickCasesRequestDto.type}CaseIds`].map(
+      (id, index) => {
+        return {
+          blogCaseId: id,
+          orderIndex: maxOrderIndex + index + 1,
+        }
+      },
+    )
+
+    const createdPickCasesData = await pickCasesCreator[createPickCasesRequestDto.type]()
+
+    return createdPickCasesData
+  }
+
+  updatePickCase = async updatePickCaseRequestDto => {
+    const pickCasesFinder = {
+      blog: () => this.casesRepository.findPickBlogCases(updatePickCaseRequestDto),
+      video: () => this.casesRepository.findPickVideoCases(updatePickCaseRequestDto),
+    }
+    const pickCaseUpdater = {
+      blog: () => this.casesRepository.updatePickBlogCase(updatePickCaseRequestDto),
+      video: () => this.casesRepository.updatePickVideoCase(updatePickCaseRequestDto),
+    }
+
+    // const pickCasesData = await pickCasesFinder[updatePickCaseRequestDto.type]()
+    const updatedPickCaseData = await pickCaseUpdater[updatePickCaseRequestDto.type]()
+    return updatedPickCaseData
+  }
 
   //* UserPage
   findBlogCase = async blogCaseRequestDto => {
