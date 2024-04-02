@@ -79,5 +79,31 @@ module.exports = {
         },
       },
     },
+    delete: {
+      tags: ['Admin'],
+      summary: '블로그 사례 상단노출 해제',
+      description: '블로그 사례 상단노출 해제',
+      security: [{ bearerAuth: [] }],
+      parameters: [
+        {
+          name: 'blogCaseId',
+          in: 'path',
+          required: true,
+          description: '상단노출 해제할 사례 id',
+          schema: {
+            type: 'integer',
+            example: 1,
+          },
+        },
+      ],
+      responses: {
+        204: {
+          description: '블로그 사례 상단노출 해제 성공',
+        },
+        404: {
+          description: '상단노출 해제할 블로그 사례가 없을 경우',
+        },
+      },
+    },
   },
 }
