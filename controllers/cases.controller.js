@@ -79,6 +79,7 @@ class CasesController {
   updatePickBlogCases = async (req, res) => {
     const updatePickBlogCasesRequestDto = req.body
     updatePickBlogCasesRequestDto.type = 'blog'
+    updatePickBlogCasesRequestDto.blogCaseId = req.params.blogCaseId
     const result = await this.casesService.updatePickCase(updatePickBlogCasesRequestDto)
     return res.status(200).json(result)
   }
@@ -86,8 +87,25 @@ class CasesController {
   updatePickVideoCases = async (req, res) => {
     const updatePickVideoCasesRequestDto = req.body
     updatePickVideoCasesRequestDto.type = 'video'
+    updatePickVideoCasesRequestDto.videoCaseId = req.params.videoCaseId
     const result = await this.casesService.updatePickCase(updatePickVideoCasesRequestDto)
     return res.status(200).json(result)
+  }
+
+  getAllCases = async (req, res, type) => {
+    const casesRequestDto = req.body
+    casesRequestDto.type = type
+    casesRequestDto.sort = req.query.sort
+    const result = await this.casesService.findAllCases(casesRequestDto)
+    return res.status(200).json(result)
+  }
+
+  getAllBlogCases = async (req, res) => {
+    return this.getAllCases(req, res, 'blog')
+  }
+
+  getAllVideoCases = async (req, res) => {
+    return this.getAllCases(req, res, 'video')
   }
 
   //* User Pages

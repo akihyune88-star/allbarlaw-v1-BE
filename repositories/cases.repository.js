@@ -525,7 +525,14 @@ class CasesRepository {
 
   findAllBlogCasesOrderByOrderIndex = () => {
     return this.blogCaseModel.findAll({
-      attributes: ['id', 'orderIndex', 'viewCount', 'likesCount'],
+      attributes: ['id', 'orderIndex', 'viewCount', 'likesCount', 'title'],
+      order: [['orderIndex', 'ASC']],
+    })
+  }
+
+  findAllVideoCasesOrderByOrderIndex = () => {
+    return this.videoCaseModel.findAll({
+      attributes: ['id', 'orderIndex', 'viewCount', 'likesCount', 'title', 'channelName'],
       order: [['orderIndex', 'ASC']],
     })
   }
@@ -545,15 +552,22 @@ class CasesRepository {
   }
 
   findPickBlogCases = () => {
-    return this.pickBlogCaseModel.findAll({})
+    return this.pickBlogCaseModel.findAll({
+      attributes: ['id', 'orderIndex', 'blogCaseId'],
+      include: [{ model: this.blogCaseModel, attributes: ['id', 'title', 'viewCount', 'likesCount'] }],
+      order: [['orderIndex', 'ASC']],
+    })
   }
 
   findPickVideoCases = () => {
-    return this.pickVideoCaseModel.findAll({})
+    return this.pickVideoCaseModel.findAll({
+      attributes: ['id', 'orderIndex', 'videoCaseId'],
+      include: [{ model: this.videoCaseModel, attributes: ['id', 'title', 'viewCount', 'likesCount'] }],
+      order: [['orderIndex', 'ASC']],
+    })
   }
 
   createPickBlogCases = createPickBlogCaseRequestDto => {
-    console.log(createPickBlogCaseRequestDto.pickCases)
     return this.pickBlogCaseModel.bulkCreate(createPickBlogCaseRequestDto.pickCases)
   }
 
@@ -562,6 +576,7 @@ class CasesRepository {
   }
 
   updatePickBlogCase = updatePickBlogCaseRequestDto => {
+    console.log(updatePickBlogCaseRequestDto)
     return this.pickBlogCaseModel.update(
       { orderIndex: updatePickBlogCaseRequestDto.orderIndex },
       { where: { id: updatePickBlogCaseRequestDto.id } },
@@ -573,6 +588,22 @@ class CasesRepository {
       { orderIndex: updatePickVideoCaseRequestDto.orderIndex },
       { where: { id: updatePickVideoCaseRequestDto.id } },
     )
+  }
+
+  findAllBlogCases = blogCaseRequestDto => {
+    return this.blogCaseModel.findAll({
+      where: blogCaseRequestDto.whereClause,
+      attributes: ['id', 'title', 'likesCount', 'viewCount'],
+      order: blogCaseRequestDto.order,
+    })
+  }
+
+  findAllVideoCases = videoCaseRequestDto => {
+    return this.videoCaseModel.findAll({
+      where: videoCaseRequestDto.whereClause,
+      attributes: ['id', 'title', 'likesCount', 'viewCount', 'channelName'],
+      order: videoCaseRequestDto.order,
+    })
   }
 }
 

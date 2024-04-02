@@ -265,6 +265,31 @@ const getMethod = (isFirst, isBlog, hasCases = true) => {
   return isBlog ? `searchBlogCases${isFirst ? 'AndCount' : ''}` : `searchVideoCases${isFirst ? 'AndCount' : ''}`
 }
 
+function reorder(data, targetId, prevIndex, nextIndex, type) {
+  const caseId = type === 'blog' ? 'blogCaseId' : 'videoCaseId'
+  const itemIndex = data.findIndex(item => item[caseId] === +targetId)
+  if (itemIndex === -1) return data
+
+  const [item] = data.splice(itemIndex, 1)
+
+  let newIndex
+  if (prevIndex === undefined) {
+    newIndex = 0
+  } else if (nextIndex === undefined) {
+    newIndex = data.length
+  } else {
+    newIndex = data.findIndex(v => v.orderIndex === prevIndex) + 1
+  }
+
+  data.splice(newIndex, 0, item)
+
+  for (let i = 0; i < data.length; i++) {
+    data[i].orderIndex = i + 1
+  }
+
+  return data
+}
+
 module.exports = {
   processingBlogCase,
   processingVideoCase,
@@ -277,4 +302,5 @@ module.exports = {
   getWhereClause,
   getLimitWithoutCases,
   getMethod,
+  reorder,
 }
