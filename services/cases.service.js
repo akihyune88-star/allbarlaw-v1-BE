@@ -233,8 +233,8 @@ class CasesService {
     const reorderedPickCases = reorder(
       pickCases,
       updatePickCaseRequestDto[caseId],
-      updatePickCaseRequestDto.prevIndex,
-      updatePickCaseRequestDto.nextIndex,
+      updatePickCaseRequestDto.prevOrderIndex,
+      updatePickCaseRequestDto.nextOrderIndex,
       updatePickCaseRequestDto.type,
     )
 
