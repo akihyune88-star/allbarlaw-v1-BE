@@ -10,10 +10,10 @@ module.exports = {
           description: '대분류/소분류 조회 성공',
         },
         401: {
-          description: '토큰이 유효하지 않을 경우',
+          $ref: '#/components/schemas/Unauthorized',
         },
         403: {
-          description: '접근 권한이 존재하지 않을 경우',
+          $ref: '#/components/schemas/Forbidden',
         },
       },
     },
@@ -48,11 +48,14 @@ module.exports = {
         201: {
           description: '대분류 생성 성공',
         },
+        400: {
+          $ref: '#/components/schemas/ValidationError',
+        },
         401: {
-          description: '토큰이 유효하지 않을 경우',
+          $ref: '#/components/schemas/Unauthorized',
         },
         403: {
-          description: '접근 권한이 존재하지 않을 경우',
+          $ref: '#/components/schemas/Forbidden',
         },
       },
     },
@@ -93,11 +96,14 @@ module.exports = {
         201: {
           description: '소분류 생성 성공',
         },
+        400: {
+          $ref: '#/components/schemas/ValidationError',
+        },
         401: {
-          description: '토큰이 유효하지 않을 경우',
+          $ref: '#/components/schemas/Unauthorized',
         },
         403: {
-          description: '접근 권한이 존재하지 않을 경우',
+          $ref: '#/components/schemas/Forbidden',
         },
       },
     },
@@ -142,11 +148,14 @@ module.exports = {
         200: {
           description: '대분류 수정 성공',
         },
+        400: {
+          $ref: '#/components/schemas/ValidationError',
+        },
         401: {
-          description: '토큰이 유효하지 않을 경우',
+          $ref: '#/components/schemas/Unauthorized',
         },
         403: {
-          description: '접근 권한이 존재하지 않을 경우',
+          $ref: '#/components/schemas/Forbidden',
         },
       },
     },
@@ -170,11 +179,14 @@ module.exports = {
         204: {
           description: '대분류 삭제 성공',
         },
+        400: {
+          $ref: '#/components/schemas/ValidationError',
+        },
         401: {
-          description: '토큰이 유효하지 않을 경우',
+          $ref: '#/components/schemas/Unauthorized',
         },
         403: {
-          description: '접근 권한이 존재하지 않을 경우',
+          $ref: '#/components/schemas/Forbidden',
         },
       },
     },
@@ -224,11 +236,14 @@ module.exports = {
         200: {
           description: '소분류 수정 성공',
         },
+        400: {
+          $ref: '#/components/schemas/ValidationError',
+        },
         401: {
-          description: '토큰이 유효하지 않을 경우',
+          $ref: '#/components/schemas/Unauthorized',
         },
         403: {
-          description: '접근 권한이 존재하지 않을 경우',
+          $ref: '#/components/schemas/Forbidden',
         },
       },
     },
@@ -261,11 +276,14 @@ module.exports = {
         204: {
           description: '소분류 삭제 성공',
         },
+        400: {
+          $ref: '#/components/schemas/ValidationError',
+        },
         401: {
-          description: '토큰이 유효하지 않을 경우',
+          $ref: '#/components/schemas/Unauthorized',
         },
         403: {
-          description: '접근 권한이 존재하지 않을 경우',
+          $ref: '#/components/schemas/Forbidden',
         },
       },
     },

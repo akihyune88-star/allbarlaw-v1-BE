@@ -1,4 +1,4 @@
-const swaggerOpenApiVersion = '3.0.0'
+const swaggerOpenApiVersion = '3.1.0'
 
 const swaggerInfo = {
   title: 'Allbarlaw API-DOCS',
@@ -48,34 +48,40 @@ const swaggerSecurityScheme = {
 }
 
 const swaggerComponents = {
-  JWT_ERROR: {
-    description: 'jwt token Error',
-    type: 'object',
-    properties: {
-      401: {
-        type: 'Error token 변조 에러',
+  Unauthorized: {
+    description: '인증 실패',
+    content: {
+      'application/json': {
+        schema: {
+          type: 'object',
+          properties: {
+            errorMessage: {
+              type: 'string',
+              example: "token doesn't exist",
+            },
+          },
+        },
       },
     },
   },
-  SERVER_ERROR: {
-    description: 'SERVER ERROR',
-    type: 'object',
-    properties: {
-      500: {
-        type: 'Internal Error',
-        code: 800,
+  Forbidden: {
+    description: '권한 없음',
+    content: {
+      'application/json': {
+        schema: {
+          type: 'object',
+          properties: {
+            errorMessage: {
+              type: 'string',
+              example: '접근 권한이 존재하지 않습니다.',
+            },
+          },
+        },
       },
     },
   },
-  DB_ERROR: {
-    description: 'SERVER DB ERROR',
-    type: 'object',
-    properties: {
-      500: {
-        type: 'DB ERROR',
-        code: 500,
-      },
-    },
+  ValidationError: {
+    description: '유효성 검사 실패',
   },
 }
 

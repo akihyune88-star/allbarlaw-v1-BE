@@ -65,6 +65,15 @@ module.exports = {
         201: {
           description: '비디오 사례 등록 성공',
         },
+        400: {
+          $ref: '#/components/schemas/ValidationError',
+        },
+        401: {
+          $ref: '#/components/schemas/Unauthorized',
+        },
+        403: {
+          $ref: '#/components/schemas/Forbidden',
+        },
         404: {
           description: 'Source 의 주소상에 유튜브 영상이 존재하지 않을경우',
         },
@@ -97,6 +106,15 @@ module.exports = {
         204: {
           description: '영상 사례 삭제 성공',
         },
+        400: {
+          $ref: '#/components/schemas/ValidationError',
+        },
+        401: {
+          $ref: '#/components/schemas/Unauthorized',
+        },
+        403: {
+          $ref: '#/components/schemas/Forbidden',
+        },
       },
     },
     get: {
@@ -107,6 +125,12 @@ module.exports = {
       responses: {
         200: {
           description: '영상 사례 전체 조회 성공',
+        },
+        401: {
+          $ref: '#/components/schemas/Unauthorized',
+        },
+        403: {
+          $ref: '#/components/schemas/Forbidden',
         },
       },
     },
@@ -151,10 +175,13 @@ module.exports = {
           description: '비디오 사례 순서 변경 성공',
         },
         400: {
-          description: '유효성 검사 실패',
+          $ref: '#/components/schemas/ValidationError',
         },
         401: {
-          description: '토큰 검증 실패',
+          $ref: '#/components/schemas/Unauthorized',
+        },
+        403: {
+          $ref: '#/components/schemas/Forbidden',
         },
       },
     },

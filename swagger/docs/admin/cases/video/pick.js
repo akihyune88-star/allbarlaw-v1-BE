@@ -24,6 +24,15 @@ module.exports = {
         201: {
           description: '영상 사례 상단노출 등록 성공',
         },
+        400: {
+          $ref: '#/components/schemas/ValidationError',
+        },
+        401: {
+          $ref: '#/components/schemas/Unauthorized',
+        },
+        403: {
+          $ref: '#/components/schemas/Forbidden',
+        },
         409: {
           description: '이미 상단노출된 영상 사례를 추가할 경우',
         },
@@ -74,6 +83,15 @@ module.exports = {
         200: {
           description: '영상 사례 상단노출 순서 변경 성공',
         },
+        400: {
+          $ref: '#/components/schemas/ValidationError',
+        },
+        401: {
+          $ref: '#/components/schemas/Unauthorized',
+        },
+        403: {
+          $ref: '#/components/schemas/Forbidden',
+        },
         409: {
           description: '이미 상단노출된 영상 사례를 추가할 경우',
         },
@@ -99,6 +117,15 @@ module.exports = {
       responses: {
         200: {
           description: '영상 사례 상단노출 삭제 성공',
+        },
+        400: {
+          $ref: '#/components/schemas/ValidationError',
+        },
+        401: {
+          $ref: '#/components/schemas/Unauthorized',
+        },
+        403: {
+          $ref: '#/components/schemas/Forbidden',
         },
       },
     },

@@ -54,13 +54,13 @@ module.exports = {
           description: '회원가입이 정상적으로 완료된 경우',
         },
         400: {
-          description: 'Reqeust Body의 값의 검증에 실패 하였을 경우',
+          $ref: '#/components/schemas/ValidationError',
         },
         401: {
-          description: '유효하지 않은 토큰입니다.',
+          $ref: '#/components/schemas/Unauthorized',
         },
         403: {
-          description: '접근 권한이 존재하지 않을 경우',
+          $ref: '#/components/schemas/Forbidden',
         },
         409: {
           description: '이미 존재하는 계정일경우',

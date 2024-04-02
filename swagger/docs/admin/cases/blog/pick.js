@@ -24,6 +24,15 @@ module.exports = {
         201: {
           description: '블로그 사례 상단노출 등록 성공',
         },
+        400: {
+          $ref: '#/components/schemas/ValidationError',
+        },
+        401: {
+          $ref: '#/components/schemas/Unauthorized',
+        },
+        403: {
+          $ref: '#/components/schemas/Forbidden',
+        },
         409: {
           description: '이미 상단노출된 블로그 사례를 추가할 경우',
         },
@@ -99,6 +108,12 @@ module.exports = {
       responses: {
         204: {
           description: '블로그 사례 상단노출 해제 성공',
+        },
+        401: {
+          $ref: '#/components/schemas/Unauthorized',
+        },
+        403: {
+          $ref: '#/components/schemas/Forbidden',
         },
         404: {
           description: '상단노출 해제할 블로그 사례가 없을 경우',
