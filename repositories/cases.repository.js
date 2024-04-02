@@ -590,6 +590,14 @@ class CasesRepository {
     )
   }
 
+  deletePickBlogCases = deletePickBlogCaseRequestDto => {
+    return this.pickBlogCaseModel.destroy({ where: { id: deletePickBlogCaseRequestDto.blogCaseId } })
+  }
+
+  deletePickVideoCases = deletePickVideoCaseRequestDto => {
+    return this.pickVideoCaseModel.destroy({ where: { id: deletePickVideoCaseRequestDto.videoCaseId } })
+  }
+
   findAllBlogCases = blogCaseRequestDto => {
     return this.blogCaseModel.findAll({
       where: blogCaseRequestDto.whereClause,

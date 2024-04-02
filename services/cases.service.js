@@ -246,6 +246,16 @@ class CasesService {
     return updatedPickCaseDatas
   }
 
+  deletePickCases = async deletePickCasesRequestDto => {
+    const pickCasesDeleter = {
+      blog: dto => this.casesRepository.deletePickBlogCases(dto),
+      video: dto => this.casesRepository.deletePickVideoCases(dto),
+    }
+
+    const deletedPickCasesData = await pickCasesDeleter[deletePickCasesRequestDto.type](deletePickCasesRequestDto)
+    return deletedPickCasesData
+  }
+
   findAllCases = async casesRequestDto => {
     const caseFinder = {
       blog: dto => this.casesRepository.findAllBlogCases(dto),
