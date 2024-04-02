@@ -100,6 +100,17 @@ module.exports = {
         },
       },
     },
+    get: {
+      tags: ['Admin'],
+      summary: '블로그 사례 전체 조회',
+      description: '블로그 사례 전체 조회',
+      security: [{ bearerAuth: [] }],
+      responses: {
+        200: {
+          description: '블로그 사례 전체 조회 성공',
+        },
+      },
+    },
   },
   '/admin/cases/blog/{blogId}': {
     patch: {

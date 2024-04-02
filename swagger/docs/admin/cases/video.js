@@ -99,6 +99,17 @@ module.exports = {
         },
       },
     },
+    get: {
+      tags: ['Admin'],
+      summary: '영상 사례 전체 조회',
+      description: '영상 사례 전체 조회',
+      security: [{ bearerAuth: [] }],
+      responses: {
+        200: {
+          description: '영상 사례 전체 조회 성공',
+        },
+      },
+    },
   },
   '/admin/cases/video/{videoId}': {
     patch: {
