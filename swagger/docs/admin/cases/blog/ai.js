@@ -20,6 +20,15 @@ module.exports = {
         200: {
           descriptopn: 'Blog AI 요약 성공',
         },
+        400: {
+          $ref: '#/components/schemas/ValidationError',
+        },
+        401: {
+          $ref: '#/components/schemas/Unauthorized',
+        },
+        403: {
+          $ref: '#/components/schemas/Forbidden',
+        },
         404: {
           description: '존재하지 않는 Blog 일경우',
         },

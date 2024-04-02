@@ -9,6 +9,12 @@ module.exports = {
         200: {
           description: '관리자 리스트 조회 성공',
         },
+        401: {
+          $ref: '#/components/schemas/Unauthorized',
+        },
+        403: {
+          $ref: '#/components/schemas/Forbidden',
+        },
       },
     },
   },
@@ -79,11 +85,14 @@ module.exports = {
         200: {
           description: '관리자 수정 성공',
         },
+        400: {
+          $ref: '#/components/schemas/ValidationError',
+        },
         401: {
-          description: '토큰이 유효하지 않을 경우',
+          $ref: '#/components/schemas/Unauthorized',
         },
         403: {
-          description: '접근 권한이 존재하지 않을 경우',
+          $ref: '#/components/schemas/Forbidden',
         },
       },
     },
@@ -107,11 +116,14 @@ module.exports = {
         200: {
           description: '관리자 삭제 성공',
         },
+        400: {
+          $ref: '#/components/schemas/ValidationError',
+        },
         401: {
-          description: '토큰이 유효하지 않을 경우',
+          $ref: '#/components/schemas/Unauthorized',
         },
         403: {
-          description: '접근 권한이 존재하지 않을 경우',
+          $ref: '#/components/schemas/Forbidden',
         },
       },
     },

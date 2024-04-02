@@ -69,6 +69,15 @@ module.exports = {
         201: {
           description: '블로그 사례 등록 성공',
         },
+        400: {
+          $ref: '#/components/schemas/ValidationError',
+        },
+        401: {
+          $ref: '#/components/schemas/Unauthorized',
+        },
+        403: {
+          $ref: '#/components/schemas/Forbidden',
+        },
         409: {
           description: '이미 존재하는 블로그(Source 기준)를 추가할 경우',
         },
@@ -98,6 +107,15 @@ module.exports = {
         204: {
           description: '블로그 사례 삭제 성공',
         },
+        400: {
+          $ref: '#/components/schemas/ValidationError',
+        },
+        401: {
+          $ref: '#/components/schemas/Unauthorized',
+        },
+        403: {
+          $ref: '#/components/schemas/Forbidden',
+        },
       },
     },
     get: {
@@ -108,6 +126,12 @@ module.exports = {
       responses: {
         200: {
           description: '블로그 사례 전체 조회 성공',
+        },
+        401: {
+          $ref: '#/components/schemas/Unauthorized',
+        },
+        403: {
+          $ref: '#/components/schemas/Forbidden',
         },
       },
     },
@@ -152,10 +176,13 @@ module.exports = {
           description: '블로그 사례 순서 변경 성공',
         },
         400: {
-          description: '유효성 검사 실패',
+          $ref: '#/components/schemas/ValidationError',
         },
         401: {
-          description: '토큰 검증 실패',
+          $ref: '#/components/schemas/Unauthorized',
+        },
+        403: {
+          $ref: '#/components/schemas/Forbidden',
         },
       },
     },

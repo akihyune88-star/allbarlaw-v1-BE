@@ -20,6 +20,15 @@ module.exports = {
         200: {
           description: 'Youtube Channel 데이터 조회 성공',
         },
+        400: {
+          $ref: '#/components/schemas/ValidationError',
+        },
+        401: {
+          $ref: '#/components/schemas/Unauthorized',
+        },
+        403: {
+          $ref: '#/components/schemas/Forbidden',
+        },
         404: {
           description: '존재하지 않는 Youtube Channel 일경우',
         },
