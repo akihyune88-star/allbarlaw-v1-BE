@@ -36,20 +36,6 @@ class CasesController {
     return res.status(200).json(result)
   }
 
-  updatePickBlogCase = async (req, res) => {
-    const updatePickBlogCaseRequestDto = req.body
-    updatePickBlogCaseRequestDto.id = req.params.blogCaseId
-    const result = await this.casesService.updatePickBlogCase(updatePickBlogCaseRequestDto)
-    return res.status(200).json(result)
-  }
-
-  updatePickVideoCase = async (req, res) => {
-    const updatePickVideoCaseRequestDto = req.body
-    updatePickVideoCaseRequestDto.videoCaseId = req.params.videoCaseId
-    const result = await this.casesService.updatePickVideoCase(updatePickVideoCaseRequestDto)
-    return res.status(200).json(result)
-  }
-
   deleteBlogCases = async (req, res) => {
     const deleteBlogCasesRequestDto = req.body
     const result = await this.casesService.deleteBlogCases(deleteBlogCasesRequestDto)
