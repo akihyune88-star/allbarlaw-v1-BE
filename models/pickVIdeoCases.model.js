@@ -4,7 +4,7 @@ class PickVideoCase extends Sequelize.Model {
   static initiate(sequelize) {
     PickVideoCase.init(
       {
-        index: {
+        orderIndex: {
           type: Sequelize.INTEGER(),
           allowNull: false,
         },

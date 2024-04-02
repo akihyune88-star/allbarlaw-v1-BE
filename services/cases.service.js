@@ -1,3 +1,5 @@
+const { Op } = require('sequelize')
+
 const { fetchBlogContent } = require('../helper/get.blog.content')
 
 const CasesRepository = require('../repositories/cases.repository')
@@ -34,6 +36,8 @@ const {
   getLimitWithoutCases,
   getMethod,
   processingRecommendedVideoCases,
+  processingAllCases,
+  reorder,
 } = require('../helper/cases.helper')
 const { summarize } = require('../helper/blog.summarize')
 const { generateKeyBetween } = require('../helper/index.generator')
@@ -188,10 +192,12 @@ class CasesService {
 
     const maxOrderIndex = !!pickCasesData.length ? Math.max(...pickCasesData.map(pickCase => pickCase.orderIndex)) : 0
 
+    const caseId = createPickCasesRequestDto.type === 'blog' ? 'blogCaseId' : 'videoCaseId'
+
     createPickCasesRequestDto.pickCases = createPickCasesRequestDto[`${createPickCasesRequestDto.type}CaseIds`].map(
       (id, index) => {
         return {
-          blogCaseId: id,
+          [caseId]: id,
           orderIndex: maxOrderIndex + index + 1,
         }
       },
@@ -208,13 +214,78 @@ class CasesService {
       video: () => this.casesRepository.findPickVideoCases(updatePickCaseRequestDto),
     }
     const pickCaseUpdater = {
-      blog: () => this.casesRepository.updatePickBlogCase(updatePickCaseRequestDto),
-      video: () => this.casesRepository.updatePickVideoCase(updatePickCaseRequestDto),
+      blog: dto => this.casesRepository.updatePickBlogCase(dto),
+      video: dto => this.casesRepository.updatePickVideoCase(dto),
     }
 
-    // const pickCasesData = await pickCasesFinder[updatePickCaseRequestDto.type]()
-    const updatedPickCaseData = await pickCaseUpdater[updatePickCaseRequestDto.type]()
-    return updatedPickCaseData
+    const pickCasesData = await pickCasesFinder[updatePickCaseRequestDto.type]()
+
+    const caseId = updatePickCaseRequestDto.type === 'blog' ? 'blogCaseId' : 'videoCaseId'
+
+    const pickCases = pickCasesData.map(pickCase => {
+      return {
+        id: pickCase.id,
+        orderIndex: pickCase.orderIndex,
+        [caseId]: pickCase[caseId],
+      }
+    })
+
+    const reorderedPickCases = reorder(
+      pickCases,
+      updatePickCaseRequestDto[caseId],
+      updatePickCaseRequestDto.prevIndex,
+      updatePickCaseRequestDto.nextIndex,
+      updatePickCaseRequestDto.type,
+    )
+
+    const updatedPickCaseDatas = []
+    reorderedPickCases.forEach(async pickCase => {
+      const updatedPickCaseData = await pickCaseUpdater[updatePickCaseRequestDto.type](pickCase)
+      updatedPickCaseDatas.push(updatedPickCaseData[0] === 1)
+    })
+    return updatedPickCaseDatas
+  }
+
+  findAllCases = async casesRequestDto => {
+    const caseFinder = {
+      blog: dto => this.casesRepository.findAllBlogCases(dto),
+      video: dto => this.casesRepository.findAllVideoCases(dto),
+    }
+
+    const pickCaseFinder = {
+      blog: dto => this.casesRepository.findPickBlogCases(dto),
+      video: dto => this.casesRepository.findPickVideoCases(dto),
+    }
+
+    const sortMap = {
+      likesCount: ['likesCount', 'DESC'],
+      viewCount: ['viewCount', 'DESC'],
+      latest: ['publishedAt', 'DESC'],
+      recommand: ['orderIndex', 'ASC'],
+    }
+
+    casesRequestDto.order = sortMap[casesRequestDto.sort]
+
+    const pickCasesData = await pickCaseFinder[casesRequestDto.type]()
+
+    const pickCaseIds = pickCasesData.map(pickCase => pickCase.blogCaseId || pickCase.videoCaseId)
+
+    casesRequestDto.whereClause = { id: { [Op.notIn]: pickCaseIds } }
+
+    const cases = await caseFinder[casesRequestDto.type](casesRequestDto)
+    const caseType = casesRequestDto.type === 'blog' ? 'BlogCase' : 'VideoCase'
+    const pickCases = pickCasesData.map(pickCase => {
+      return {
+        id: pickCase[caseType].id,
+        title: pickCase[caseType].title,
+        viewCount: pickCase[caseType].viewCount,
+        likesCount: pickCase[caseType].likesCount,
+        ...(pickCase.VideoCase && { channelName: pickCase.VideoCase.channelName }),
+        orderIndex: pickCase.orderIndex,
+      }
+    })
+
+    return { pickCases, cases }
   }
 
   //* UserPage

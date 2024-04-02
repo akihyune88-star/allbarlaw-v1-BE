@@ -77,7 +77,7 @@ class VideoCase extends Sequelize.Model {
     db.VideoCase.hasMany(db.VideoCaseTag, { foreignKey: 'videoCaseId' })
     db.VideoCase.hasMany(db.VideoCaseLike, { foreignKey: 'videoCaseId' })
     db.VideoCase.hasMany(db.VideoCaseView, { foreignKey: 'videoCaseId' })
-    db.VideoCase.hasOne(db.PickVideoCase, { foreignKey: 'videoCaseId' })
+    db.VideoCase.hasMany(db.PickVideoCase, { foreignKey: 'videoCaseId' })
     db.VideoCase.hasMany(db.RecommendedVideoCase, { as: 'Recommendations', foreignKey: 'videoCaseId' })
   }
 }

@@ -160,4 +160,18 @@ router.delete(
   wrapAsync(casesController.deleteVideoCases),
 )
 
+router.get(
+  '/cases/blog',
+  tokenValidateMiddleware,
+  permissionValidateMiddleware,
+  wrapAsync(casesController.getAllBlogCases),
+)
+
+router.get(
+  '/cases/video',
+  tokenValidateMiddleware,
+  permissionValidateMiddleware,
+  wrapAsync(casesController.getAllVideoCases),
+)
+
 module.exports = router
