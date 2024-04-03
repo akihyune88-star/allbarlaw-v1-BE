@@ -20,7 +20,7 @@ module.exports = {
     post: {
       tags: ['Admin'],
       summary: '대분류 생성',
-      description: '대분류 생성(categoryName)',
+      description: '대분류 생성(categoryName) 클릭 이미지는 파일이름에 clicked 를 포함해야합니다.',
       security: [{ bearerAuth: [] }],
       requestBody: {
         content: {
@@ -33,11 +33,13 @@ module.exports = {
                   description: '생성할 카테고리의 이름',
                   example: '재산범죄',
                 },
-                image: {
-                  type: 'string',
-                  format: 'binary',
-                  description: '카테고리에 등록할 ICON 파일',
-                  example: '<FILE>',
+                images: {
+                  type: 'array',
+                  items: {
+                    type: 'string',
+                    format: 'binary',
+                    description: 'ICON FILE',
+                  },
                 },
               },
             },
@@ -110,7 +112,7 @@ module.exports = {
     patch: {
       tags: ['Admin'],
       summary: '대분류 수정',
-      description: '대분류 수정(subcategoryName)',
+      description: '대분류 수정(subcategoryName) 클릭 이미지는 파일이름에 clicked 를 포함해야합니다.',
       security: [{ bearerAuth: [] }],
       parameters: [
         {
@@ -134,10 +136,13 @@ module.exports = {
                   description: '수정할 대분류의 이름',
                   example: '교통사고',
                 },
-                image: {
-                  type: 'string',
-                  format: 'binary',
-                  description: '수정할 ICON FILE',
+                images: {
+                  type: 'array',
+                  items: {
+                    type: 'string',
+                    format: 'binary',
+                    description: 'ICON FILE',
+                  },
                 },
               },
             },
