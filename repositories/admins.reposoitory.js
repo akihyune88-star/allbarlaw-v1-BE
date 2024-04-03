@@ -19,6 +19,17 @@ class AdminsRepository {
   updateAdminPassword = async (adminId, newPassword) => {
     return this.adminModel.update({ password: newPassword }, { where: { id: adminId } })
   }
+
+  deletePermissionGroup = async (adminId, transaction) => {
+    return this.permissionGroupModel.destroy({ where: { adminId } }, { transaction })
+  }
+
+  findAdminWithPermissionGroup = async adminId => {
+    return this.adminModel.findOne({
+      where: { id: adminId },
+      include: [{ model: this.permissionGroupModel }],
+    })
+  }
 }
 
 module.exports = AdminsRepository
