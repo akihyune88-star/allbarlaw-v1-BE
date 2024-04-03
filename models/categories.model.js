@@ -10,7 +10,11 @@ class Category extends Sequelize.Model {
         },
         imageUrl: {
           type: Sequelize.TEXT(),
-          allowNull: true,
+          allowNull: false,
+        },
+        clickedImageUrl: {
+          type: Sequelize.TEXT(),
+          allowNull: false,
         },
       },
       {
