@@ -25,7 +25,11 @@ class CategoriesController {
   createCategory = async (req, res) => {
     const createCategoryRequestDto = await categorySchema.validateAsync(req.body)
 
-    if (!_.isEmpty(req.file)) createCategoryRequestDto.imageUrl = req.file.location
+    req.files.forEach(file => {
+      const isClicked = file.key.indexOf('clicked') !== -1
+      if (isClicked) createCategoryRequestDto.clickedImageUrl = process.env.CLOUD_FRONT_URL + file.key
+      else createCategoryRequestDto.imageUrl = process.env.CLOUD_FRONT_URL + file.key
+    })
 
     const result = await this.categoriesService.createCategory(createCategoryRequestDto)
 
