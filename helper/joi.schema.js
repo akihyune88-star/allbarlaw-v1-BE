@@ -185,7 +185,16 @@ const sort = joi.string().required().messages({
 const getCasesParmasSchema = joi.object({ subcategoryId })
 const getCasesSchema = joi.object({ sort, cursor, cursorId })
 
-const signupSchema = joi.object({ account, password, email, name, roleId, enabled, permissions })
+const signupSchema = joi.object({
+  account,
+  password,
+  repeatPassword: password,
+  email,
+  name,
+  roleId,
+  enabled,
+  permissions,
+})
 const loginSchema = joi.object({ account, password })
 const updateAdminSchema = joi.object({
   account: joi.string().messages({
