@@ -38,11 +38,7 @@ class AuthRepository {
   }
 
   updateAdminById = (updateAdminDto, transaction = null) => {
-    return this.adminModel.update(
-      { ...updateAdminDto.updateAdminDto },
-      { where: { id: updateAdminDto.id } },
-      { transaction },
-    )
+    return this.adminModel.update(updateAdminDto, { where: { id: updateAdminDto.id } }, { transaction })
   }
 
   findAdminByEmail = email => {

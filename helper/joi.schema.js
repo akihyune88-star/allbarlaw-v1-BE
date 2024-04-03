@@ -56,9 +56,6 @@ const categoryId = joi.number().required().messages({
   'any.required': 'categryId 를 입력해 주세요.',
 })
 
-const categorySchema = joi.object({ categoryName })
-const categoryParamsSchema = joi.object({ categoryId })
-
 //* Subcategory
 const subcategoryName = joi.string().required().messages({
   'string.base': 'subcategoryName 은 string 이어야 합니다.',
@@ -183,37 +180,6 @@ const sort = joi.string().required().messages({
   'any.required': 'sort 를 입력해 주세요.',
 })
 
-const updateAdminSchema = joi.object({
-  account: joi.string().messages({
-    'string.base': 'account 는 string 이어야 합니다.',
-    'any.required': 'account 를 입력해 주세요.',
-  }),
-  password: joi.string().min(8).max(16).messages({
-    'string.base': 'password 는 string 이어야 합니다.',
-    'any.required': 'password 를 입력해 주세요.',
-    'string.min': 'password 는 최소 8글자 이상이어야 합니다.',
-    'string.max': 'password 는 최대 16글자 이하여야 합니다.',
-  }),
-  email: joi.string().messages({
-    'string.base': 'email 는 string 이어야 합니다.',
-    'any.required': 'email 를 입력해 주세요.',
-    'string.pattern.base': 'email 의 형식이 아닙니다.',
-  }),
-  name: joi.string().messages({
-    'string.base': 'name 는 string 이어야 합니다.',
-    'any.required': 'name 를 입력해 주세요.',
-  }),
-  roleId: joi.number().messages({
-    'number.base': 'account 는 number 이어야 합니다.',
-    'any.required': 'account 를 입력해 주세요.',
-  }),
-  enabled: joi.boolean().messages({
-    'boolean.base': 'account 는 boolean 이어야 합니다.',
-    'any.required': 'account 를 입력해 주세요.',
-  }),
-  permissions,
-})
-
 const newPassword = joi.string().min(8).max(16).required().messages({
   'string.base': 'newPassword 는 string 이어야 합니다.',
   'any.required': 'newPassword 를 입력해 주세요.',
@@ -231,6 +197,15 @@ const repeatNewPassword = joi.string().min(8).max(16).required().messages({
 //   'any.required': 'repeatNewPassword 를 입력해 주세요.',
 //   'any.only': 'newPassword 와 일치하지 않습니다.',
 // })
+
+const updateAdminSchema = joi.object({
+  account,
+  email,
+  name,
+  roleId,
+  enabled,
+  permissions,
+})
 
 const getCasesParmasSchema = joi.object({ subcategoryId })
 const getCasesSchema = joi.object({ sort, cursor, cursorId })
@@ -270,6 +245,9 @@ const blogCaseSchema = joi.object({
   lawyerContact,
   isCertified,
 })
+
+const categorySchema = joi.object({ categoryName })
+const categoryParamsSchema = joi.object({ categoryId })
 
 const deleteBlogCasesSchema = joi.object({ blogCaseIds })
 
