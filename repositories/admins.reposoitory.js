@@ -15,6 +15,10 @@ class AdminsRepository {
   deleteAdmin = async adminId => {
     return this.adminModel.destroy({ where: { id: adminId } })
   }
+
+  updateAdminPassword = async (adminId, newPassword) => {
+    return this.adminModel.update({ password: newPassword }, { where: { id: adminId } })
+  }
 }
 
 module.exports = AdminsRepository
