@@ -19,6 +19,11 @@ const password = joi.string().min(8).max(16).required().messages({
   'string.min': 'password 는 최소 8글자 이상이어야 합니다.',
   'string.max': 'password 는 최대 16글자 이하여야 합니다.',
 })
+const repeatPassword = joi.string().required().valid(joi.ref('password')).messages({
+  'string.base': 'repeatPassword 는 string 이어야 합니다.',
+  'any.required': 'repeatPassword 를 입력해 주세요.',
+  'any.only': 'password 와 일치하지 않습니다.',
+})
 const email = joi.string().required().regex(emailRegExp).messages({
   'string.base': 'email 는 string 이어야 합니다.',
   'any.required': 'email 를 입력해 주세요.',
@@ -182,20 +187,6 @@ const sort = joi.string().required().messages({
   'any.required': 'sort 를 입력해 주세요.',
 })
 
-const getCasesParmasSchema = joi.object({ subcategoryId })
-const getCasesSchema = joi.object({ sort, cursor, cursorId })
-
-const signupSchema = joi.object({
-  account,
-  password,
-  repeatPassword: password,
-  email,
-  name,
-  roleId,
-  enabled,
-  permissions,
-})
-const loginSchema = joi.object({ account, password })
 const updateAdminSchema = joi.object({
   account: joi.string().messages({
     'string.base': 'account 는 string 이어야 합니다.',
@@ -226,6 +217,34 @@ const updateAdminSchema = joi.object({
   }),
   permissions,
 })
+
+const newPassword = joi.string().min(8).max(16).required().messages({
+  'string.base': 'newPassword 는 string 이어야 합니다.',
+  'any.required': 'newPassword 를 입력해 주세요.',
+  'string.min': 'newPassword 는 최소 8글자 이상이어야 합니다.',
+  'string.max': 'newPassword 는 최대 16글자 이하여야 합니다.',
+})
+
+const repeatNewPassword = joi.string().required().valid(joi.ref('newPassword')).messages({
+  'string.base': 'repeatNewPassword 는 string 이어야 합니다.',
+  'any.required': 'repeatNewPassword 를 입력해 주세요.',
+  'any.only': 'newPassword 와 일치하지 않습니다.',
+})
+
+const getCasesParmasSchema = joi.object({ subcategoryId })
+const getCasesSchema = joi.object({ sort, cursor, cursorId })
+
+const signupSchema = joi.object({
+  account,
+  password,
+  repeatPassword,
+  email,
+  name,
+  roleId,
+  enabled,
+  permissions,
+})
+const loginSchema = joi.object({ account, password })
 const subcategorySchema = joi.object({ subcategoryName })
 const subcategoryParamsSchema = joi.object({ categoryId, subcategoryId })
 const videoCaseSchema = joi.object({
@@ -264,7 +283,7 @@ const getBlogCaseSchema = joi.object({ blogCaseId })
 const getVideoCaseSchema = joi.object({ videoCaseId })
 
 const adminParamsSchema = joi.object({ adminId })
-const changePasswordSchema = joi.object({ password, newPassword: password, repeatNewPassword: password })
+const changePasswordSchema = joi.object({ password, newPassword, repeatNewPassword })
 
 module.exports = {
   signupSchema,
