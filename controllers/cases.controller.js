@@ -39,8 +39,8 @@ class CasesController {
   }
 
   getAISummaryData = async (req, res) => {
-    const { url } = req.query
-    const result = await this.casesService.getAISummaryData(url)
+    const { blogCaseId } = req.params
+    const result = await this.casesService.getAISummaryData(blogCaseId)
     return res.status(200).json(result)
   }
 

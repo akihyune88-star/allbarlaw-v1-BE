@@ -72,10 +72,14 @@ class CasesRepository {
   findBlogCase = id => {
     return this.blogCaseModel.findOne({
       where: { id },
-      attributes: {
-        exclude: ['createdAt', 'updatedAt'],
-      },
-      include: [{ model: this.tagModel, attributes: { exclude: ['createdAt', 'updatedAt'] } }],
+      attributes: ['id', 'aiContent'],
+      include: [
+        {
+          model: this.blogCaseTagModel,
+          attributes: ['id'],
+          include: [{ model: this.tagModel, attributes: ['name'] }],
+        },
+      ],
     })
   }
 

@@ -43,7 +43,6 @@ module.exports = async (req, res, next) => {
 
     req.admin = adminData
     req.permissions = permissions
-
     return next()
   } catch (err) {
     return next(err)

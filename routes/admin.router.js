@@ -112,7 +112,7 @@ router.get(
 )
 
 router.get(
-  '/cases/blog/ai',
+  '/cases/blog/ai/:blogCaseId',
   tokenValidateMiddleware,
   permissionValidateMiddleware,
   wrapAsync(casesController.getAISummaryData),
