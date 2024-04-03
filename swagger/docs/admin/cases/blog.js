@@ -20,16 +20,6 @@ module.exports = {
                   description: '요약된 블로그의 주소',
                   example: 'https://blog.naver.com/woojung357/223377021176',
                 },
-                originalContentLength: {
-                  type: 'number',
-                  description: '요약되기전 본문의 길이',
-                  example: 3579,
-                },
-                aiContent: {
-                  type: 'stirng',
-                  description: 'AI 로 요약된 블로그 본문',
-                  example: '요약된 블로그 내용입니다 !',
-                },
                 lawfirmName: {
                   type: 'string',
                   description: '법무법인의 이름',
@@ -49,11 +39,6 @@ module.exports = {
                   type: 'string',
                   description: '인증 여부',
                   example: true,
-                },
-                publishedAt: {
-                  type: 'string',
-                  description: '블로그 포스팅 일자',
-                  example: '2024-03-08T04:15:58.089Z',
                 },
                 subcategoryId: {
                   type: 'number',

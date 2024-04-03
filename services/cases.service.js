@@ -41,7 +41,7 @@ const {
 } = require('../helper/cases.helper')
 const { summarize } = require('../helper/blog.summarize')
 const { generateKeyBetween } = require('../helper/index.generator')
-const { Conflict } = require('../helper/http.exception')
+const { Conflict, NotFound } = require('../helper/http.exception')
 
 class CasesService {
   constructor() {
@@ -108,18 +108,25 @@ class CasesService {
     return createdVideoCaseData
   }
 
-  getAISummaryData = async url => {
-    const blogContent = await this.fetchBlogContent(url)
-    // AI 요약
+  getAISummaryData = async blogCaseId => {
+    const blogCaseData = await this.casesRepository.findBlogCase(blogCaseId)
+    const blogCase = {
+      id: blogCaseData.id,
+      aiContent: blogCaseData.aiContent,
+      tags: blogCaseData.BlogCaseTags.map(tag => tag.Tag.name),
+    }
 
-    const aiContent =
-      '보이스피싱 하위 조직원들에 대한 형량은 정부 지침 및 대검찰청 가이드라인에 따라 계속 늘어나고 있고, 구속율과 실형 선고율도 급속히높아졌는데요. 오늘은 바로 이 보이스피싱 인출책에 대하여 검찰 단계에서부터 기소를 막은, 3개가 보이스피싱 하위 조직원들에 대한 형량은 정부 지침 및 대검찰청 가이드라인에 따라 계속 늘어나고 있고, 구속율과 실형 선고율도 급속히높아졌는데요. 오늘은 바로 이 보이스피싱 인출책에 대하여 검찰 단계에서부터 기소를 막은, 3개가'
-    const tags = ['경찰', '고소', '공범', '대포통장', '보이스피싱', '사기', '신고', '은행']
-
-    return { aiContent, tags, ...blogContent }
+    if (!blogCase.aiContent || blogCase.tags.length === 0) {
+      throw new NotFound('AI 요약 데이터가 존재하지 않습니다.')
+    }
+    return blogCase
   }
 
   createBlogCase = async createBlogCaseReqeustDto => {
+    const { publishedAt, originalContentLength } = await this.fetchBlogContent(createBlogCaseReqeustDto.source)
+    createBlogCaseReqeustDto.publishedAt = publishedAt
+    createBlogCaseReqeustDto.originalContentLength = originalContentLength
+
     const prevOrderIndex = await this.casesRepository.findBlogCaseOrderIndex()
     createBlogCaseReqeustDto.orderIndex = generateKeyBetween(prevOrderIndex.orderIndex, null)
     const createdBlogCaseData = await this.casesRepository.createBlogCase(createBlogCaseReqeustDto)

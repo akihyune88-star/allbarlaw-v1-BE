@@ -119,27 +119,23 @@ const tags = joi.array().messages({
 //* Blog 사례
 //* title, source, originalContentLength, aiContent, lawfirmName, lawyerName, lawyerContact, isCertified, publishedAt, subcategoryId
 
-const lawfirmName = joi.string().max(30).required().messages({
+const lawfirmName = joi.string().max(30).messages({
   'string.base': 'lawfirmName 는 string 이어야 합니다.',
-  'any.required': 'lawfirmName 를 입력해 주세요.',
   'string.max': 'lawfirmName 은 30글자 이하여야 합니다.',
 })
 
-const lawyerName = joi.string().max(10).required().messages({
+const lawyerName = joi.string().max(10).messages({
   'string.base': 'lawyerName 는 string 이어야 합니다.',
-  'any.required': 'lawyerName 를 입력해 주세요.',
   'string.max': 'lawyerName 은 10글자 이하여야 합니다.',
 })
 
-const lawyerEmail = joi.string().email().required().messages({
+const lawyerEmail = joi.string().email().messages({
   'string.base': 'lawyerEmail 는 string 이어야 합니다.',
-  'any.required': 'lawyerEmail 를 입력해 주세요.',
   'string.email': 'lawyerEmail 의 형식이 아닙니다.',
 })
 
-const lawyerContact = joi.string().required().messages({
+const lawyerContact = joi.string().messages({
   'string.base': 'lawyerContact 는 string 이어야 합니다.',
-  'any.required': 'lawyerContact 를 입력해 주세요.',
 })
 
 const blogCaseIds = joi.array().items(joi.number()).required().messages({

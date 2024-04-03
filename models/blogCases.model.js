@@ -14,7 +14,7 @@ class BlogCase extends Sequelize.Model {
         },
         aiContent: {
           type: Sequelize.TEXT(),
-          allowNull: false,
+          allowNull: true,
         },
         thumbnail: {
           type: Sequelize.TEXT(),

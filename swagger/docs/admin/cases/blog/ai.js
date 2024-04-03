@@ -1,15 +1,15 @@
 module.exports = {
-  '/admin/cases/blog/ai': {
+  '/admin/cases/blog/ai/{blogCaseId}': {
     get: {
       tags: ['Admin'],
-      summary: 'Blog 내용 AI 요약(임시 목데이터가 들어감)',
-      description: 'Blog 내용 AI 요약(임시 목데이터가 들어감)',
+      summary: 'Blog 내용 AI 데이터 조회',
+      description: 'Blog 내용 AI 데이터 조회',
       security: [{ bearerAuth: [] }],
       parameters: [
         {
-          name: 'url',
-          in: 'query',
-          description: '요약할 블로그의 URL',
+          name: 'blogCaseId',
+          in: 'path',
+          description: '요약된 블로그의 id',
           required: true,
           schema: {
             type: 'string',
@@ -18,7 +18,7 @@ module.exports = {
       ],
       responses: {
         200: {
-          descriptopn: 'Blog AI 요약 성공',
+          descriptopn: 'Blog 요약 내용 조회 성공',
         },
         400: {
           $ref: '#/components/schemas/ValidationError',
