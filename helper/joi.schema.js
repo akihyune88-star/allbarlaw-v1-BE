@@ -220,12 +220,17 @@ const newPassword = joi.string().min(8).max(16).required().messages({
   'string.min': 'newPassword 는 최소 8글자 이상이어야 합니다.',
   'string.max': 'newPassword 는 최대 16글자 이하여야 합니다.',
 })
-
-const repeatNewPassword = joi.string().required().valid(joi.ref('newPassword')).messages({
+const repeatNewPassword = joi.string().min(8).max(16).required().messages({
   'string.base': 'repeatNewPassword 는 string 이어야 합니다.',
   'any.required': 'repeatNewPassword 를 입력해 주세요.',
-  'any.only': 'newPassword 와 일치하지 않습니다.',
+  'string.min': 'repeatNewPassword 는 최소 8글자 이상이어야 합니다.',
+  'string.max': 'repeatNewPassword 는 최대 16글자 이하여야 합니다.',
 })
+// const repeatNewPassword = joi.string().required().valid(joi.ref('newPassword')).messages({
+//   'string.base': 'repeatNewPassword 는 string 이어야 합니다.',
+//   'any.required': 'repeatNewPassword 를 입력해 주세요.',
+//   'any.only': 'newPassword 와 일치하지 않습니다.',
+// })
 
 const getCasesParmasSchema = joi.object({ subcategoryId })
 const getCasesSchema = joi.object({ sort, cursor, cursorId })

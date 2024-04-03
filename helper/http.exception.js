@@ -66,6 +66,22 @@ class PreconditionFailed extends Error {
     this.name = 'PreconditionFailed'
   }
 }
+//* 422
+class UnprocessableEntity extends Error {
+  constructor(message) {
+    super(message)
+    this.status = 422
+    this.name = 'UnprocessableEntity'
+  }
+}
+//*428
+class PreconditionsRequired extends Error {
+  constructor(message) {
+    super(message)
+    this.status = 428
+    this.name = 'PreconditionsRequired'
+  }
+}
 //* 500
 class InternalServerError extends Error {
   constructor(message) {
@@ -85,4 +101,6 @@ module.exports = {
   InternalServerError,
   InvalidParamsError,
   ValidationError,
+  UnprocessableEntity,
+  PreconditionsRequired,
 }

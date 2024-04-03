@@ -9,6 +9,8 @@ const {
   InternalServerError,
   InvalidParamsError,
   Conflict,
+  UnprocessableEntity,
+  PreconditionsRequired,
 } = require('../helper/http.exception')
 
 //* Error Handling Middleware
@@ -30,6 +32,8 @@ module.exports = (err, req, res, next) => {
       return res.status(500).json({ errorMessage: err.message, body: req.body })
     }
     if (err instanceof Conflict) return res.status(409).json({ errorMessage: err.message, body: req.body })
+    if (err instanceof UnprocessableEntity) return res.status(422).json({ errorMessage: err.message, body: req.body })
+    if (err instanceof PreconditionsRequired) return res.status(428).json({ errorMessage: err.message, body: req.body })
     if (err instanceof InvalidParamsError) return res.status(409).json({ errorMessage: err.message, body: req.body })
 
     return res.status(500).json({ errorMessage: err.message, body: req.body })
@@ -49,6 +53,8 @@ module.exports = (err, req, res, next) => {
       return res.status(500).json({ errorMessage: err.message })
     }
     if (err instanceof Conflict) return res.status(409).json({ errorMessage: err.message })
+    if (err instanceof UnprocessableEntity) return res.status(422).json({ errorMessage: err.message })
+    if (err instanceof PreconditionsRequired) return res.status(428).json({ errorMessage: err.message })
     if (err instanceof InvalidParamsError) return res.status(409).json({ errorMessage: err.message })
   }
   //* err.message가 존재하지 않을경우.
@@ -62,6 +68,9 @@ module.exports = (err, req, res, next) => {
     return res.sendStatus(500)
   }
   if (err instanceof InvalidParamsError) return res.sendStatus(409)
+  if (err instanceof Conflict) return res.sendStatus(409)
+  if (err instanceof UnprocessableEntity) return res.sendStatus(422)
+  if (err instanceof PreconditionsRequired) return res.sendStatus(428)
 
   return res.status(500).json({ errorMessage: err.message })
 }
