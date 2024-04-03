@@ -25,6 +25,13 @@ router.patch(
   wrapAsync(adminsController.updateAdmin),
 )
 
+router.patch(
+  '/users/:adminId/password',
+  tokenValidateMiddleware,
+  permissionValidateMiddleware,
+  wrapAsync(adminsController.changePassword),
+)
+
 router.get('/users', tokenValidateMiddleware, permissionValidateMiddleware, wrapAsync(adminsController.getAdmins))
 router.delete(
   '/users/:adminId',

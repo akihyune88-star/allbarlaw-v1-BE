@@ -37,7 +37,7 @@ class AuthRepository {
     })
   }
 
-  updateAdminById = (updateAdminDto, transaction) => {
+  updateAdminById = (updateAdminDto, transaction = null) => {
     return this.adminModel.update(
       { ...updateAdminDto.updateAdminDto },
       { where: { id: updateAdminDto.id } },

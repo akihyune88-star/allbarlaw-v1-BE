@@ -1,5 +1,5 @@
 const UsersService = require('../services/admins.service')
-const { updateAdminSchema, adminParamsSchema } = require('../helper/joi.schema')
+const { updateAdminSchema, adminParamsSchema, changePasswordSchema } = require('../helper/joi.schema')
 
 class AdminsController {
   constructor() {
@@ -27,6 +27,16 @@ class AdminsController {
     const { adminId } = await adminParamsSchema.validateAsync(req.params)
 
     const result = await this.adminsService.deleteAdmins(adminId)
+    return res.status(200).json(result)
+  }
+
+  changePassword = async (req, res) => {
+    const { adminId } = await adminParamsSchema.validateAsync(req.params)
+    const { password, newPassword, repeatNewPassword } = await changePasswordSchema.validateAsync(req.body)
+
+    const changePasswordRequestDto = { adminId, password, newPassword, repeatNewPassword }
+
+    const result = await this.adminsService.changePassword(changePasswordRequestDto)
     return res.status(200).json(result)
   }
 }
