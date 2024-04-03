@@ -41,41 +41,6 @@ const permissions = joi.array().items(joi.number()).messages({
   'any.required': 'permissions 를 입력해 주세요.',
 })
 
-const signupSchema = joi.object({ account, password, email, name, roleId, enabled, permissions })
-const loginSchema = joi.object({ account, password })
-const updateAdminSchema = joi.object({
-  account: joi.string().messages({
-    'string.base': 'account 는 string 이어야 합니다.',
-    'any.required': 'account 를 입력해 주세요.',
-  }),
-  password: joi.string().min(8).max(16).messages({
-    'string.base': 'password 는 string 이어야 합니다.',
-    'any.required': 'password 를 입력해 주세요.',
-    'string.min': 'password 는 최소 8글자 이상이어야 합니다.',
-    'string.max': 'password 는 최대 16글자 이하여야 합니다.',
-  }),
-  email: joi.string().messages({
-    'string.base': 'email 는 string 이어야 합니다.',
-    'any.required': 'email 를 입력해 주세요.',
-    'string.pattern.base': 'email 의 형식이 아닙니다.',
-  }),
-  name: joi.string().messages({
-    'string.base': 'name 는 string 이어야 합니다.',
-    'any.required': 'name 를 입력해 주세요.',
-  }),
-  roleId: joi.number().messages({
-    'number.base': 'account 는 number 이어야 합니다.',
-    'any.required': 'account 를 입력해 주세요.',
-  }),
-  enabled: joi.boolean().messages({
-    'boolean.base': 'account 는 boolean 이어야 합니다.',
-    'any.required': 'account 를 입력해 주세요.',
-  }),
-  permissions,
-})
-
-const adminParamsSchema = joi.object({ adminId })
-
 //* Category
 const categoryName = joi.string().required().messages({
   'string.base': 'categoryName 은 string 이어야 합니다.',
@@ -99,10 +64,6 @@ const subcategoryId = joi.number().required().messages({
   'any.required': 'subcategryId 를 입력해 주세요.',
 })
 
-const subcategorySchema = joi.object({ subcategoryName })
-
-const subcategoryParamsSchema = joi.object({ categoryId, subcategoryId })
-
 //* 영상 사례
 //* subcategoryId, isCertified, title, source, channelName, subscriberCount, handleName, channelDescription
 
@@ -111,9 +72,10 @@ const isCertified = joi.boolean().required().messages({
   'any.required': 'isCertified 를 입력해 주세요.',
 })
 
-const title = joi.string().required().messages({
+const title = joi.string().max(50).required().messages({
   'string.base': 'title 은 string 이어야 합니다.',
   'any.required': 'title 를 입력해 주세요.',
+  'string.max': 'title 은 50글자 이하여야 합니다.',
 })
 
 const source = joi.string().required().messages({
@@ -149,6 +111,114 @@ const tags = joi.array().messages({
   'array.base': 'tags 는 array 이어야 합니다.',
 })
 
+//* Blog 사례
+//* title, source, originalContentLength, aiContent, lawfirmName, lawyerName, lawyerContact, isCertified, publishedAt, subcategoryId
+
+const lawfirmName = joi.string().max(30).required().messages({
+  'string.base': 'lawfirmName 는 string 이어야 합니다.',
+  'any.required': 'lawfirmName 를 입력해 주세요.',
+  'string.max': 'lawfirmName 은 30글자 이하여야 합니다.',
+})
+
+const lawyerName = joi.string().max(10).required().messages({
+  'string.base': 'lawyerName 는 string 이어야 합니다.',
+  'any.required': 'lawyerName 를 입력해 주세요.',
+  'string.max': 'lawyerName 은 10글자 이하여야 합니다.',
+})
+
+const lawyerEmail = joi.string().email().required().messages({
+  'string.base': 'lawyerEmail 는 string 이어야 합니다.',
+  'any.required': 'lawyerEmail 를 입력해 주세요.',
+  'string.email': 'lawyerEmail 의 형식이 아닙니다.',
+})
+
+const lawyerContact = joi.string().required().messages({
+  'string.base': 'lawyerContact 는 string 이어야 합니다.',
+  'any.required': 'lawyerContact 를 입력해 주세요.',
+})
+
+const blogCaseIds = joi.array().items(joi.number()).required().messages({
+  'array.base': 'blogCaseIds 는 array 이어야 합니다.',
+  'any.required': 'blogCaseIds 를 입력해 주세요.',
+})
+
+const videoCaseIds = joi.array().items(joi.number()).required().messages({
+  'array.base': 'videoCaseIds 는 array 이어야 합니다.',
+  'any.required': 'videoCaseIds 를 입력해 주세요.',
+})
+
+//* Youtube 채널 정보 받아오기
+const url = joi.string().required().messages({
+  'string.base': 'url 는 string 이어야 합니다.',
+  'any.required': 'url 를 입력해 주세요.',
+})
+
+//* searchCases
+const keyword = joi.string().required().messages({
+  'string.base': 'keyword 는 string 이어야 합니다.',
+  'any.required': 'keyword 를 입력해 주세요.',
+})
+const cursor = joi.alternatives().try(joi.string(), joi.number()).allow('')
+const cursorId = joi.number().allow('').messages({
+  'number.base': 'cursorId 는 number 이어야 합니다.',
+})
+const type = joi.string().allow('').messages({
+  'string.base': 'type 는 string 이어야 합니다.',
+})
+
+//* getBlogCase | getVideoCase
+const blogCaseId = joi.number().required().messages({
+  'number.base': 'blogCaseId 는 number 이어야 합니다.',
+  'any.required': 'blogCaseId 를 입력해 주세요.',
+})
+const videoCaseId = joi.number().required().messages({
+  'number.base': 'videoCaseId 는 number 이어야 합니다.',
+  'any.required': 'videoCaseId 를 입력해 주세요.',
+})
+
+//* Categories
+const sort = joi.string().required().messages({
+  'string.base': 'sort 는 string 이어야 합니다.',
+  'any.required': 'sort 를 입력해 주세요.',
+})
+
+const getCasesParmasSchema = joi.object({ subcategoryId })
+const getCasesSchema = joi.object({ sort, cursor, cursorId })
+
+const signupSchema = joi.object({ account, password, email, name, roleId, enabled, permissions })
+const loginSchema = joi.object({ account, password })
+const updateAdminSchema = joi.object({
+  account: joi.string().messages({
+    'string.base': 'account 는 string 이어야 합니다.',
+    'any.required': 'account 를 입력해 주세요.',
+  }),
+  password: joi.string().min(8).max(16).messages({
+    'string.base': 'password 는 string 이어야 합니다.',
+    'any.required': 'password 를 입력해 주세요.',
+    'string.min': 'password 는 최소 8글자 이상이어야 합니다.',
+    'string.max': 'password 는 최대 16글자 이하여야 합니다.',
+  }),
+  email: joi.string().messages({
+    'string.base': 'email 는 string 이어야 합니다.',
+    'any.required': 'email 를 입력해 주세요.',
+    'string.pattern.base': 'email 의 형식이 아닙니다.',
+  }),
+  name: joi.string().messages({
+    'string.base': 'name 는 string 이어야 합니다.',
+    'any.required': 'name 를 입력해 주세요.',
+  }),
+  roleId: joi.number().messages({
+    'number.base': 'account 는 number 이어야 합니다.',
+    'any.required': 'account 를 입력해 주세요.',
+  }),
+  enabled: joi.boolean().messages({
+    'boolean.base': 'account 는 boolean 이어야 합니다.',
+    'any.required': 'account 를 입력해 주세요.',
+  }),
+  permissions,
+})
+const subcategorySchema = joi.object({ subcategoryName })
+const subcategoryParamsSchema = joi.object({ categoryId, subcategoryId })
 const videoCaseSchema = joi.object({
   subcategoryId,
   isCertified,
@@ -161,35 +231,31 @@ const videoCaseSchema = joi.object({
   recommendedVideoCaseIds,
   tags,
 })
+const blogCaseSchema = joi.object({
+  subcategoryId,
+  title,
+  source,
+  lawfirmName,
+  lawyerName,
+  lawyerEmail,
+  lawyerContact,
+  isCertified,
+})
 
-//* User
+const deleteBlogCasesSchema = joi.object({ blogCaseIds })
 
-//* Cases
-
-//* searchCases
-const keyword = joi.string().required()
-const cursor = joi.alternatives().try(joi.string(), joi.number()).allow('')
-const cursorId = joi.number().allow('')
-const type = joi.string().allow('')
-
+const youtubeChannelUrlSchema = joi.object({ url })
 const searchCasesSchema = joi.object({
   keyword,
   cursor,
   cursorId,
   type,
 })
-
-//* getBlogCase | getVideoCase
-const blogCaseId = joi.number().required()
-const videoCaseId = joi.number().required()
-
 const getBlogCaseSchema = joi.object({ blogCaseId })
 const getVideoCaseSchema = joi.object({ videoCaseId })
-//* Categories
-const sort = joi.string().required()
 
-const getCasesParmasSchema = joi.object({ subcategoryId })
-const getCasesSchema = joi.object({ sort, cursor, cursorId })
+const adminParamsSchema = joi.object({ adminId })
+const changePasswordSchema = joi.object({ password, newPassword: password, repeatNewPassword: password })
 
 module.exports = {
   signupSchema,
@@ -206,4 +272,8 @@ module.exports = {
   getCasesSchema,
   getBlogCaseSchema,
   getVideoCaseSchema,
+  youtubeChannelUrlSchema,
+  blogCaseSchema,
+  deleteBlogCasesSchema,
+  changePasswordSchema,
 }

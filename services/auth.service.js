@@ -64,6 +64,29 @@ class AuthService {
 
     return initializeData
   }
+
+  changePassword = async changePasswordRequestDto => {
+    if (changePasswordRequestDto.newPassword !== changePasswordRequestDto.repeatNewPassword) {
+      throw new Conflict('새로운 비밀번호가 일치하지 않습니다.')
+    }
+
+    const getAdminData = await this.authRepository.findAdminById(changePasswordRequestDto.adminId)
+
+    const isCorrect = await encrypt.compareHash(changePasswordRequestDto.password, getAdminData.password)
+
+    if (!isCorrect) throw new Unauthorized('비밀번호가 일치하지 않습니다.')
+
+    const newPassword = await encrypt.generateHash(changePasswordRequestDto.newPassword)
+
+    const updatedAdminData = await this.authRepository.updateAdminPassword(
+      changePasswordRequestDto.adminId,
+      newPassword,
+    )
+
+    if (!updatedAdminData) throw new InternalServerError('비밀번호 변경에 실패했습니다.')
+
+    return updatedAdminData
+  }
 }
 
 module.exports = AuthService

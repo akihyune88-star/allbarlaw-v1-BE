@@ -3,7 +3,15 @@ const requestIp = require('request-ip')
 const CasesService = require('../services/cases.service')
 
 const YoutubeHelper = require('../helper/get.youtube.content')
-const { videoCaseSchema, searchCasesSchema, getBlogCaseSchema, getVideoCaseSchema } = require('../helper/joi.schema')
+const {
+  videoCaseSchema,
+  searchCasesSchema,
+  getBlogCaseSchema,
+  getVideoCaseSchema,
+  youtubeChannelUrlSchema,
+  blogCaseSchema,
+  deleteBlogCasesSchema,
+} = require('../helper/joi.schema')
 
 class CasesController {
   constructor() {
@@ -13,7 +21,7 @@ class CasesController {
 
   //* Admin Pages
   getChannelData = async (req, res) => {
-    const { url } = req.query
+    const { url } = await youtubeChannelUrlSchema.validateAsync(req.query)
     const result = await this.youtubeHelper.getYoutubeChannelInfoById(url)
     return res.status(200).json(result)
   }
@@ -25,7 +33,7 @@ class CasesController {
   }
 
   createBlogCase = async (req, res) => {
-    const createBlogCaseReqeustDto = req.body
+    const createBlogCaseReqeustDto = await blogCaseSchema.validateAsync(req.body)
     const result = await this.casesService.createBlogCase(createBlogCaseReqeustDto)
     return res.status(201).json(result)
   }
@@ -37,7 +45,7 @@ class CasesController {
   }
 
   deleteBlogCases = async (req, res) => {
-    const deleteBlogCasesRequestDto = req.body
+    const deleteBlogCasesRequestDto = await deleteBlogCasesSchema.validateAsync(req.body)
     const result = await this.casesService.deleteBlogCases(deleteBlogCasesRequestDto)
     return res.status(204).json(result)
   }
