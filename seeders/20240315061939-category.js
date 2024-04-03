@@ -14,88 +14,31 @@ module.exports = {
     const updatedAt = new Date()
 
     const categoryData = { createdAt, updatedAt }
-    await queryInterface.bulkInsert('Category', [
-      {
-        categoryName: '재산범죄',
-        imageUrl: 'https://djsf6237taw1.cloudfront.net/allbarlaw/icons/category_1.png',
-        ...categoryData,
-      },
-      {
-        categoryName: '성범죄',
-        imageUrl: 'https://djsf6237taw1.cloudfront.net/allbarlaw/icons/category_2.png',
-        ...categoryData,
-      },
-      {
-        categoryName: '교통사고',
-        imageUrl: 'https://djsf6237taw1.cloudfront.net/allbarlaw/icons/category_3.png',
-        ...categoryData,
-      },
-      {
-        categoryName: '형사절차',
-        imageUrl: 'https://djsf6237taw1.cloudfront.net/allbarlaw/icons/category_4.png',
-        ...categoryData,
-      },
-      {
-        categoryName: '폭행/협박',
-        imageUrl: 'https://djsf6237taw1.cloudfront.net/allbarlaw/icons/category_5.png',
-        ...categoryData,
-      },
-      {
-        categoryName: '명예훼손/모욕',
-        imageUrl: 'https://djsf6237taw1.cloudfront.net/allbarlaw/icons/category_6.png',
-        ...categoryData,
-      },
-      {
-        categoryName: '형사사건',
-        imageUrl: 'https://djsf6237taw1.cloudfront.net/allbarlaw/icons/category_7.png',
-        ...categoryData,
-      },
-      {
-        categoryName: '부동산/임대차',
-        imageUrl: 'https://djsf6237taw1.cloudfront.net/allbarlaw/icons/category_8.png',
-        ...categoryData,
-      },
-      {
-        categoryName: '금전/계약 문제',
-        imageUrl: 'https://djsf6237taw1.cloudfront.net/allbarlaw/icons/category_9.png',
-        ...categoryData,
-      },
-      {
-        categoryName: '민사절차',
-        imageUrl: 'https://djsf6237taw1.cloudfront.net/allbarlaw/icons/category_10.png',
-        ...categoryData,
-      },
-      {
-        categoryName: '가족',
-        imageUrl: 'https://djsf6237taw1.cloudfront.net/allbarlaw/icons/category_11.png',
-        ...categoryData,
-      },
-      {
-        categoryName: '회사',
-        imageUrl: 'https://djsf6237taw1.cloudfront.net/allbarlaw/icons/category_12.png',
-        ...categoryData,
-      },
-      {
-        categoryName: '의료',
-        imageUrl: 'https://djsf6237taw1.cloudfront.net/allbarlaw/icons/category_13.png',
-        ...categoryData,
-      },
-      {
-        categoryName: '세금/행정',
-        imageUrl: 'https://djsf6237taw1.cloudfront.net/allbarlaw/icons/category_14.png',
-        ...categoryData,
-      },
-      {
-        categoryName: 'IT/지식재산',
-        imageUrl: 'https://djsf6237taw1.cloudfront.net/allbarlaw/icons/category_15.png',
-        ...categoryData,
-      },
-      {
-        categoryName: '금융',
-        imageUrl: 'https://djsf6237taw1.cloudfront.net/allbarlaw/icons/category_16.png',
-        ...categoryData,
-      },
-    ])
+    const categoryNames = [
+      '재산범죄',
+      '성범죄',
+      '교통사고',
+      '형사절차',
+      '폭행/협박',
+      '명예훼손/모욕',
+      '형사사건',
+      '부동산/임대차',
+      '금전/계약 문제',
+      '민사절차',
+      '가족',
+      '회사',
+      '의료',
+      '세금/행정',
+      'IT/지식재산',
+      '금융',
+    ]
+    const categoryDatas = categoryNames.map(categoryName => ({
+      categoryName,
+      imageUrl: `https://djsf6237taw1.cloudfront.net/allbarlaw/icons/category_${categoryNames.indexOf(categoryName) + 1}.png`,
+      clickedImageUrl: `https://djsf6237taw1.cloudfront.net/allbarlaw/icons/category_clicked_${categoryNames.indexOf(categoryName) + 1}.png`,
+      ...categoryData,
+    }))
+    await queryInterface.bulkInsert('Category', categoryDatas)
   },
 
   async down(queryInterface, Sequelize) {
