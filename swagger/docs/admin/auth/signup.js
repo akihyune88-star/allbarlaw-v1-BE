@@ -19,6 +19,11 @@ module.exports = {
                   description: '비밀번호 (8 - 16 글자)',
                   example: 'testtest',
                 },
+                repeatPassword: {
+                  type: 'string',
+                  description: '비밀번호 확인',
+                  example: 'testtest',
+                },
                 name: {
                   type: 'string',
                   description: '관리자의 이름',
