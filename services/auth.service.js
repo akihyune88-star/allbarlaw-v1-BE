@@ -36,6 +36,10 @@ class AuthService {
   }
 
   signup = async signupRequestDto => {
+    if (signupRequestDto.password !== signupRequestDto.repeatPassword) {
+      throw new Conflict('비밀번호가 일치하지 않습니다.')
+    }
+
     const getAdminDataByAccount = await this.authRepository.findAdminByAccount(signupRequestDto.account)
 
     if (getAdminDataByAccount) throw new Conflict('이미 존재하는 계정 입니다.')
