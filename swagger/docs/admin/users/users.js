@@ -119,6 +119,22 @@ module.exports = {
         403: {
           $ref: '#/components/schemas/Forbidden',
         },
+        409: {
+          description: '이미 존재하는 Account 일경우.',
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                properties: {
+                  errorMessage: {
+                    type: 'string',
+                    example: '이미 존재하는 계정 입니다.',
+                  },
+                },
+              },
+            },
+          },
+        },
       },
     },
   },
