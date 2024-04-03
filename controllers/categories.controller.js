@@ -38,12 +38,18 @@ class CategoriesController {
 
   updateCategory = async (req, res) => {
     const { categoryId } = await categoryParamsSchema.validateAsync(req.params)
+    const { categoryName } = await categorySchema.validateAsync(req.body)
     const updateCategoryRequestDto = {}
-    updateCategoryRequestDto.body = await categorySchema.validateAsync(req.body)
 
-    if (!_.isEmpty(req.file)) updateCategoryRequestDto.body.imageUrl = req.file.location
+    // if (!_.isEmpty(req.file)) updateCategoryRequestDto.body.imageUrl = req.file.location
+    req.files.forEach(file => {
+      const isClicked = file.key.indexOf('clicked') !== -1
+      if (isClicked) updateCategoryRequestDto.clickedImageUrl = process.env.CLOUD_FRONT_URL + file.key
+      else updateCategoryRequestDto.imageUrl = process.env.CLOUD_FRONT_URL + file.key
+    })
 
     updateCategoryRequestDto.id = categoryId
+    updateCategoryRequestDto.categoryName = categoryName
 
     const result = await this.categoriesService.updateCategory(updateCategoryRequestDto)
 
