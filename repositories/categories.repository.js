@@ -39,10 +39,7 @@ class CategoriesRepository {
   }
 
   updateCategory = updateCategoryRequestDto => {
-    return this.categoryModel.update(
-      { ...updateCategoryRequestDto.body },
-      { where: { id: updateCategoryRequestDto.id } },
-    )
+    return this.categoryModel.update({ ...updateCategoryRequestDto }, { where: { id: updateCategoryRequestDto.id } })
   }
 
   deleteCategory = deleteCategoryRequestDto => {
