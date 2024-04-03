@@ -5,7 +5,13 @@ const AuthRepository = require('../repositories/auth.repository')
 const UsersRepository = require('../repositories/admins.reposoitory')
 
 const { Admin, Role, Permission, PermissionGroup } = require('../models')
-const { Conflict, Unauthorized, InternalServerError } = require('../helper/http.exception')
+const {
+  Conflict,
+  Unauthorized,
+  InternalServerError,
+  UnprocessableEntity,
+  PreconditionsRequired,
+} = require('../helper/http.exception')
 const encrypt = require('../helper/encrypt')
 
 class AdminsService {
@@ -108,14 +114,14 @@ class AdminsService {
 
   changePassword = async changePasswordRequestDto => {
     if (changePasswordRequestDto.newPassword !== changePasswordRequestDto.repeatNewPassword) {
-      throw new Conflict('새로운 비밀번호가 일치하지 않습니다.')
+      throw new UnprocessableEntity('새로운 비밀번호가 일치하지 않습니다.')
     }
 
     const getAdminData = await this.authRepository.findAdminById(changePasswordRequestDto.adminId)
 
     const isCorrect = await encrypt.compareHash(changePasswordRequestDto.password, getAdminData.password)
 
-    if (!isCorrect) throw new Unauthorized('비밀번호가 일치하지 않습니다.')
+    if (!isCorrect) throw new PreconditionsRequired('기존 비밀번호가 일치하지 않습니다.')
 
     if (changePasswordRequestDto.password === changePasswordRequestDto.newPassword) {
       throw new Conflict('이전 비밀번호와 새로운 비밀번호가 일치합니다.')
@@ -128,7 +134,7 @@ class AdminsService {
       newPassword,
     )
 
-    if (!updatedAdminData) throw new InternalServerError('비밀번호 변경에 실패했습니다.')
+    if (updatedAdminData[0] === 0) throw new InternalServerError('비밀번호 변경에 실패했습니다.')
 
     return updatedAdminData
   }

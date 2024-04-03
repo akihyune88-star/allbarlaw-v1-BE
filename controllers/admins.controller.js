@@ -37,7 +37,7 @@ class AdminsController {
     const changePasswordRequestDto = { adminId, password, newPassword, repeatNewPassword }
 
     const result = await this.adminsService.changePassword(changePasswordRequestDto)
-    return res.status(200).json(result)
+    return res.sendStatus(200)
   }
 }
 
