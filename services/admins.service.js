@@ -117,9 +117,13 @@ class AdminsService {
 
     if (!isCorrect) throw new Unauthorized('비밀번호가 일치하지 않습니다.')
 
+    if (changePasswordRequestDto.password === changePasswordRequestDto.newPassword) {
+      throw new Conflict('이전 비밀번호와 새로운 비밀번호가 일치합니다.')
+    }
+
     const newPassword = await encrypt.generateHash(changePasswordRequestDto.newPassword)
 
-    const updatedAdminData = await this.authRepository.updateAdminPassword(
+    const updatedAdminData = await this.adminsRepository.updateAdminPassword(
       changePasswordRequestDto.adminId,
       newPassword,
     )
