@@ -18,6 +18,7 @@ const cases_video_videoCaseId_like = require('./cases/video/videoCaseId/like')
 const cases_search = require('./cases/search')
 const admin_cases_blog_pick = require('./admin/cases/blog/pick')
 const admin_cases_video_pick = require('./admin/cases/video/pick')
+const admin_password = require('./admin/password')
 
 module.exports = {
   ...admin_auth_initialize,
@@ -39,4 +40,5 @@ module.exports = {
   ...cases_blog_blogCaseId_like,
   ...cases_video_videoCaseId_like,
   ...cases_search,
+  ...admin_password,
 }
