@@ -653,6 +653,14 @@ class CasesRepository {
   createVideoCaseTags = (createVideoCaseTagsRequestDto, transaction) => {
     return this.videoCaseTagModel.bulkCreate(createVideoCaseTagsRequestDto.tags, { transaction })
   }
+
+  findBlogCaseByPk = id => {
+    return this.blogCaseModel.findByPk(id, { attributes: ['id', 'title', 'viewCount', 'likesCount'] })
+  }
+
+  findVideoCaseByPk = id => {
+    return this.videoCaseModel.findByPk(id, { attributes: ['id', 'title', 'channelName', 'viewCount', 'likesCount'] })
+  }
 }
 
 module.exports = CasesRepository

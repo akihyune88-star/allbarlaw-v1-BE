@@ -6,7 +6,7 @@ const { sequelize } = require('../models')
 const CasesRepository = require('../repositories/cases.repository')
 const CategoriesRepository = require('../repositories/categories.repository')
 
-const { getYoutubeVideoById } = require('../helper/get.youtube.content')
+const { getYoutubeVideoById, getYoutubeChannelInfoById } = require('../helper/get.youtube.content')
 
 const {
   VideoCase,
@@ -94,7 +94,7 @@ class CasesService {
 
     const tagsData = await Promise.all(
       createVideoCaseRequestDto.tags.map(async name => {
-        const [tag, created] = await this.casesRepository.findOrCreateTags(name)
+        const [tag] = await this.casesRepository.findOrCreateTags(name)
         return tag
       }),
     )
@@ -320,27 +320,57 @@ class CasesService {
       blog: (dto, transaction) => this.casesRepository.createBlogCaseTags(dto, transaction),
       video: (dto, transaction) => this.casesRepository.createVideoCaseTags(dto, transaction),
     }
-
+    const caseFinder = {
+      blog: id => this.casesRepository.findBlogCaseByPk(id),
+      video: id => this.casesRepository.findVideoCaseByPk(id),
+    }
     const transaction = await sequelize.transaction()
+
     try {
       if (updateCaseRequestDto.tags) {
         const tagsData = await Promise.all(
           updateCaseRequestDto.tags.map(async name => {
-            const [tag, created] = await this.casesRepository.findOrCreateTags(name, transaction)
+            const [tag] = await this.casesRepository.findOrCreateTags(name, transaction)
             return tag
           }),
         )
+
         const caseId = updateCaseRequestDto.type === 'blog' ? 'blogCaseId' : 'videoCaseId'
         updateCaseRequestDto.tags = tagsData.map(tag => {
           return { [caseId]: updateCaseRequestDto[caseId], tagId: tag.id }
         })
+
         await caseTagDeleter[updateCaseRequestDto.type](updateCaseRequestDto, transaction)
         await caseTagCreator[updateCaseRequestDto.type](updateCaseRequestDto, transaction)
       }
+
+      if (updateCaseRequestDto.source) {
+        const { publishedAt, thumbnail } = await getYoutubeVideoById(updateCaseRequestDto.source)
+        Object.assign(updateCaseRequestDto, { publishedAt, thumbnail })
+      }
+
+      if (updateCaseRequestDto.channelSource) {
+        const { channelName, channelDescription, channelThumbnail, subscriberCount, handleName } =
+          await getYoutubeChannelInfoById(updateCaseRequestDto.channelSource)
+
+        Object.assign(updateCaseRequestDto, {
+          channelName,
+          channelDescription,
+          channelThumbnail,
+          subscriberCount,
+          handleName,
+        })
+      }
+
       await caseUpdater[updateCaseRequestDto.type](updateCaseRequestDto, transaction)
+
       await transaction.commit()
 
-      return 'OK'
+      const updatedCaseData = await caseFinder[updateCaseRequestDto.type](
+        updateCaseRequestDto[`${updateCaseRequestDto.type}CaseId`],
+      )
+
+      return updatedCaseData
     } catch (err) {
       await transaction.rollback()
       throw new HttpException[err.name === 'TypeError' ? 'InternalServerError' : err.name](err.message)
