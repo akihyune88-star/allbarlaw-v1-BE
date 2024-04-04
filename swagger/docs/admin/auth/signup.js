@@ -32,7 +32,7 @@ module.exports = {
                 email: {
                   type: 'string',
                   description: '관리자의 이메일',
-                  example: 'f1rstid@a-mae.ai',
+                  example: 'f1rstid@a-maze.ai',
                 },
                 enabled: {
                   type: 'boolean',
