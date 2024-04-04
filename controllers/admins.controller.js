@@ -39,6 +39,13 @@ class AdminsController {
     const result = await this.adminsService.changePassword(changePasswordRequestDto)
     return res.sendStatus(200)
   }
+
+  resetPassword = async (req, res) => {
+    const { email } = req.body
+
+    await this.adminsService.resetPassword(email)
+    return res.sendStatus(200)
+  }
 }
 
 module.exports = AdminsController
