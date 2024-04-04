@@ -142,17 +142,17 @@ router.post(
 )
 
 router.patch(
-  '/cases/blog/pick/:blogCaseId',
+  '/cases/blog/pick/:blogCaseId/order',
   tokenValidateMiddleware,
   permissionValidateMiddleware,
-  wrapAsync(casesController.updatePickBlogCases),
+  wrapAsync(casesController.updatePickBlogCaseOrderIndex),
 )
 
 router.patch(
-  '/cases/video/pick/:videoCaseId',
+  '/cases/video/pick/:videoCaseId/order',
   tokenValidateMiddleware,
   permissionValidateMiddleware,
-  wrapAsync(casesController.updatePickVideoCases),
+  wrapAsync(casesController.updatePickVideoCaseOrderIndex),
 )
 
 router.delete(
@@ -209,6 +209,20 @@ router.patch(
   tokenValidateMiddleware,
   permissionValidateMiddleware,
   wrapAsync(casesController.updateVideoCase),
+)
+
+router.patch(
+  '/cases/blog/:blogCaseId/order',
+  tokenValidateMiddleware,
+  permissionValidateMiddleware,
+  wrapAsync(casesController.updateBlogCaseOrderIndex),
+)
+
+router.patch(
+  '/cases/video/:videoCaseId/order',
+  tokenValidateMiddleware,
+  permissionValidateMiddleware,
+  wrapAsync(casesController.updateVideoCaseOrderIndex),
 )
 
 module.exports = router

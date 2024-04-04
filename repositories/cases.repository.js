@@ -544,14 +544,14 @@ class CasesRepository {
   updateBlogCaseOrderIndex = updateBlogCaseOrderIndexRequestDto => {
     return this.blogCaseModel.update(
       { orderIndex: updateBlogCaseOrderIndexRequestDto.orderIndex },
-      { where: { id: updateBlogCaseOrderIndexRequestDto.id } },
+      { where: { id: updateBlogCaseOrderIndexRequestDto.blogCaseId } },
     )
   }
 
   updateVideoCaseOrderIndex = updateVideoCaseOrderIndexRequestDto => {
     return this.videoCaseModel.update(
       { orderIndex: updateVideoCaseOrderIndexRequestDto.orderIndex },
-      { where: { id: updateVideoCaseOrderIndexRequestDto.id } },
+      { where: { id: updateVideoCaseOrderIndexRequestDto.videoCaseId } },
     )
   }
 
@@ -580,7 +580,6 @@ class CasesRepository {
   }
 
   updatePickBlogCase = updatePickBlogCaseRequestDto => {
-    console.log(updatePickBlogCaseRequestDto)
     return this.pickBlogCaseModel.update(
       { orderIndex: updatePickBlogCaseRequestDto.orderIndex },
       { where: { id: updatePickBlogCaseRequestDto.id } },
@@ -660,6 +659,16 @@ class CasesRepository {
 
   findVideoCaseByPk = id => {
     return this.videoCaseModel.findByPk(id, { attributes: ['id', 'title', 'channelName', 'viewCount', 'likesCount'] })
+  }
+
+  deleteRecommendedVideoCases = (videoCaseId, transaction) => {
+    return this.recommendVideoCaseModel.destroy({ where: { videoCaseId }, transaction })
+  }
+
+  createRecommendedVideoCases = (recommendedVideoCases, transaction) => {
+    return this.recommendVideoCaseModel.bulkCreate(recommendedVideoCases, {
+      transaction,
+    })
   }
 }
 

@@ -70,19 +70,19 @@ class CasesController {
     return res.status(201).json(result)
   }
 
-  updatePickBlogCases = async (req, res) => {
+  updatePickBlogCaseOrderIndex = async (req, res) => {
     const updatePickBlogCasesRequestDto = req.body
     updatePickBlogCasesRequestDto.type = 'blog'
     updatePickBlogCasesRequestDto.blogCaseId = req.params.blogCaseId
-    const result = await this.casesService.updatePickCase(updatePickBlogCasesRequestDto)
+    const result = await this.casesService.updatePickCaseOrderIndex(updatePickBlogCasesRequestDto)
     return res.status(200).json(result)
   }
 
-  updatePickVideoCases = async (req, res) => {
+  updatePickVideoCaseOrderIndex = async (req, res) => {
     const updatePickVideoCasesRequestDto = req.body
     updatePickVideoCasesRequestDto.type = 'video'
     updatePickVideoCasesRequestDto.videoCaseId = req.params.videoCaseId
-    const result = await this.casesService.updatePickCase(updatePickVideoCasesRequestDto)
+    const result = await this.casesService.updatePickCaseOrderIndex(updatePickVideoCasesRequestDto)
     return res.status(200).json(result)
   }
 
@@ -129,6 +129,22 @@ class CasesController {
     updateVideoCaseRequestDto.videoCaseId = req.params.videoCaseId
     updateVideoCaseRequestDto.type = 'video'
     const result = await this.casesService.updateCase(updateVideoCaseRequestDto)
+    return res.status(200).json(result)
+  }
+
+  updateBlogCaseOrderIndex = async (req, res) => {
+    const updateBlogCaseOrderIndexRequestDto = req.body
+    updateBlogCaseOrderIndexRequestDto.blogCaseId = req.params.blogCaseId
+    updateBlogCaseOrderIndexRequestDto.type = 'blog'
+    const result = await this.casesService.updateCaseOrderIndex(updateBlogCaseOrderIndexRequestDto)
+    return res.status(200).json(result)
+  }
+
+  updateVideoCaseOrderIndex = async (req, res) => {
+    const updateVideoCaseOrderIndexRequestDto = req.body
+    updateVideoCaseOrderIndexRequestDto.videoCaseId = req.params.videoCaseId
+    updateVideoCaseOrderIndexRequestDto.type = 'video'
+    const result = await this.casesService.updateCaseOrderIndex(updateVideoCaseOrderIndexRequestDto)
     return res.status(200).json(result)
   }
 

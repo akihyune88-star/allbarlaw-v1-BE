@@ -138,26 +138,21 @@ class CasesService {
     return createdBlogCaseData
   }
 
-  updateBlogCaseOrderIndex = async updateBlogCaseOrderIndexRequestDto => {
-    updateBlogCaseOrderIndexRequestDto.orderIndex = generateKeyBetween(
-      updateBlogCaseOrderIndexRequestDto.prevOrderIndex,
-      updateBlogCaseOrderIndexRequestDto.nextOrderIndex,
+  updateCaseOrderIndex = async updateCaseOrderIndexRequestDto => {
+    const caseOrderIndexUpdater = {
+      blog: dto => this.casesRepository.updateBlogCaseOrderIndex(dto),
+      video: dto => this.casesRepository.updateVideoCaseOrderIndex(dto),
+    }
+
+    updateCaseOrderIndexRequestDto.orderIndex = generateKeyBetween(
+      updateCaseOrderIndexRequestDto.prevOrderIndex,
+      updateCaseOrderIndexRequestDto.nextOrderIndex,
     )
 
-    const updatedBlogCaseData = await this.casesRepository.updateBlogCaseOrderIndex(updateBlogCaseOrderIndexRequestDto)
-    return updatedBlogCaseData
-  }
+    const updatedCaseData =
+      await caseOrderIndexUpdater[updateCaseOrderIndexRequestDto.type](updateCaseOrderIndexRequestDto)
 
-  updateVideoCaseOrderIndex = async updateVideoCaseOrderIndexRequestDto => {
-    updateVideoCaseOrderIndexRequestDto.orderIndex = generateKeyBetween(
-      updateVideoCaseOrderIndexRequestDto.prevOrderIndex,
-      updateVideoCaseOrderIndexRequestDto.nextOrderIndex,
-    )
-
-    const updatedVideoCaseData = await this.casesRepository.updateVideoCaseOrderIndex(
-      updateVideoCaseOrderIndexRequestDto,
-    )
-    return updatedVideoCaseData
+    return updatedCaseData
   }
 
   findAllBlogCasesOrderByOrderIndex = async () => {
@@ -217,7 +212,7 @@ class CasesService {
     return createdPickCasesData
   }
 
-  updatePickCase = async updatePickCaseRequestDto => {
+  updatePickCaseOrderIndex = async updatePickCaseRequestDto => {
     const pickCasesFinder = {
       blog: () => this.casesRepository.findPickBlogCases(updatePickCaseRequestDto),
       video: () => this.casesRepository.findPickVideoCases(updatePickCaseRequestDto),
@@ -326,6 +321,8 @@ class CasesService {
     }
     const transaction = await sequelize.transaction()
 
+    const caseId = updateCaseRequestDto.type === 'blog' ? 'blogCaseId' : 'videoCaseId'
+
     try {
       if (updateCaseRequestDto.tags) {
         const tagsData = await Promise.all(
@@ -335,7 +332,6 @@ class CasesService {
           }),
         )
 
-        const caseId = updateCaseRequestDto.type === 'blog' ? 'blogCaseId' : 'videoCaseId'
         updateCaseRequestDto.tags = tagsData.map(tag => {
           return { [caseId]: updateCaseRequestDto[caseId], tagId: tag.id }
         })
@@ -362,6 +358,15 @@ class CasesService {
         })
       }
 
+      if (updateCaseRequestDto.recommendedVideoCaseIds) {
+        const recommendedVideoCases = updateCaseRequestDto.recommendedVideoCaseIds.map(id => {
+          return { videoCaseId: updateCaseRequestDto[caseId], recommendedVideoCaseId: id }
+        })
+
+        await this.casesRepository.deleteRecommendedVideoCases(updateCaseRequestDto[caseId], transaction)
+        await this.casesRepository.createRecommendedVideoCases(recommendedVideoCases, transaction)
+      }
+
       await caseUpdater[updateCaseRequestDto.type](updateCaseRequestDto, transaction)
 
       await transaction.commit()
@@ -373,7 +378,8 @@ class CasesService {
       return updatedCaseData
     } catch (err) {
       await transaction.rollback()
-      throw new HttpException[err.name === 'TypeError' ? 'InternalServerError' : err.name](err.message)
+      // throw new HttpException[err.name === 'TypeError' ? 'InternalServerError' : err.name](err.message)
+      console.log(err)
     }
   }
 
