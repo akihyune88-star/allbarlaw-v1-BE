@@ -197,4 +197,18 @@ router.delete(
   wrapAsync(casesController.deletePickVideoCases),
 )
 
+router.patch(
+  '/cases/blog/:blogCaseId',
+  tokenValidateMiddleware,
+  permissionValidateMiddleware,
+  wrapAsync(casesController.updateBlogCase),
+)
+
+router.patch(
+  '/cases/video/:videoCaseId',
+  tokenValidateMiddleware,
+  permissionValidateMiddleware,
+  wrapAsync(casesController.updateVideoCase),
+)
+
 module.exports = router

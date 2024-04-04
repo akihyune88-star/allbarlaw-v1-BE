@@ -617,6 +617,50 @@ class CasesRepository {
       order: videoCaseRequestDto.order,
     })
   }
+
+  deleteBlogCaseTags = (deleteBlogCaseTagsRequestDto, transaction) => {
+    return this.blogCaseTagModel.destroy({
+      where: { blogCaseId: deleteBlogCaseTagsRequestDto.blogCaseId },
+      transaction,
+    })
+  }
+
+  deleteVideoCaseTags = (deleteVideoCaseTagsRequestDto, transaction) => {
+    return this.videoCaseTagModel.destroy({
+      where: { videoCaseId: deleteVideoCaseTagsRequestDto.videoCaseId },
+      transaction,
+    })
+  }
+
+  updateBlogCase = (updateBlogCaseRequestDto, transaction) => {
+    return this.blogCaseModel.update(updateBlogCaseRequestDto, {
+      where: { id: updateBlogCaseRequestDto.blogCaseId },
+      transaction,
+    })
+  }
+
+  updateVideoCase = (updateVideoCaseRequestDto, transaction) => {
+    return this.videoCaseModel.update(updateVideoCaseRequestDto, {
+      where: { id: updateVideoCaseRequestDto.videoCaseId },
+      transaction,
+    })
+  }
+
+  createBlogCaseTags = (createBlogCaseTagsRequestDto, transaction) => {
+    return this.blogCaseTagModel.bulkCreate(createBlogCaseTagsRequestDto.tags, { transaction })
+  }
+
+  createVideoCaseTags = (createVideoCaseTagsRequestDto, transaction) => {
+    return this.videoCaseTagModel.bulkCreate(createVideoCaseTagsRequestDto.tags, { transaction })
+  }
+
+  findBlogCaseByPk = id => {
+    return this.blogCaseModel.findByPk(id, { attributes: ['id', 'title', 'viewCount', 'likesCount'] })
+  }
+
+  findVideoCaseByPk = id => {
+    return this.videoCaseModel.findByPk(id, { attributes: ['id', 'title', 'channelName', 'viewCount', 'likesCount'] })
+  }
 }
 
 module.exports = CasesRepository
