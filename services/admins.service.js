@@ -11,9 +11,12 @@ const {
   InternalServerError,
   UnprocessableEntity,
   PreconditionsRequired,
+  NotFound,
 } = require('../helper/http.exception')
 const HttpException = require('../helper/http.exception')
 const encrypt = require('../helper/encrypt')
+const { randomChar, randomNum } = require('../helper/random')
+const sendResetPassword = require('../helper/send.mail')
 
 class AdminsService {
   constructor() {
@@ -87,6 +90,24 @@ class AdminsService {
     )
 
     if (updatedAdminData[0] === 0) throw new InternalServerError('비밀번호 변경에 실패했습니다.')
+
+    return updatedAdminData
+  }
+
+  resetPassword = async email => {
+    const adminData = await this.authRepository.findAdminByEmail(email)
+
+    if (!adminData) throw new NotFound('존재하지 않는 이메일 입니다.')
+
+    const randomPassword = randomChar(randomNum(8, 16))
+
+    const newPassword = await encrypt.generateHash(randomPassword)
+
+    const updatedAdminData = await this.adminsRepository.updateAdminPassword(adminData.id, newPassword)
+
+    if (updatedAdminData[0] === 0) throw new InternalServerError('비밀번호 초기화에 실패했습니다.')
+
+    sendResetPassword(randomPassword, email)
 
     return updatedAdminData
   }

@@ -32,6 +32,8 @@ router.patch(
   wrapAsync(adminsController.changePassword),
 )
 
+router.post('/users/password/reset', wrapAsync(adminsController.resetPassword))
+
 router.get('/users', tokenValidateMiddleware, permissionValidateMiddleware, wrapAsync(adminsController.getAdmins))
 router.delete(
   '/users/:adminId',
