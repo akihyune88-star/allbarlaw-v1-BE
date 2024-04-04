@@ -53,7 +53,7 @@ class AdminsService {
       return updatedAdminData
     } catch (err) {
       await transaction.rollback()
-      throw new HttpException[err.name === 'Error' ? 'InternalServerError' : err.name](err.message)
+      throw new HttpException[err.name === 'TypeError' ? 'InternalServerError' : err.name](err.message)
     }
   }
 

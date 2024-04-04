@@ -116,6 +116,22 @@ class CasesController {
     return this.getAllCases(req, res, 'video')
   }
 
+  updateBlogCase = async (req, res) => {
+    const updateBlogCaseRequestDto = req.body
+    updateBlogCaseRequestDto.blogCaseId = req.params.blogCaseId
+    updateBlogCaseRequestDto.type = 'blog'
+    const result = await this.casesService.updateCase(updateBlogCaseRequestDto)
+    return res.status(200).json(result)
+  }
+
+  updateVideoCase = async (req, res) => {
+    const updateVideoCaseRequestDto = req.body
+    updateVideoCaseRequestDto.videoCaseId = req.params.videoCaseId
+    updateVideoCaseRequestDto.type = 'video'
+    const result = await this.casesService.updateCase(updateVideoCaseRequestDto)
+    return res.status(200).json(result)
+  }
+
   //* User Pages
   getInitializeData = async (req, res) => {
     const result = await this.casesService.getInitializeData()

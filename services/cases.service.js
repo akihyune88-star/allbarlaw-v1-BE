@@ -1,6 +1,7 @@
 const { Op } = require('sequelize')
 
 const { fetchBlogContent } = require('../helper/get.blog.content')
+const { sequelize } = require('../models')
 
 const CasesRepository = require('../repositories/cases.repository')
 const CategoriesRepository = require('../repositories/categories.repository')
@@ -42,6 +43,7 @@ const {
 const { summarize } = require('../helper/blog.summarize')
 const { generateKeyBetween } = require('../helper/index.generator')
 const { Conflict, NotFound } = require('../helper/http.exception')
+const HttpException = require('../helper/http.exception')
 
 class CasesService {
   constructor() {
@@ -303,6 +305,46 @@ class CasesService {
     })
 
     return { pickCases, cases }
+  }
+
+  updateCase = async updateCaseRequestDto => {
+    const caseUpdater = {
+      blog: (dto, transaction) => this.casesRepository.updateBlogCase(dto, transaction),
+      video: (dto, transaction) => this.casesRepository.updateVideoCase(dto, transaction),
+    }
+    const caseTagDeleter = {
+      blog: (dto, transaction) => this.casesRepository.deleteBlogCaseTags(dto, transaction),
+      video: (dto, transaction) => this.casesRepository.deleteVideoCaseTags(dto, transaction),
+    }
+    const caseTagCreator = {
+      blog: (dto, transaction) => this.casesRepository.createBlogCaseTags(dto, transaction),
+      video: (dto, transaction) => this.casesRepository.createVideoCaseTags(dto, transaction),
+    }
+
+    const transaction = await sequelize.transaction()
+    try {
+      if (updateCaseRequestDto.tags) {
+        const tagsData = await Promise.all(
+          updateCaseRequestDto.tags.map(async name => {
+            const [tag, created] = await this.casesRepository.findOrCreateTags(name, transaction)
+            return tag
+          }),
+        )
+        const caseId = updateCaseRequestDto.type === 'blog' ? 'blogCaseId' : 'videoCaseId'
+        updateCaseRequestDto.tags = tagsData.map(tag => {
+          return { [caseId]: updateCaseRequestDto[caseId], tagId: tag.id }
+        })
+        await caseTagDeleter[updateCaseRequestDto.type](updateCaseRequestDto, transaction)
+        await caseTagCreator[updateCaseRequestDto.type](updateCaseRequestDto, transaction)
+      }
+      await caseUpdater[updateCaseRequestDto.type](updateCaseRequestDto, transaction)
+      await transaction.commit()
+
+      return 'OK'
+    } catch (err) {
+      await transaction.rollback()
+      throw new HttpException[err.name === 'TypeError' ? 'InternalServerError' : err.name](err.message)
+    }
   }
 
   //* UserPage
