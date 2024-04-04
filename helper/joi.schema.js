@@ -246,7 +246,7 @@ const blogCaseSchema = joi.object({
   isCertified,
 })
 
-const categorySchema = joi.object({ categoryName })
+const categorySchema = joi.object({ categoryName: joi.string().allow(''), images: joi.array().allow('') })
 const categoryParamsSchema = joi.object({ categoryId })
 
 const deleteBlogCasesSchema = joi.object({ blogCaseIds })
