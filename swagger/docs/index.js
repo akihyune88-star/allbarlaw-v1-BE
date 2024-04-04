@@ -20,6 +20,10 @@ const admin_cases_blog_pick = require('./admin/cases/blog/pick')
 const admin_cases_video_pick = require('./admin/cases/video/pick')
 const admin_password = require('./admin/password')
 const admin_users_password_reset = require('./admin/users/password/reset')
+const admin_cases_blog_order = require('./admin/cases/blog/order')
+const admin_cases_video_order = require('./admin/cases/video/order')
+const admin_cases_video_pick_order = require('./admin/cases/video/pick/order')
+const admin_cases_blog_pick_order = require('./admin/cases/blog/pick/order')
 
 module.exports = {
   ...admin_auth_initialize,
@@ -43,4 +47,8 @@ module.exports = {
   ...cases_search,
   ...admin_password,
   ...admin_users_password_reset,
+  ...admin_cases_blog_order,
+  ...admin_cases_video_order,
+  ...admin_cases_video_pick_order,
+  ...admin_cases_blog_pick_order,
 }

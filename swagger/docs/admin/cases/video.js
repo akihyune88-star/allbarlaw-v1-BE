@@ -138,16 +138,19 @@ module.exports = {
   '/admin/cases/video/{videoId}': {
     patch: {
       tags: ['Admin'],
-      summary: '비디오 사례 순서 변경',
-      description: '비디오 사례 순서 변경',
+      summary: '영상 사례 수정',
+      description: '영상 사례 수정 ( 전부 필수값이 아니며, 수정하고자 하는 값만 넣어주시면 됩니다. )',
       security: [{ bearerAuth: [] }],
       parameters: [
         {
           name: 'videoId',
           in: 'path',
-          description: '비디오 사례의 id',
           required: true,
-          example: 1,
+          description: '수정할 영상 사례의 id',
+          schema: {
+            type: 'integer',
+            example: 1,
+          },
         },
       ],
       requestBody: {
@@ -155,15 +158,41 @@ module.exports = {
           'application/json': {
             schema: {
               properties: {
-                prevOrderIndex: {
-                  type: 'string',
-                  description: '순서를 변경할 사례의 이전 사례',
-                  example: 'a0',
+                subcategoryId: {
+                  type: 'number',
+                  description: '영상 사례가 속할 소분류의 id',
+                  example: 1,
+                  required: false,
                 },
-                nextOrderIndex: {
+                isCertified: {
+                  type: 'boolean',
+                  description: '인증 여부',
+                  example: false,
+                  required: false,
+                },
+                title: {
                   type: 'string',
-                  description: '순서를 변경할 사례의 다음 사례',
-                  example: 'a1',
+                  description: '영상 사례의 제목',
+                  example: '재산범죄 유형을 알아보자 - 횡령과 배임',
+                  required: false,
+                },
+                source: {
+                  type: 'string',
+                  description: 'Youtube 영상의 주소',
+                  example: 'https://www.youtube.com/watch?v=eVDTsR199Og&t=4',
+                  required: false,
+                },
+                channelSource: {
+                  type: 'string',
+                  description: 'Youtube 채널의 주소',
+                  example: 'https://www.youtube.com/@tvNdrama',
+                  required: false,
+                },
+                recommendedVideoCaseIds: {
+                  type: 'array',
+                  description: '추천 영상 id 배열',
+                  example: [1, 2, 3],
+                  required: false,
                 },
               },
             },
@@ -172,7 +201,7 @@ module.exports = {
       },
       responses: {
         200: {
-          description: '비디오 사례 순서 변경 성공',
+          description: '영상 사례 수정 성공',
         },
         400: {
           $ref: '#/components/schemas/ValidationError',
@@ -182,6 +211,9 @@ module.exports = {
         },
         403: {
           $ref: '#/components/schemas/Forbidden',
+        },
+        404: {
+          description: '수정할 영상 사례가 없을 경우',
         },
       },
     },
