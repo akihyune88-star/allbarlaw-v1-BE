@@ -108,6 +108,17 @@ module.exports = {
       summary: '블로그 사례 전체 조회',
       description: '블로그 사례 전체 조회',
       security: [{ bearerAuth: [] }],
+      parameters: [
+        {
+          name: 'sort',
+          in: 'query',
+          description: '정렬 기준, [likesCount, viewCount, latest, recommended]',
+          schema: {
+            type: 'string',
+            example: 'likesCount',
+          },
+        },
+      ],
       responses: {
         200: {
           description: '블로그 사례 전체 조회 성공',
