@@ -7,16 +7,15 @@ const AdminsRepository = require('../repositories/admins.reposoitory')
 const { Admin, Role, Permission, PermissionGroup } = require('../models')
 const {
   Conflict,
-  Unauthorized,
   InternalServerError,
   UnprocessableEntity,
   PreconditionsRequired,
   NotFound,
 } = require('../helper/http.exception')
-const HttpException = require('../helper/http.exception')
 const encrypt = require('../helper/encrypt')
 const { randomChar, randomNum } = require('../helper/random')
 const sendResetPassword = require('../helper/send.mail')
+const ExceptionThrower = require('../helper/http.exception.thrower')
 
 class AdminsService {
   constructor() {
@@ -53,7 +52,7 @@ class AdminsService {
       return updatedAdminData
     } catch (err) {
       await transaction.rollback()
-      throw new HttpException[err.name === 'TypeError' ? 'InternalServerError' : err.name](err.message)
+      throw ExceptionThrower(err)
     }
   }
 

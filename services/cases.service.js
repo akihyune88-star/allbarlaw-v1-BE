@@ -37,13 +37,12 @@ const {
   getLimitWithoutCases,
   getMethod,
   processingRecommendedVideoCases,
-  processingAllCases,
   reorder,
 } = require('../helper/cases.helper')
 const { summarize } = require('../helper/blog.summarize')
 const { generateKeyBetween } = require('../helper/index.generator')
 const { Conflict, NotFound } = require('../helper/http.exception')
-const HttpException = require('../helper/http.exception')
+const ExceptionThrower = require('../helper/http.exception.thrower')
 
 class CasesService {
   constructor() {
@@ -275,10 +274,10 @@ class CasesService {
       likesCount: ['likesCount', 'DESC'],
       viewCount: ['viewCount', 'DESC'],
       latest: ['publishedAt', 'DESC'],
-      recommand: ['orderIndex', 'ASC'],
+      recommended: ['orderIndex', 'ASC'],
     }
 
-    casesRequestDto.order = sortMap[casesRequestDto.sort]
+    casesRequestDto.order = [sortMap[casesRequestDto.sort]]
 
     const pickCasesData = await pickCaseFinder[casesRequestDto.type]()
 
@@ -378,8 +377,7 @@ class CasesService {
       return updatedCaseData
     } catch (err) {
       await transaction.rollback()
-      // throw new HttpException[err.name === 'TypeError' ? 'InternalServerError' : err.name](err.message)
-      console.log(err)
+      throw ExceptionThrower(err)
     }
   }
 
