@@ -124,16 +124,19 @@ module.exports = {
   '/admin/cases/blog/{blogId}': {
     patch: {
       tags: ['Admin'],
-      summary: '블로그 사례 순서 변경',
-      description: '블로그 사례 순서 변경',
+      summary: '블로그 사례 수정',
+      description: '블로그 사례 수정 ( 전부 필수값이 아닙니다. )',
       security: [{ bearerAuth: [] }],
       parameters: [
         {
           name: 'blogId',
           in: 'path',
-          description: '블로그 사례의 id',
           required: true,
-          example: 1,
+          description: '수정할 블로그 사례 id',
+          schema: {
+            type: 'integer',
+            example: 1,
+          },
         },
       ],
       requestBody: {
@@ -141,15 +144,35 @@ module.exports = {
           'application/json': {
             schema: {
               properties: {
-                prevOrderIndex: {
+                title: {
                   type: 'string',
-                  description: '순서를 변경할 사례의 이전 사례',
-                  example: 'a0',
+                  description: '수정할 블로그 사례의 제목',
+                  example: '블로그 사례 제목123',
                 },
-                nextOrderIndex: {
+                lawfirmName: {
                   type: 'string',
-                  description: '순서를 변경할 사례의 다음 사례',
-                  example: 'a1',
+                  description: '법무법인의 이름',
+                  exmaple: '법무법인 올바로',
+                },
+                lawyerName: {
+                  type: 'string',
+                  description: '변호사의 이름',
+                  example: '신중완',
+                },
+                lawyerContact: {
+                  type: 'string',
+                  description: '변호사의 연락처',
+                  example: '010-5585-7044',
+                },
+                isCertified: {
+                  type: 'string',
+                  description: '인증 여부',
+                  example: true,
+                },
+                subcategoryId: {
+                  type: 'number',
+                  description: '블로그 사례가 속할 소분류의 id',
+                  example: 1,
                 },
               },
             },
@@ -158,7 +181,7 @@ module.exports = {
       },
       responses: {
         200: {
-          description: '블로그 사례 순서 변경 성공',
+          description: '블로그 사례 수정 성공',
         },
         400: {
           $ref: '#/components/schemas/ValidationError',
