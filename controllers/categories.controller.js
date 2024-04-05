@@ -25,10 +25,9 @@ class CategoriesController {
   createCategory = async (req, res) => {
     const createCategoryRequestDto = await categorySchema.validateAsync(req.body)
 
-    req.files.forEach(file => {
-      const isClicked = file.key.indexOf('clicked') !== -1
-      if (isClicked) createCategoryRequestDto.clickedImageUrl = process.env.CLOUD_FRONT_URL + file.key
-      else createCategoryRequestDto.imageUrl = process.env.CLOUD_FRONT_URL + file.key
+    Object.assign(createCategoryRequestDto, {
+      ...(req.files.image && { imageUrl: process.env.CLOUD_FRONT_URL + req.files.image[0].key }),
+      ...(req.files.clickedImage && { clickedImageUrl: process.env.CLOUD_FRONT_URL + req.files.clickedImage[0].key }),
     })
 
     const result = await this.categoriesService.createCategory(createCategoryRequestDto)
@@ -45,11 +44,9 @@ class CategoriesController {
       ...(categoryName && { categoryName }),
     }
 
-    // if (!_.isEmpty(req.file)) updateCategoryRequestDto.body.imageUrl = req.file.location
-    req.files.forEach(file => {
-      const isClicked = file.key.indexOf('clicked') !== -1
-      if (isClicked) updateCategoryRequestDto.clickedImageUrl = process.env.CLOUD_FRONT_URL + file.key
-      else updateCategoryRequestDto.imageUrl = process.env.CLOUD_FRONT_URL + file.key
+    Object.assign(updateCategoryRequestDto, {
+      ...(req.files.image && { imageUrl: process.env.CLOUD_FRONT_URL + req.files.image[0].key }),
+      ...(req.files.clickedImage && { clickedImageUrl: process.env.CLOUD_FRONT_URL + req.files.clickedImage[0].key }),
     })
 
     const result = await this.categoriesService.updateCategory(updateCategoryRequestDto)

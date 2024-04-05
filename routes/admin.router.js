@@ -46,7 +46,10 @@ router.post(
   '/categories',
   tokenValidateMiddleware,
   permissionValidateMiddleware,
-  iconUpload.array('images', 2),
+  iconUpload.fields([
+    { name: 'image', maxCount: 1 },
+    { name: 'clickedImage', maxCount: 1 },
+  ]),
   wrapAsync(categoriesController.createCategory),
 )
 router.post(
@@ -60,7 +63,10 @@ router.patch(
   '/categories/:categoryId',
   tokenValidateMiddleware,
   permissionValidateMiddleware,
-  iconUpload.array('images', 2),
+  iconUpload.fields([
+    { name: 'image', maxCount: 1 },
+    { name: 'clickedImage', maxCount: 1 },
+  ]),
   wrapAsync(categoriesController.updateCategory),
 )
 router.patch(
