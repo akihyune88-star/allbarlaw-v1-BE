@@ -33,13 +33,15 @@ module.exports = {
                   description: '생성할 카테고리의 이름',
                   example: '재산범죄',
                 },
-                images: {
-                  type: 'array',
-                  items: {
-                    type: 'string',
-                    format: 'binary',
-                    description: 'ICON FILE',
-                  },
+                image: {
+                  type: 'string',
+                  format: 'binary',
+                  description: 'ICON FILE',
+                },
+                clickedImage: {
+                  type: 'string',
+                  format: 'binary',
+                  description: 'CLICKED ICON FILE',
                 },
               },
             },
@@ -136,13 +138,15 @@ module.exports = {
                   description: '수정할 대분류의 이름',
                   example: '교통사고',
                 },
-                images: {
-                  type: 'array',
-                  items: {
-                    type: 'string',
-                    format: 'binary',
-                    description: 'ICON FILE',
-                  },
+                image: {
+                  type: 'string',
+                  format: 'binary',
+                  description: 'ICON FILE',
+                },
+                clickedImage: {
+                  type: 'string',
+                  format: 'binary',
+                  description: 'CLICKED ICON FILE',
                 },
               },
             },
