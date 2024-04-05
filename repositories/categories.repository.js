@@ -11,6 +11,8 @@ class CategoriesRepository {
     BlogCaseTagModel,
     VideoCaseTagModel,
     TagModel,
+    PickBlogCaseModel,
+    PickVideoCaseModel,
   ) {
     this.categoryModel = CategoryModel
     this.subcategoryModel = SubcategoryModel
@@ -21,6 +23,8 @@ class CategoriesRepository {
     this.blogCaseTagModel = BlogCaseTagModel
     this.videoCaseTagModel = VideoCaseTagModel
     this.tagModel = TagModel
+    this.pickBlogCaseModel = PickBlogCaseModel
+    this.pickVideoCaseModel = PickVideoCaseModel
   }
 
   getCategories = () => {
@@ -111,10 +115,87 @@ class CategoriesRepository {
   }
 
   getPickBlogCases = ip => {
-    return this.blogCaseModel.findAll({
-      limit: 3,
+    return this.pickBlogCaseModel.findAll({
       include: [
-        { model: this.blogCaseLikeModel, where: { ip }, required: false, attributes: ['id'] },
+        {
+          model: this.blogCaseModel,
+          include: [
+            { model: this.blogCaseLikeModel, where: { ip }, required: false, attributes: ['id'] },
+            {
+              model: this.subcategoryModel,
+              attributes: { exclude: ['createdAt', 'updatedAt'] },
+              include: [
+                {
+                  model: this.categoryModel,
+                  attributes: { exclude: ['createdAt', 'updatedAt', 'imgUrl', 'clickedImageUrl'] },
+                },
+              ],
+            },
+          ],
+          attributes: {
+            exclude: [
+              'createdAt',
+              'updatedAt',
+              'lawfirmName',
+              'lawyerName',
+              'lawyerEmail',
+              'lawyerContact',
+              'compleate',
+              'source',
+            ],
+          },
+        },
+      ],
+      order: [['orderIndex', 'ASC']],
+    })
+  }
+
+  getPickVideoCases = ip => {
+    return this.pickVideoCaseModel.findAll({
+      include: [
+        {
+          model: this.videoCaseModel,
+          include: [
+            { model: this.videoCaseLikeModel, where: { ip }, required: false, attributes: ['id'] },
+            {
+              model: this.subcategoryModel,
+              attributes: { exclude: ['createdAt', 'updatedAt'] },
+              include: [
+                {
+                  model: this.categoryModel,
+                  attributes: { exclude: ['createdAt', 'updatedAt', 'imgUrl', 'clickedImageUrl'] },
+                },
+              ],
+            },
+          ],
+          attributes: {
+            exclude: [
+              'createdAt',
+              'updatedAt',
+              'source',
+              'channelDescription',
+              'handleName',
+              'subscriberCount',
+              'channelName',
+            ],
+          },
+        },
+      ],
+      order: [['orderIndex', 'ASC']],
+    })
+  }
+
+  getBlogCasesAndCount = async getBlogCasesRequestDto => {
+    return this.blogCaseModel.findAndCountAll({
+      where: getBlogCasesRequestDto.whereClause,
+      limit: 5,
+      include: [
+        {
+          model: this.blogCaseLikeModel,
+          where: { ip: getBlogCasesRequestDto.ip },
+          required: false,
+          attributes: ['id'],
+        },
         {
           model: this.subcategoryModel,
           attributes: { exclude: ['createdAt', 'updatedAt'] },
@@ -133,14 +214,21 @@ class CategoriesRepository {
           'source',
         ],
       },
+      order: getBlogCasesRequestDto.order,
     })
   }
 
-  getPickVideoCases = ip => {
-    return this.videoCaseModel.findAll({
-      limit: 3,
+  getVideoCasesAndCount = async getVideoCasesRequestDto => {
+    return this.videoCaseModel.findAndCountAll({
+      where: getVideoCasesRequestDto.whereClause,
+      limit: 9,
       include: [
-        { model: this.videoCaseLikeModel, where: { ip }, required: false, attributes: ['id'] },
+        {
+          model: this.videoCaseLikeModel,
+          where: { ip: getVideoCasesRequestDto.ip },
+          required: false,
+          attributes: ['id'],
+        },
         {
           model: this.subcategoryModel,
           attributes: { exclude: ['createdAt', 'updatedAt'] },
@@ -158,6 +246,7 @@ class CategoriesRepository {
           'channelName',
         ],
       },
+      order: getVideoCasesRequestDto.order,
     })
   }
 

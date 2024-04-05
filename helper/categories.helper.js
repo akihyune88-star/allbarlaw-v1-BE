@@ -12,6 +12,12 @@ function getSortBy(sort) {
 }
 
 function getWhereClause(sort, cursor, cursorId, subcategoryId) {
+  if (sort === 'orderIndex' && cursor && cursorId) {
+    return or(
+      { [sort]: { [Op.gt]: cursor }, subcategoryId },
+      { [sort]: cursor, id: { [Op.gt]: cursorId }, subcategoryId },
+    )
+  }
   if (sort && cursor && cursorId) {
     return or(
       { [sort]: { [Op.lt]: cursor }, subcategoryId },

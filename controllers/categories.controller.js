@@ -105,9 +105,10 @@ class CategoriesController {
       ip,
       cursor,
       cursorId,
+      type: 'blog',
     }
 
-    const result = await this.categoriesService.getBlogCases(getBlogCasesRequestDto)
+    const result = await this.categoriesService.getCases(getBlogCasesRequestDto)
 
     return res.status(200).json(result)
   }
@@ -123,9 +124,10 @@ class CategoriesController {
       ip,
       cursor,
       cursorId,
+      type: 'video',
     }
 
-    const result = await this.categoriesService.getVideoCases(getVideoCasesRequestDto)
+    const result = await this.categoriesService.getCases(getVideoCasesRequestDto)
 
     return res.status(200).json(result)
   }
