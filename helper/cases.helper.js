@@ -147,6 +147,7 @@ const processingBlogCases = blogCases => {
         subcategoryId: blogCase.Subcategory.id,
         subcategoryName: blogCase.Subcategory.subcategoryName,
         publishedAt: blogCase.publishedAt,
+        orderIndex: blogCase.orderIndex,
       }
     })
   }
@@ -169,6 +170,7 @@ const processingVideoCases = videoCases => {
         subcategoryId: videoCase.Subcategory.id,
         subcategoryName: videoCase.Subcategory.subcategoryName,
         publishedAt: videoCase.publishedAt,
+        orderIndex: videoCase.orderIndex,
       }
     })
   }
