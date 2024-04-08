@@ -171,6 +171,30 @@ module.exports = {
                   example: 'https://www.youtube.com/@tvNdrama',
                   required: false,
                 },
+                lawfirmName: {
+                  type: 'string',
+                  description: '법무법인의 이름',
+                  example: '법무법인 올바로',
+                  required: false,
+                },
+                lawyerName: {
+                  type: 'string',
+                  description: '변호사의 이름',
+                  example: '신중완',
+                  required: false,
+                },
+                lawyerContact: {
+                  type: 'string',
+                  description: '변호사의 연락처',
+                  example: '010-5585-7044',
+                  required: false,
+                },
+                lawyerEmail: {
+                  type: 'string',
+                  description: '변호사의 이메일',
+                  example: 'allbarlaw@allbarlaw.ai',
+                  required: false,
+                },
                 recommendedVideoCaseIds: {
                   type: 'array',
                   description: '추천 영상 id 배열',
