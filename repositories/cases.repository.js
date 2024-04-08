@@ -604,7 +604,7 @@ class CasesRepository {
   findAllBlogCases = blogCaseRequestDto => {
     return this.blogCaseModel.findAll({
       where: blogCaseRequestDto.whereClause,
-      attributes: ['id', 'title', 'likesCount', 'viewCount'],
+      attributes: ['id', 'title', 'likesCount', 'viewCount', 'createdAt'],
       order: blogCaseRequestDto.order,
     })
   }
@@ -612,7 +612,7 @@ class CasesRepository {
   findAllVideoCases = videoCaseRequestDto => {
     return this.videoCaseModel.findAll({
       where: videoCaseRequestDto.whereClause,
-      attributes: ['id', 'title', 'likesCount', 'viewCount', 'channelName'],
+      attributes: ['id', 'title', 'likesCount', 'viewCount', 'channelName', 'createdAt'],
       order: videoCaseRequestDto.order,
     })
   }

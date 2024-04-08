@@ -204,7 +204,6 @@ class CategoriesRepository {
       ],
       attributes: {
         exclude: [
-          'createdAt',
           'updatedAt',
           'lawfirmName',
           'lawyerName',
@@ -237,7 +236,6 @@ class CategoriesRepository {
       ],
       attributes: {
         exclude: [
-          'createdAt',
           'updatedAt',
           'source',
           'channelDescription',
@@ -269,7 +267,6 @@ class CategoriesRepository {
       ],
       attributes: {
         exclude: [
-          'createdAt',
           'updatedAt',
           'lawfirmName',
           'lawyerName',
@@ -302,7 +299,6 @@ class CategoriesRepository {
       ],
       attributes: {
         exclude: [
-          'createdAt',
           'updatedAt',
           'source',
           'channelDescription',
