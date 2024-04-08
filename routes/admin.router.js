@@ -189,6 +189,20 @@ router.get(
   wrapAsync(casesController.getAllVideoCases),
 )
 
+router.get(
+  '/cases/blog/:blogCaseId',
+  tokenValidateMiddleware,
+  permissionValidateMiddleware,
+  wrapAsync(casesController.getBlogCaseDetail),
+)
+
+router.get(
+  '/cases/video/:videoCaseId',
+  tokenValidateMiddleware,
+  permissionValidateMiddleware,
+  wrapAsync(casesController.getVideoCaseDetail),
+)
+
 router.delete(
   '/cases/blog/pick/:blogCaseId',
   tokenValidateMiddleware,

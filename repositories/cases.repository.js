@@ -670,6 +670,61 @@ class CasesRepository {
       transaction,
     })
   }
+
+  findBlogCaseDetailByPk = id => {
+    return this.blogCaseModel.findByPk(id, {
+      include: [
+        {
+          model: this.blogCaseTagModel,
+          attributes: ['id'],
+          include: [{ model: this.tagModel, attributes: ['name'] }],
+        },
+        {
+          model: this.subcategoryModel,
+          attributes: { exclude: ['createdAt', 'updatedAt'] },
+          include: [{ model: this.categoryModel, attributes: { exclude: ['createdAt', 'updatedAt', 'imgUrl'] } }],
+        },
+      ],
+      attributes: {
+        exclude: ['createdAt', 'updatedAt', 'compleated'],
+      },
+    })
+  }
+
+  findVideoCaseDetailByPk = id => {
+    return this.videoCaseModel.findByPk(id, {
+      include: [
+        {
+          model: this.videoCaseTagModel,
+          attributes: ['id'],
+          include: [{ model: this.tagModel, attributes: ['name'] }],
+        },
+        {
+          model: this.recommendVideoCaseModel,
+          as: 'Recommendations',
+          include: [
+            {
+              model: this.videoCaseModel,
+              as: 'RecommendedVideoCase',
+              include: [
+                { model: this.subcategoryModel, include: [{ model: this.categoryModel }] },
+                {
+                  model: this.videoCaseLikeModel,
+                  required: false,
+                  attributes: ['id'],
+                },
+              ],
+            },
+          ],
+        },
+        {
+          model: this.subcategoryModel,
+          attributes: { exclude: ['createdAt', 'updatedAt'] },
+          include: [{ model: this.categoryModel, attributes: { exclude: ['createdAt', 'updatedAt', 'imgUrl'] } }],
+        },
+      ],
+    })
+  }
 }
 
 module.exports = CasesRepository
