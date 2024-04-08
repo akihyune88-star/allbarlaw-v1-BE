@@ -36,6 +36,22 @@ class VideoCase extends Sequelize.Model {
           type: Sequelize.TEXT(),
           allowNull: true,
         },
+        lawfirmName: {
+          type: Sequelize.STRING(30),
+          allowNull: true,
+        },
+        lawyerName: {
+          type: Sequelize.STRING(10),
+          allowNull: true,
+        },
+        lawyerEmail: {
+          type: Sequelize.STRING(),
+          allowNull: true,
+        },
+        lawyerContact: {
+          type: Sequelize.STRING(),
+          allowNull: true,
+        },
         isCertified: {
           type: Sequelize.BOOLEAN(),
           allowNull: false,
