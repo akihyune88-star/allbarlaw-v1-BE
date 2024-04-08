@@ -5,19 +5,6 @@ const router = express.Router()
 const adminRouter = require('./admin.router')
 const userRouter = require('./user.router')
 
-const ApiDocs = require('../swagger/index')
-
-function getSwaggerOption() {
-  const apiDocs = new ApiDocs()
-  apiDocs.init()
-
-  return apiDocs.getSwaggerOption()
-}
-
-const { swaggerUI, specs, setUpoption } = getSwaggerOption()
-
-router.use('/api-docs', swaggerUI.serve, swaggerUI.setup(specs, setUpoption))
-
 router.get('/', (req, res) => {
   return res.sendStatus(200)
 })
