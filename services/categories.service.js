@@ -14,7 +14,12 @@ const {
   PickBlogCase,
   PickVideoCase,
 } = require('../models')
-const { processingBlogCases, processingVideoCases } = require('../helper/cases.helper')
+const {
+  processingBlogCases,
+  processingVideoCases,
+  processingBlogCase,
+  processingVideoCase,
+} = require('../helper/cases.helper')
 const { getSortBy, getWhereClause } = require('../helper/categories.helper')
 
 class CategoriesService {
@@ -89,6 +94,11 @@ class CategoriesService {
       video: cases => processingVideoCases(cases),
     }
 
+    const caseProcesser = {
+      blog: caseData => processingBlogCase(caseData),
+      video: caseData => processingVideoCase(caseData),
+    }
+
     const sortMap = {
       likesCount: ['likesCount', 'DESC'],
       viewCount: ['viewCount', 'DESC'],
@@ -114,6 +124,7 @@ class CategoriesService {
     if (isFirst) {
       const casesDatas = await casesFinder[`${casesRequestDto.type}AndCount`](casesRequestDto)
       const pickCasesData = await casesFinder[`pick${isBlog ? 'Blog' : 'Video'}`](casesRequestDto.ip)
+      const pickCases = casesProcesser[casesRequestDto.type](pickCasesData.map(pickCase => pickCase.BlogCase))
       const tagsData = await casesFinder[`${casesRequestDto.type}Tag`](casesRequestDto)
       const tags = _.uniq(
         tagsData[`${isBlog ? 'Blog' : 'Video'}Cases`]
@@ -128,7 +139,7 @@ class CategoriesService {
         sortedBy: casesRequestDto.sort,
         [`${casesRequestDto.type}CaseCount`]: casesDatas.count,
         tags,
-        pickCases: pickCasesData,
+        pickCases,
         [`${casesRequestDto.type}Cases`]: casesProcesser[casesRequestDto.type](casesDatas.rows),
       })
     }
