@@ -101,9 +101,11 @@ class CasesController {
   }
 
   getAllCases = async (req, res, type) => {
-    const casesRequestDto = req.body
-    casesRequestDto.type = type
-    casesRequestDto.sort = req.query.sort
+    const { sort } = req.query
+    const { subcategoryId } = req.params
+
+    const casesRequestDto = { sort, subcategoryId, type }
+
     const result = await this.casesService.findAllCases(casesRequestDto)
     return res.status(200).json(result)
   }

@@ -284,7 +284,7 @@ class CasesService {
 
     const pickCaseIds = pickCasesData.map(pickCase => pickCase.blogCaseId || pickCase.videoCaseId)
 
-    casesRequestDto.whereClause = { id: { [Op.notIn]: pickCaseIds } }
+    casesRequestDto.whereClause = { id: { [Op.notIn]: pickCaseIds }, subcategoryId: casesRequestDto.subcategoryId }
 
     const cases = await caseFinder[casesRequestDto.type](casesRequestDto)
     const caseType = casesRequestDto.type === 'blog' ? 'BlogCase' : 'VideoCase'
