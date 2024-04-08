@@ -230,6 +230,11 @@ module.exports = {
                   example: 'allbarlaw@allbarlaw.ai',
                   required: false,
                 },
+                tags: {
+                  type: 'array',
+                  description: '영상 사례의 태그 배열',
+                  example: ['재산범죄', '횡령', '배임'],
+                },
                 recommendedVideoCaseIds: {
                   type: 'array',
                   description: '추천 영상 id 배열',
