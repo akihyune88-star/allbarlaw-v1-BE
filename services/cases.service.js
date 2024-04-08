@@ -290,11 +290,7 @@ class CasesService {
     const caseType = casesRequestDto.type === 'blog' ? 'BlogCase' : 'VideoCase'
     const pickCases = pickCasesData.map(pickCase => {
       return {
-        id: pickCase[caseType].id,
-        title: pickCase[caseType].title,
-        viewCount: pickCase[caseType].viewCount,
-        likesCount: pickCase[caseType].likesCount,
-        ...(pickCase.VideoCase && { channelName: pickCase.VideoCase.channelName }),
+        ...pickCase[caseType].dataValues,
         orderIndex: pickCase.orderIndex,
       }
     })

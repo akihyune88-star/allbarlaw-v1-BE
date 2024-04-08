@@ -558,7 +558,21 @@ class CasesRepository {
   findPickBlogCases = () => {
     return this.pickBlogCaseModel.findAll({
       attributes: ['id', 'orderIndex', 'blogCaseId'],
-      include: [{ model: this.blogCaseModel, attributes: ['id', 'title', 'viewCount', 'likesCount'] }],
+      include: [
+        {
+          model: this.blogCaseModel,
+          attributes: [
+            'id',
+            'title',
+            'viewCount',
+            'likesCount',
+            'lawfirmName',
+            'lawyerName',
+            'lawyerContact',
+            'lawyerEmail',
+          ],
+        },
+      ],
       order: [['orderIndex', 'ASC']],
     })
   }
@@ -566,7 +580,22 @@ class CasesRepository {
   findPickVideoCases = () => {
     return this.pickVideoCaseModel.findAll({
       attributes: ['id', 'orderIndex', 'videoCaseId'],
-      include: [{ model: this.videoCaseModel, attributes: ['id', 'title', 'viewCount', 'likesCount'] }],
+      include: [
+        {
+          model: this.videoCaseModel,
+          attributes: [
+            'id',
+            'title',
+            'viewCount',
+            'likesCount',
+            'channelName',
+            'lawfirmName',
+            'lawyerName',
+            'lawyerContact',
+            'lawyerEmail',
+          ],
+        },
+      ],
       order: [['orderIndex', 'ASC']],
     })
   }
