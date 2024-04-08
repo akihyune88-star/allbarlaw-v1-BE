@@ -5,6 +5,7 @@ const cookieParser = require('cookie-parser')
 const cors = require('cors')
 const morgan = require('morgan')
 const useragent = require('express-useragent')
+const basicAuth = require('express-basic-auth')
 
 const app = express()
 
@@ -16,6 +17,8 @@ const indexRouter = require('./routes/index.router')
 const httpExceptionHandler = require('./middleware/http.exception.middleware')
 
 const createPermission = require('./helper/update.permission')
+
+const ApiDocs = require('./swagger/index')
 
 sequelize
   .sync() // 서버 실행시마다 테이블을 재생성할건지에 대한 여부
@@ -49,6 +52,22 @@ app.use(
 )
 
 app.disable('x-powered-by')
+
+function getSwaggerOption() {
+  const apiDocs = new ApiDocs()
+  apiDocs.init()
+
+  return apiDocs.getSwaggerOption()
+}
+
+const { swaggerUI, specs, setUpoption } = getSwaggerOption()
+
+app.use(
+  '/api-docs',
+  basicAuth({ users: { [process.env.SWAGGER_USER]: process.env.SWAGGER_PASSWORD }, challenge: true }),
+  swaggerUI.serve,
+  swaggerUI.setup(specs, setUpoption),
+)
 
 app.use(indexRouter)
 app.use(httpExceptionHandler)
