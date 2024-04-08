@@ -132,8 +132,10 @@ class CategoriesService {
           .flat(),
       )
 
+      console.log(tagsData.subcategoryId)
+
       Object.assign(cases, {
-        subcategoryId: tagsData.subcategoryId,
+        subcategoryId: tagsData.id,
         subcategoryName: tagsData.subcategoryName,
         categoryId: tagsData.categoryId,
         sortedBy: casesRequestDto.sort,
