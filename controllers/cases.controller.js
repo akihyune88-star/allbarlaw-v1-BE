@@ -148,6 +148,21 @@ class CasesController {
     return res.status(200).json(result)
   }
 
+  getCase = async (req, res, type) => {
+    const getCaseRequestDto = req.params
+    getCaseRequestDto.type = type
+    const result = await this.casesService.findCase(getCaseRequestDto)
+    return res.status(200).json(result)
+  }
+
+  getBlogCaseDetail = async (req, res) => {
+    return this.getCase(req, res, 'blog')
+  }
+
+  getVideoCaseDetail = async (req, res) => {
+    return this.getCase(req, res, 'video')
+  }
+
   //* User Pages
   getInitializeData = async (req, res) => {
     const result = await this.casesService.getInitializeData()

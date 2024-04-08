@@ -382,6 +382,26 @@ class CasesService {
     }
   }
 
+  findCase = async findCaseRequestDto => {
+    const caseFinder = {
+      blog: id => this.casesRepository.findBlogCaseDetailByPk(id),
+      video: id => this.casesRepository.findVideoCaseDetailByPk(id),
+    }
+    const caseProcessor = {
+      blog: data => processingBlogCase(data),
+      video: data => processingVideoCase(data),
+    }
+
+    const caseId = findCaseRequestDto.type === 'blog' ? 'blogCaseId' : 'videoCaseId'
+
+    const caseData = await caseFinder[findCaseRequestDto.type](findCaseRequestDto[caseId])
+    const processedCaseData = caseProcessor[findCaseRequestDto.type](caseData)
+
+    delete processedCaseData.isLiked
+
+    return processedCaseData
+  }
+
   //* UserPage
   findBlogCase = async blogCaseRequestDto => {
     const isViewed = await this.casesRepository.findBlogCaseView(blogCaseRequestDto)
