@@ -233,6 +233,10 @@ const videoCaseSchema = joi.object({
   handleName,
   channelDescription,
   recommendedVideoCaseIds,
+  lawfirmName,
+  lawyerName,
+  lawyerEmail,
+  lawyerContact,
   tags,
 })
 const blogCaseSchema = joi.object({
