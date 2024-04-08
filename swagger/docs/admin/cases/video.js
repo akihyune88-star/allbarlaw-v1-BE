@@ -51,6 +51,30 @@ module.exports = {
                   example:
                     'MBC 뉴스 공식 유튜브 채널입니다. 시청자 여러분의 의견과 제보를 항상 기다립니다. \n세상과 소통하는 시간, MBC 뉴스와 함께 하세요!',
                 },
+                lawfirmName: {
+                  type: 'string',
+                  description: '법무법인의 이름',
+                  example: '법무법인 올바로',
+                  required: false,
+                },
+                lawyerName: {
+                  type: 'string',
+                  description: '변호사의 이름',
+                  example: '신중완',
+                  required: false,
+                },
+                lawyerContact: {
+                  type: 'string',
+                  description: '변호사의 연락처',
+                  example: '010-5585-7044',
+                  required: false,
+                },
+                lawyerEmail: {
+                  type: 'string',
+                  description: '변호사의 이메일',
+                  example: 'allbarlaw@allbarlaw.ai',
+                  required: false,
+                },
                 recommendedVideoCaseIds: {
                   type: 'array',
                   description: '추천 영상 id 배열',
