@@ -24,6 +24,10 @@ module.exports = {
       return Math.floor(Math.random() * 5000) + 1000
     }
 
+    const rand4 = () => {
+      return Math.random() >= 0.75
+    }
+
     const date = {
       createdAt: new Date(),
       updatedAt: new Date(),
@@ -41,10 +45,10 @@ module.exports = {
           thumbnail: 'https://djsf6237taw1.cloudfront.net/allbarlaw/samples/BlogCase+Sample1.png',
           completed: true,
           source: 'https://blog.naver.com/sejun_870327/223390369460',
-          lawfirmName: '법무법인 신중완',
-          lawyerName: '신중완',
-          lawyerEmail: 'allbarlaw@allbarlaw.com',
-          lawyerContact: '010-1234-5678',
+          lawfirmName: rand4() ? '법무법인 신중완' : null,
+          lawyerName: rand4() ? '신중완' : null,
+          lawyerEmail: rand4() ? 'allbarlaw@allbarlaw.com' : null,
+          lawyerContact: rand4() ? '010-1234-5678' : null,
           isCertified: true,
           likesCount: rand2(),
           viewCount: rand1(),
