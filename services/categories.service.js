@@ -94,6 +94,7 @@ class CategoriesService {
       viewCount: ['viewCount', 'DESC'],
       latest: ['publishedAt', 'DESC'],
       recommended: ['orderIndex', 'ASC'],
+      newest: ['createdAt', 'DESC'],
     }
 
     casesRequestDto.order = [sortMap[casesRequestDto.sort], ['id', 'DESC']]
