@@ -176,14 +176,14 @@ router.delete(
 )
 
 router.get(
-  '/cases/blog',
+  '/cases/:subcategoryId/blog',
   tokenValidateMiddleware,
   permissionValidateMiddleware,
   wrapAsync(casesController.getAllBlogCases),
 )
 
 router.get(
-  '/cases/video',
+  '/cases/:subcategoryId/video',
   tokenValidateMiddleware,
   permissionValidateMiddleware,
   wrapAsync(casesController.getAllVideoCases),
