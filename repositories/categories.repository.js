@@ -86,7 +86,7 @@ class CategoriesRepository {
       where: {
         id: getBlogCaseTagsRequestDto.subcategoryId,
       },
-      attributes: [['id', 'subcategoryId'], 'subcategoryName', 'categoryId'],
+      attributes: ['id', 'subcategoryName', 'categoryId'],
       include: [
         {
           model: this.blogCaseModel,
@@ -103,7 +103,7 @@ class CategoriesRepository {
       where: {
         id: getVideoCaseTagsRequestDto.subcategoryId,
       },
-      attributes: [['id', 'subcategoryId'], 'subcategoryName', 'categoryId'],
+      attributes: ['id', 'subcategoryName', 'categoryId'],
       include: [
         {
           model: this.videoCaseModel,
@@ -203,15 +203,7 @@ class CategoriesRepository {
         },
       ],
       attributes: {
-        exclude: [
-          'updatedAt',
-          'lawfirmName',
-          'lawyerName',
-          'lawyerEmail',
-          'lawyerContact',
-          'compleate',
-          'source',
-        ],
+        exclude: ['updatedAt', 'lawfirmName', 'lawyerName', 'lawyerEmail', 'lawyerContact', 'compleate', 'source'],
       },
       order: getBlogCasesRequestDto.order,
     })
@@ -235,14 +227,7 @@ class CategoriesRepository {
         },
       ],
       attributes: {
-        exclude: [
-          'updatedAt',
-          'source',
-          'channelDescription',
-          'handleName',
-          'subscriberCount',
-          'channelName',
-        ],
+        exclude: ['updatedAt', 'source', 'channelDescription', 'handleName', 'subscriberCount', 'channelName'],
       },
       order: getVideoCasesRequestDto.order,
     })
@@ -266,15 +251,7 @@ class CategoriesRepository {
         },
       ],
       attributes: {
-        exclude: [
-          'updatedAt',
-          'lawfirmName',
-          'lawyerName',
-          'lawyerEmail',
-          'lawyerContact',
-          'compleate',
-          'source',
-        ],
+        exclude: ['updatedAt', 'lawfirmName', 'lawyerName', 'lawyerEmail', 'lawyerContact', 'compleate', 'source'],
       },
       order: getBlogCasesRequestDto.order,
     })
@@ -298,14 +275,7 @@ class CategoriesRepository {
         },
       ],
       attributes: {
-        exclude: [
-          'updatedAt',
-          'source',
-          'channelDescription',
-          'handleName',
-          'subscriberCount',
-          'channelName',
-        ],
+        exclude: ['updatedAt', 'source', 'channelDescription', 'handleName', 'subscriberCount', 'channelName'],
       },
       order: getVideoCasesRequestDto.order,
     })
