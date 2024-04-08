@@ -112,7 +112,7 @@ module.exports = {
         {
           name: 'sort',
           in: 'query',
-          description: '정렬 기준, [likesCount, viewCount, latest, recommended]',
+          description: '정렬 기준, [likesCount, viewCount, latest, recommended, newest]',
           schema: {
             type: 'string',
             example: 'likesCount',

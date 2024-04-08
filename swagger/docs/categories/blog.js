@@ -3,7 +3,7 @@ module.exports = {
     get: {
       tags: ['User'],
       summary: '블로그 사례 모음 조회',
-      description: '블로그 사례 모음 조회',
+      description: '정렬 기준, [likesCount, viewCount, latest, recommended, newest]',
       parameters: [
         {
           name: 'subcategoryId',
