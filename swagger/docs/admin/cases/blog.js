@@ -132,7 +132,7 @@ module.exports = {
       },
     },
   },
-  '/admin/cases/blog/{blogId}': {
+  '/admin/cases/blog/{blogCaseId}': {
     patch: {
       tags: ['Admin'],
       summary: '블로그 사례 수정',
@@ -140,7 +140,7 @@ module.exports = {
       security: [{ bearerAuth: [] }],
       parameters: [
         {
-          name: 'blogId',
+          name: 'blogCaseId',
           in: 'path',
           required: true,
           description: '수정할 블로그 사례 id',
@@ -193,6 +193,38 @@ module.exports = {
       responses: {
         200: {
           description: '블로그 사례 수정 성공',
+        },
+        400: {
+          $ref: '#/components/schemas/ValidationError',
+        },
+        401: {
+          $ref: '#/components/schemas/Unauthorized',
+        },
+        403: {
+          $ref: '#/components/schemas/Forbidden',
+        },
+      },
+    },
+    get: {
+      tags: ['Admin'],
+      summary: '블로그 사례 상세 조회',
+      description: '블로그 사례 상세 조회',
+      security: [{ bearerAuth: [] }],
+      parameters: [
+        {
+          name: 'blogCaseId',
+          in: 'path',
+          required: true,
+          description: '조회할 블로그 사례 id',
+          schema: {
+            type: 'integer',
+            example: 1,
+          },
+        },
+      ],
+      responses: {
+        200: {
+          description: '블로그 사례 상세 조회 성공',
         },
         400: {
           $ref: '#/components/schemas/ValidationError',
