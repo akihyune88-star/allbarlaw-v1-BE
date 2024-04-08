@@ -135,7 +135,7 @@ module.exports = {
       },
     },
   },
-  '/admin/cases/video/{videoId}': {
+  '/admin/cases/video/{videoCaseId}': {
     patch: {
       tags: ['Admin'],
       summary: '영상 사례 수정',
@@ -143,7 +143,7 @@ module.exports = {
       security: [{ bearerAuth: [] }],
       parameters: [
         {
-          name: 'videoId',
+          name: 'videoCaseId',
           in: 'path',
           required: true,
           description: '수정할 영상 사례의 id',
@@ -214,6 +214,38 @@ module.exports = {
         },
         404: {
           description: '수정할 영상 사례가 없을 경우',
+        },
+      },
+    },
+    get: {
+      tags: ['Admin'],
+      summary: '영상 사례 상세 조회',
+      description: '영상 사례 상세 조회',
+      security: [{ bearerAuth: [] }],
+      parameters: [
+        {
+          name: 'videoCaseId',
+          in: 'path',
+          required: true,
+          description: '조회할 영상 사례 id',
+          schema: {
+            type: 'integer',
+            example: 1,
+          },
+        },
+      ],
+      responses: {
+        200: {
+          description: '영상 사례 상세 조회 성공',
+        },
+        400: {
+          $ref: '#/components/schemas/ValidationError',
+        },
+        401: {
+          $ref: '#/components/schemas/Unauthorized',
+        },
+        403: {
+          $ref: '#/components/schemas/Forbidden',
         },
       },
     },
