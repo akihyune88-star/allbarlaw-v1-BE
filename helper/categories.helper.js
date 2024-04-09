@@ -6,6 +6,8 @@ function getSortBy(sort) {
       return 'publishedAt'
     case 'recommended':
       return 'orderIndex'
+    case 'newest':
+      return 'createdAt'
     default:
       return sort
   }

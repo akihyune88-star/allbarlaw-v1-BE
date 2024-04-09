@@ -116,7 +116,7 @@ class CategoriesService {
       casesRequestDto.subcategoryId,
     )
 
-    const isFirst = casesRequestDto.cursor === undefined || casesRequestDto.cursorId === undefined
+    const isFirst = !casesRequestDto.cursor || !casesRequestDto.cursorId
     const isBlog = casesRequestDto.type === 'blog'
 
     const cases = {}
@@ -124,7 +124,9 @@ class CategoriesService {
     if (isFirst) {
       const casesDatas = await casesFinder[`${casesRequestDto.type}AndCount`](casesRequestDto)
       const pickCasesData = await casesFinder[`pick${isBlog ? 'Blog' : 'Video'}`](casesRequestDto.ip)
-      const pickCases = casesProcesser[casesRequestDto.type](pickCasesData.map(pickCase => pickCase.BlogCase))
+      const pickCases = casesProcesser[casesRequestDto.type](
+        pickCasesData.map(pickCase => pickCase[isBlog ? 'BlogCase' : 'VideoCase']),
+      )
       const tagsData = await casesFinder[`${casesRequestDto.type}Tag`](casesRequestDto)
       const tags = _.uniq(
         tagsData[`${isBlog ? 'Blog' : 'Video'}Cases`]
@@ -132,7 +134,7 @@ class CategoriesService {
           .flat(),
       )
 
-      console.log(tagsData.subcategoryId)
+      console.log(tagsData.id)
 
       Object.assign(cases, {
         subcategoryId: tagsData.id,
