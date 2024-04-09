@@ -35,6 +35,12 @@ module.exports = {
                   description: 'Youtube 채널의 이름',
                   example: '법무법인 중완',
                 },
+                cahnnelTumbnail: {
+                  type: 'string',
+                  description: 'Youtube 채널의 썸네일',
+                  example:
+                    'https://yt3.ggpht.com/CWgslu2R6rulmunWqzkUy7zlYfh-eoY_RhCWqT2P23aMba21IwtbXAodsE3BEtYCr2tO80OK=s88-c-k-c0x00ffffff-no-rj',
+                },
                 subscriberCount: {
                   type: 'number',
                   description: '채널의 구독자 수',
@@ -74,6 +80,11 @@ module.exports = {
                   description: '변호사의 이메일',
                   example: 'allbarlaw@allbarlaw.ai',
                   required: false,
+                },
+                tags: {
+                  type: 'array',
+                  description: '영상 사례의 태그 배열',
+                  example: ['재산범죄', '횡령', '배임'],
                 },
                 recommendedVideoCaseIds: {
                   type: 'array',
@@ -218,6 +229,11 @@ module.exports = {
                   description: '변호사의 이메일',
                   example: 'allbarlaw@allbarlaw.ai',
                   required: false,
+                },
+                tags: {
+                  type: 'array',
+                  description: '영상 사례의 태그 배열',
+                  example: ['재산범죄', '횡령', '배임'],
                 },
                 recommendedVideoCaseIds: {
                   type: 'array',
