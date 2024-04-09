@@ -97,7 +97,6 @@ class CategoriesRepository {
     })
   }
 
-  // 데이터 플로우를 어떻게 구성할지, API를 동적으로 체이닝 하는 기술을 서칭
   getSubcategoryVideoCaseTags = getVideoCaseTagsRequestDto => {
     return this.subcategoryModel.findOne({
       where: {

@@ -146,6 +146,7 @@ const processingBlogCases = blogCases => {
         categoryName: blogCase.Subcategory.Category.categoryName,
         subcategoryId: blogCase.Subcategory.id,
         subcategoryName: blogCase.Subcategory.subcategoryName,
+        createdAt: blogCase.createdAt,
         publishedAt: blogCase.publishedAt,
         orderIndex: blogCase.orderIndex,
       }
@@ -169,6 +170,7 @@ const processingVideoCases = videoCases => {
         categoryName: videoCase.Subcategory.Category.categoryName,
         subcategoryId: videoCase.Subcategory.id,
         subcategoryName: videoCase.Subcategory.subcategoryName,
+        createdAt: videoCase.createdAt,
         publishedAt: videoCase.publishedAt,
         orderIndex: videoCase.orderIndex,
       }
