@@ -216,9 +216,9 @@ const getLimit = (isMobile, type) => {
   if (type === 'blog' && !isMobile) limit = 8
 
   if (type === 'video' && isMobile) limit = 9
-  if (type === 'video' && !isMobile) limit = 12
+  if (type === 'video' && !isMobile) limit = 10
 
-  if (!type && !isMobile) limit = 6
+  // if (!type && !isMobile) limit = 6
 
   return limit
 }

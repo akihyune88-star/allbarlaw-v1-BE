@@ -512,6 +512,7 @@ class CasesService {
     }
 
     const blogCasesData = await this.casesRepository.searchBlogCasesAndCount(searchCasesRequestDto)
+    if (!searchCasesRequestDto.userAgent.isMobile) searchCasesRequestDto.limit = 4
     const videoCasesData = await this.casesRepository.searchVideoCasesAndCount(searchCasesRequestDto)
 
     const blogCases = blogCasesData.count !== 0 ? processingBlogCases(blogCasesData.rows) : []
