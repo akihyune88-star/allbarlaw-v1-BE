@@ -646,6 +646,7 @@ class CasesRepository {
         'lawyerEmail',
         'isCertified',
         'createdAt',
+        'orderIndex',
       ],
       order: blogCaseRequestDto.order,
     })
@@ -666,6 +667,7 @@ class CasesRepository {
         'lawyerEmail',
         'isCertified',
         'createdAt',
+        'orderIndex',
       ],
       order: videoCaseRequestDto.order,
     })
