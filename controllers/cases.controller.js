@@ -87,14 +87,14 @@ class CasesController {
   }
 
   deletePickBlogCases = async (req, res) => {
-    const deletePickBlogCasesRequestDto = req.params
+    const deletePickBlogCasesRequestDto = req.body
     deletePickBlogCasesRequestDto.type = 'blog'
     const result = await this.casesService.deletePickCases(deletePickBlogCasesRequestDto)
     return res.status(204).json(result)
   }
 
   deletePickVideoCases = async (req, res) => {
-    const deletePickVideoCasesRequestDto = req.params
+    const deletePickVideoCasesRequestDto = req.body
     deletePickVideoCasesRequestDto.type = 'video'
     const result = await this.casesService.deletePickCases(deletePickVideoCasesRequestDto)
     return res.status(204).json(result)
