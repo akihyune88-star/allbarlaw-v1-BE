@@ -38,25 +38,26 @@ module.exports = {
         },
       },
     },
-  },
-  '/admin/cases/video/pick/{videoCaseId}': {
     delete: {
       tags: ['Admin'],
       summary: '영상 사례 상단노출 삭제',
       description: '영상 사례 상단노출 삭제',
       security: [{ bearerAuth: [] }],
-      parameters: [
-        {
-          name: 'videoCaseId',
-          in: 'path',
-          required: true,
-          description: '상단노출 삭제할 사례 id',
-          schema: {
-            type: 'integer',
-            example: 1,
+      requestBody: {
+        content: {
+          'application/json': {
+            schema: {
+              properties: {
+                videoCaseIds: {
+                  type: 'array',
+                  description: '상단노출 해제할 사례 id 배열',
+                  example: [1, 2, 3],
+                },
+              },
+            },
           },
         },
-      ],
+      },
       responses: {
         200: {
           description: '영상 사례 상단노출 삭제 성공',
