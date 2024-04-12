@@ -143,6 +143,14 @@ class CasesService {
       video: dto => this.casesRepository.updateVideoCaseOrderIndex(dto),
     }
 
+    if (!updateCaseOrderIndexRequestDto.prevOrderIndex) {
+      updateCaseOrderIndexRequestDto.prevOrderIndex = null
+    }
+
+    if (!updateCaseOrderIndexRequestDto.nextOrderIndex) {
+      updateCaseOrderIndexRequestDto.nextOrderIndex = null
+    }
+
     updateCaseOrderIndexRequestDto.orderIndex = generateKeyBetween(
       updateCaseOrderIndexRequestDto.prevOrderIndex,
       updateCaseOrderIndexRequestDto.nextOrderIndex,
