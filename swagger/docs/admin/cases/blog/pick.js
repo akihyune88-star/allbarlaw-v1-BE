@@ -38,25 +38,26 @@ module.exports = {
         },
       },
     },
-  },
-  '/admin/cases/blog/pick/{blogCaseId}': {
     delete: {
       tags: ['Admin'],
       summary: '블로그 사례 상단노출 해제',
       description: '블로그 사례 상단노출 해제',
       security: [{ bearerAuth: [] }],
-      parameters: [
-        {
-          name: 'blogCaseId',
-          in: 'path',
-          required: true,
-          description: '상단노출 해제할 사례 id',
-          schema: {
-            type: 'integer',
-            example: 1,
+      requestBody: {
+        content: {
+          'application/json': {
+            schema: {
+              properties: {
+                blogCaseIds: {
+                  type: 'array',
+                  description: '상단노출 해제할 사례 id 배열',
+                  example: [1, 2, 3],
+                },
+              },
+            },
           },
         },
-      ],
+      },
       responses: {
         204: {
           description: '블로그 사례 상단노출 해제 성공',
