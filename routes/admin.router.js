@@ -204,14 +204,14 @@ router.get(
 )
 
 router.delete(
-  '/cases/blog/pick/:blogCaseId',
+  '/cases/blog/pick',
   tokenValidateMiddleware,
   permissionValidateMiddleware,
   wrapAsync(casesController.deletePickBlogCases),
 )
 
 router.delete(
-  '/cases/video/pick/:videoCaseId',
+  '/cases/video/pick',
   tokenValidateMiddleware,
   permissionValidateMiddleware,
   wrapAsync(casesController.deletePickVideoCases),
