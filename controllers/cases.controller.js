@@ -207,6 +207,22 @@ class CasesController {
     const result = await this.casesService.searchCases(searchCasesRequestDto)
     return res.status(200).json(result)
   }
+
+  createCases = async (req, res, type) => {
+    const createCasesRequestDto = req.body
+    createCasesRequestDto.filePath = req.file.path
+    createCasesRequestDto.type = type
+    const result = await this.casesService.createCases(createCasesRequestDto)
+    return res.status(201).json(result)
+  }
+
+  createBlogCases = async (req, res) => {
+    return this.createCases(req, res, 'blog')
+  }
+
+  createVideoCases = async (req, res) => {
+    return this.createCases(req, res, 'video')
+  }
 }
 
 module.exports = CasesController

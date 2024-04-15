@@ -35,10 +35,11 @@ const getYoutubeChannelInfoById = async url => {
 }
 
 const getYoutubeVideoById = async url => {
-  // URL에서 동영상 ID 추출
-  const splitedUrl = url.split('v=')[1]
-  const ampersandPosition = url.split('v=')[1].indexOf('&')
-  const videoId = ampersandPosition !== -1 ? splitedUrl.substring(0, ampersandPosition) : splitedUrl
+  const regex =
+    /(?:https?:\/\/)?(?:www\.)?(?:youtube\.com\/(?:[^\/\n\s]+\/\S+\/|(?:v|e(?:mbed)?)\/|\S*?[?&]v=)|youtu\.be\/)([a-zA-Z0-9_-]{11})/
+
+  const match = url.match(regex)
+  const videoId = match ? match[1] : null
 
   const youtubeVideoData = await youtube.videos.list({
     part: 'snippet',
