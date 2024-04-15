@@ -1,4 +1,4 @@
-const { generateKeyBetween } = require('../helper/index.generator')
+const { getOrderIndex } = require('../helper/index.generator')
 
 /** @type {import('sequelize-cli').Migration} */
 module.exports = {
@@ -31,7 +31,7 @@ module.exports = {
     }
 
     const videoCasesData = []
-    let orderIndex = generateKeyBetween(null, null)
+    let orderIndex = getOrderIndex(null, null)
     for (let i = 1; i < 40; i++) {
       for (let j = 1; j < 101; j++) {
         videoCasesData.push({
@@ -57,7 +57,7 @@ module.exports = {
           ...date,
         })
 
-        orderIndex = generateKeyBetween(orderIndex, null)
+        orderIndex = getOrderIndex(orderIndex, null)
       }
     }
     await queryInterface.bulkInsert('VideoCase', videoCasesData)

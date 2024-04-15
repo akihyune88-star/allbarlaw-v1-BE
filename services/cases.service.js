@@ -40,7 +40,7 @@ const {
   reorder,
 } = require('../helper/cases.helper')
 const { summarize } = require('../helper/blog.summarize')
-const { generateKeyBetween } = require('../helper/index.generator')
+const { getOrderIndex } = require('../helper/index.generator')
 const { Conflict, NotFound } = require('../helper/http.exception')
 const ExceptionThrower = require('../helper/http.exception.thrower')
 
@@ -129,12 +129,34 @@ class CasesService {
     createBlogCaseReqeustDto.originalContentLength = originalContentLength
 
     const prevOrderIndex = await this.casesRepository.findBlogCaseOrderIndex()
-    createBlogCaseReqeustDto.orderIndex = generateKeyBetween(prevOrderIndex.orderIndex, null)
+    createBlogCaseReqeustDto.orderIndex = getOrderIndex(prevOrderIndex.orderIndex, null)
     const createdBlogCaseData = await this.casesRepository.createBlogCase(createBlogCaseReqeustDto)
 
     await summarize(createdBlogCaseData.source)
 
     return createdBlogCaseData
+  }
+
+  getNewOrderIndex = async (prev, next) => {
+    const orderIndex = getOrderIndex(prev, next)
+
+    const isDuplicated = await this.isDuplicateOrderIndex(orderIndex, 'blog')
+
+    if (!isDuplicated) {
+      return orderIndex
+    }
+
+    return this.getNewOrderIndex(orderIndex, next)
+  }
+
+  isDuplicateOrderIndex = async (orderIndex, type) => {
+    const caseOrderIndexFinder = {
+      blog: () => this.casesRepository.findBlogCaseByOrderIndex(orderIndex),
+      video: () => this.casesRepository.findVideoCaseByOrderIndex(orderIndex),
+    }
+
+    const caseData = await caseOrderIndexFinder[type]()
+    return !!caseData
   }
 
   updateCaseOrderIndex = async updateCaseOrderIndexRequestDto => {
@@ -143,18 +165,15 @@ class CasesService {
       video: dto => this.casesRepository.updateVideoCaseOrderIndex(dto),
     }
 
-    if (!updateCaseOrderIndexRequestDto.prevOrderIndex) {
-      updateCaseOrderIndexRequestDto.prevOrderIndex = null
-    }
+    updateCaseOrderIndexRequestDto.prevOrderIndex = updateCaseOrderIndexRequestDto.prevOrderIndex || null
+    updateCaseOrderIndexRequestDto.nextOrderIndex = updateCaseOrderIndexRequestDto.nextOrderIndex || null
 
-    if (!updateCaseOrderIndexRequestDto.nextOrderIndex) {
-      updateCaseOrderIndexRequestDto.nextOrderIndex = null
-    }
-
-    updateCaseOrderIndexRequestDto.orderIndex = generateKeyBetween(
+    const orderIndex = await this.getNewOrderIndex(
       updateCaseOrderIndexRequestDto.prevOrderIndex,
       updateCaseOrderIndexRequestDto.nextOrderIndex,
     )
+
+    updateCaseOrderIndexRequestDto.orderIndex = orderIndex
 
     const updatedCaseData =
       await caseOrderIndexUpdater[updateCaseOrderIndexRequestDto.type](updateCaseOrderIndexRequestDto)
@@ -299,7 +318,7 @@ class CasesService {
     const pickCases = pickCasesData.map(pickCase => {
       return {
         ...pickCase[caseType].dataValues,
-        orderIndex: pickCase.orderIndex,
+        pickOrderIndex: pickCase.orderIndex,
       }
     })
 

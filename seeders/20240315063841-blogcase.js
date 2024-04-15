@@ -1,4 +1,4 @@
-const { generateKeyBetween } = require('../helper/index.generator')
+const { getOrderIndex } = require('../helper/index.generator')
 
 /** @type {import('sequelize-cli').Migration} */
 module.exports = {
@@ -33,7 +33,7 @@ module.exports = {
       updatedAt: new Date(),
     }
 
-    let orderIndex = generateKeyBetween(null, null)
+    let orderIndex = getOrderIndex(null, null)
     const blogCasesData = []
     for (let i = 1; i < 40; i++) {
       for (let j = 1; j < 101; j++) {
@@ -57,7 +57,7 @@ module.exports = {
           ...date,
           subcategoryId: i,
         })
-        orderIndex = generateKeyBetween(orderIndex, null)
+        orderIndex = getOrderIndex(orderIndex, null)
       }
     }
 

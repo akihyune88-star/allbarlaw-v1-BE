@@ -299,4 +299,14 @@ function generateNKeysBetween(a, b, n, digits = BASE_36_DIGITS) {
   return [...generateNKeysBetween(a, c, mid, digits), c, ...generateNKeysBetween(c, b, n - mid - 1, digits)]
 }
 
-module.exports = { generateKeyBetween, generateNKeysBetween }
+function getOrderIndex(prev, next) {
+  const orderIndex = generateKeyBetween(prev, next)
+
+  if (orderIndex === 'a0') {
+    return generateKeyBetween('a0', next)
+  }
+
+  return orderIndex
+}
+
+module.exports = { getOrderIndex }
