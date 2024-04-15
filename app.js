@@ -52,6 +52,7 @@ app.use(
 )
 
 app.disable('x-powered-by')
+app.set('etag', false)
 
 function getSwaggerOption() {
   const apiDocs = new ApiDocs()

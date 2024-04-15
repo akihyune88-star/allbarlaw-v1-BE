@@ -571,6 +571,8 @@ class CasesRepository {
             'lawyerContact',
             'lawyerEmail',
             'isCertified',
+            'createdAt',
+            'orderIndex',
           ],
         },
       ],
@@ -595,6 +597,8 @@ class CasesRepository {
             'lawyerContact',
             'lawyerEmail',
             'isCertified',
+            'createdAt',
+            'orderIndex',
           ],
         },
       ],
@@ -780,6 +784,14 @@ class CasesRepository {
         },
       ],
     })
+  }
+
+  findBlogCaseByOrderIndex = orderIndex => {
+    return this.blogCaseModel.findOne({ where: { orderIndex } })
+  }
+
+  findVideoCaseByOrderIndex = orderIndex => {
+    return this.videoCaseModel.findOne({ where: { orderIndex } })
   }
 }
 
