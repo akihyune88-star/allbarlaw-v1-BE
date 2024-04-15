@@ -24,6 +24,8 @@ const admin_cases_blog_order = require('./admin/cases/blog/order')
 const admin_cases_video_order = require('./admin/cases/video/order')
 const admin_cases_video_pick_order = require('./admin/cases/video/pick/order')
 const admin_cases_blog_pick_order = require('./admin/cases/blog/pick/order')
+const admin_cases_blog_bulk = require('./admin/cases/blog/bulk')
+const admin_cases_video_bulk = require('./admin/cases/video/bulk')
 
 module.exports = {
   ...admin_auth_initialize,
@@ -51,4 +53,6 @@ module.exports = {
   ...admin_cases_video_order,
   ...admin_cases_video_pick_order,
   ...admin_cases_blog_pick_order,
+  ...admin_cases_blog_bulk,
+  ...admin_cases_video_bulk,
 }

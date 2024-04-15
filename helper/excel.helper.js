@@ -21,7 +21,7 @@ const getExcelData = async (type, path) => {
 }
 
 const filterEmpty = excelData => {
-  return excelData.filter(v => v[3])
+  return excelData.filter(v => isNumber(v[2]) && v[3])
 }
 
 const mapNamesToIds = (excelData, categoriesData) => {
@@ -68,14 +68,14 @@ const converToObjectsArray = (type, mappedExcelData) => {
       // categoryId: v[3],
       subcategoryId: v[4],
       isCertified: v[5],
-      source: v[6],
-      channelSource: v[7],
-      lawfirmName: v[8],
-      lawyerName: v[9],
-      lawyerEmail: v[10],
-      ...(v[11] && { lawyerContact: `${v[11]}-${v[12]}-${v[13]}` }),
-      title: v[14],
-      recommendedVideoCaseIds: v[15],
+      title: v[6],
+      source: v[7],
+      channelSource: v[8],
+      lawfirmName: v[9],
+      lawyerName: v[10],
+      lawyerEmail: v[11],
+      ...(v[11] && { lawyerContact: `${v[12]}-${v[13]}-${v[14]}` }),
+      tags: v[15] ? v[15].split(',') : [],
     }))
 
     return objectsArray
@@ -85,7 +85,6 @@ const converToObjectsArray = (type, mappedExcelData) => {
 const getExcelDataAndMapNamesToIds = async (type, path, categoriesData) => {
   const excelData = await getExcelData(type, path)
   const filteredExcelData = filterEmpty(excelData)
-  console.log(filteredExcelData)
   const mappedExcelData = mapNamesToIds(filteredExcelData, categoriesData)
   return converToObjectsArray(type, mappedExcelData)
 }

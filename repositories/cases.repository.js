@@ -793,6 +793,30 @@ class CasesRepository {
   findVideoCaseByOrderIndex = orderIndex => {
     return this.videoCaseModel.findOne({ where: { orderIndex } })
   }
+
+  bulkCreateBlogCases = blogCases => {
+    return this.blogCaseModel.bulkCreate(blogCases)
+  }
+
+  bulkCreateVideoCases = videoCases => {
+    return this.videoCaseModel.bulkCreate(videoCases, { include: [this.videoCaseTagModel] })
+  }
+
+  bulkCreateBlogCaseTags = blogCaseTags => {
+    return this.blogCaseTagModel.bulkCreate(blogCaseTags)
+  }
+
+  bulkCreateVideoCaseTags = videoCaseTags => {
+    return this.videoCaseTagModel.bulkCreate(videoCaseTags)
+  }
+
+  bulkDeleteBlogCaseTags = blogCaseIds => {
+    return this.blogCaseTagModel.destroy({ where: { blogCaseId: blogCaseIds } })
+  }
+
+  bulkDeleteVideoCaseTags = videoCaseIds => {
+    return this.videoCaseTagModel.destroy({ where: { videoCaseId: videoCaseIds } })
+  }
 }
 
 module.exports = CasesRepository

@@ -6,7 +6,7 @@ const wrapAsync = require('../helper/wrapAsync')
 const tokenValidateMiddleware = require('../middleware/token.validate.middleware')
 const permissionValidateMiddleware = require('../middleware/permission.validate.middleware')
 
-const { iconUpload } = require('../middleware/image.upload.middleware')
+const { iconUpload, excelUpload } = require('../middleware/file.upload.middleware')
 
 const AdminsController = require('../controllers/admins.controller')
 const AuthController = require('../controllers/auth.controller')
@@ -244,5 +244,8 @@ router.patch(
   permissionValidateMiddleware,
   wrapAsync(casesController.updateVideoCaseOrderIndex),
 )
+
+router.post('/cases/blog/bulk', excelUpload.single('file'), wrapAsync(casesController.createBlogCases))
+router.post('/cases/video/bulk', excelUpload.single('file'), wrapAsync(casesController.createVideoCases))
 
 module.exports = router

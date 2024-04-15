@@ -1,4 +1,5 @@
 const { Op } = require('sequelize')
+const fs = require('fs')
 
 const { fetchBlogContent } = require('../helper/get.blog.content')
 const { sequelize } = require('../models')
@@ -43,6 +44,7 @@ const { summarize } = require('../helper/blog.summarize')
 const { getOrderIndex } = require('../helper/index.generator')
 const { Conflict, NotFound } = require('../helper/http.exception')
 const ExceptionThrower = require('../helper/http.exception.thrower')
+const { getExcelDataAndMapNamesToIds } = require('../helper/excel.helper')
 
 class CasesService {
   constructor() {
@@ -132,7 +134,7 @@ class CasesService {
     createBlogCaseReqeustDto.orderIndex = getOrderIndex(prevOrderIndex.orderIndex, null)
     const createdBlogCaseData = await this.casesRepository.createBlogCase(createBlogCaseReqeustDto)
 
-    await summarize(createdBlogCaseData.source)
+    await summarize([createdBlogCaseData.source])
 
     return createdBlogCaseData
   }
@@ -423,6 +425,90 @@ class CasesService {
     delete processedCaseData.isLiked
 
     return processedCaseData
+  }
+
+  createCases = async createCasesRequestDto => {
+    const casesCreator = {
+      blog: dto => this.casesRepository.bulkCreateBlogCases(dto),
+      video: dto => this.casesRepository.bulkCreateVideoCases(dto),
+    }
+    const subcategoriesData = await this.categoriesRepository.getCategories()
+    const excelData = await getExcelDataAndMapNamesToIds(
+      createCasesRequestDto.type,
+      createCasesRequestDto.filePath,
+      subcategoriesData,
+    )
+
+    const prevOrderIndex = await this.casesRepository.findBlogCaseOrderIndex()
+
+    if (createCasesRequestDto.type === 'blog') {
+      const updatedExcelData = await excelData.reduce(async (accPromise, data) => {
+        const acc = await accPromise
+        const { publishedAt, originalContentLength } = await this.fetchBlogContent(data.source)
+        const orderIndex = getOrderIndex(prevOrderIndex.orderIndex, null)
+        prevOrderIndex.dataValues.orderIndex = orderIndex
+
+        acc.push({
+          ...data,
+          publishedAt,
+          originalContentLength,
+          orderIndex,
+        })
+
+        return acc
+      }, Promise.resolve([]))
+
+      excelData.splice(0, excelData.length, ...updatedExcelData)
+    }
+
+    if (createCasesRequestDto.type === 'video') {
+      const updatedExcelData = await excelData.reduce(async (accPromise, data) => {
+        const acc = await accPromise
+        const { publishedAt, thumbnail } = await getYoutubeVideoById(data.source)
+        const { channelName, channelDescription, channelThumbnail, subscriberCount, handleName } =
+          await getYoutubeChannelInfoById(data.channelSource)
+        const orderIndex = getOrderIndex(prevOrderIndex.orderIndex, null)
+        prevOrderIndex.dataValues.orderIndex = orderIndex
+
+        const tagsData = await Promise.all(
+          data.tags.map(async name => {
+            const [tag] = await this.casesRepository.findOrCreateTags(name)
+            return tag
+          }),
+        )
+
+        data.VideoCaseTags = tagsData.map(tag => {
+          return { tagId: tag.id }
+        })
+
+        acc.push({
+          ...data,
+          publishedAt,
+          thumbnail,
+          channelName,
+          channelDescription,
+          channelThumbnail,
+          subscriberCount,
+          handleName,
+          orderIndex,
+        })
+
+        return acc
+      }, Promise.resolve([]))
+
+      excelData.splice(0, excelData.length, ...updatedExcelData)
+    }
+
+    const createdCasesData = await casesCreator[createCasesRequestDto.type](excelData)
+
+    if (createCasesRequestDto.type === 'blog') {
+      const urls = createdCasesData.map(blogCase => blogCase.source)
+      summarize(urls)
+    }
+
+    fs.unlink(createCasesRequestDto.filePath, err => {})
+
+    return { excelData }
   }
 
   //* UserPage
