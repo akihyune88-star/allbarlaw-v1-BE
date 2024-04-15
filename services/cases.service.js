@@ -81,8 +81,8 @@ class CasesService {
 
   //* Admin Page
   createVideoCase = async createVideoCaseRequestDto => {
-    // const isExistVideoCase = await this.casesRepository.findVideoCaseBySource(createVideoCaseRequestDto.source)
-    // if (isExistVideoCase) throw new Conflict('이미 존재하는 영상입니다.')
+    const isExistVideoCase = await this.casesRepository.findVideoCaseBySource(createVideoCaseRequestDto.source)
+    if (isExistVideoCase) throw new Conflict('이미 존재하는 영상입니다.')
 
     createVideoCaseRequestDto.Recommendations = createVideoCaseRequestDto.recommendedVideoCaseIds.map(id => {
       return { recommendedVideoCaseId: id }
@@ -126,6 +126,9 @@ class CasesService {
   }
 
   createBlogCase = async createBlogCaseReqeustDto => {
+    const isExistBlogCase = await this.casesRepository.findBlogCaseBySource(createBlogCaseReqeustDto.source)
+    if (isExistBlogCase) throw new Conflict('이미 존재하는 블로그입니다.')
+
     const { publishedAt, originalContentLength } = await this.fetchBlogContent(createBlogCaseReqeustDto.source)
     createBlogCaseReqeustDto.publishedAt = publishedAt
     createBlogCaseReqeustDto.originalContentLength = originalContentLength
