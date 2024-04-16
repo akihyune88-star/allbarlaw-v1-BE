@@ -121,7 +121,7 @@ class CasesService {
       tags: blogCaseData.BlogCaseTags.map(tag => tag.Tag.name),
     }
 
-    if (!blogCase.aiContent) {
+    if (!blogCase.completed) {
       throw new NotFound('AI 요약 데이터가 존재하지 않습니다.')
     }
     return blogCase
