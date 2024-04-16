@@ -373,12 +373,12 @@ class CasesService {
         await caseTagCreator[updateCaseRequestDto.type](updateCaseRequestDto, transaction)
       }
 
-      if (updateCaseRequestDto.source) {
+      if (updateCaseRequestDto.source && updateCaseRequestDto.type === 'video') {
         const { publishedAt, thumbnail } = await getYoutubeVideoById(updateCaseRequestDto.source)
         Object.assign(updateCaseRequestDto, { publishedAt, thumbnail })
       }
 
-      if (updateCaseRequestDto.channelSource) {
+      if (updateCaseRequestDto.channelSource && updateCaseRequestDto.type === 'video') {
         const { channelName, channelDescription, channelThumbnail, subscriberCount, handleName } =
           await getYoutubeChannelInfoById(updateCaseRequestDto.channelSource)
 
@@ -391,7 +391,7 @@ class CasesService {
         })
       }
 
-      if (updateCaseRequestDto.recommendedVideoCaseIds) {
+      if (updateCaseRequestDto.recommendedVideoCaseIds && updateCaseRequestDto.type === 'video') {
         const recommendedVideoCases = updateCaseRequestDto.recommendedVideoCaseIds.map(id => {
           return { videoCaseId: updateCaseRequestDto[caseId], recommendedVideoCaseId: id }
         })

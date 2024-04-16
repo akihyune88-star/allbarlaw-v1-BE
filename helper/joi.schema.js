@@ -109,8 +109,9 @@ const recommendedVideoCaseIds = joi.array().messages({
   'array.base': 'recommendVideoCaseIds 는 arrat 이어야 합니다.',
 })
 
-const tags = joi.array().messages({
+const tags = joi.array().required().messages({
   'array.base': 'tags 는 array 이어야 합니다.',
+  'any.required': 'tags 를 입력해 주세요.',
 })
 
 //* Blog 사례
