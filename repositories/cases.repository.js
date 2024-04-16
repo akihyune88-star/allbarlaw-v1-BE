@@ -336,7 +336,6 @@ class CasesRepository {
         exclude: [
           'createdAt',
           'updatedAt',
-          'originalContentLength',
           'lawfirmName',
           'lawyerName',
           'lawyerEmail',
@@ -429,7 +428,6 @@ class CasesRepository {
         exclude: [
           'createdAt',
           'updatedAt',
-          'originalContentLength',
           'lawfirmName',
           'lawyerName',
           'lawyerEmail',
