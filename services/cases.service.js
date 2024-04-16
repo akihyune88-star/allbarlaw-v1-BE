@@ -42,7 +42,7 @@ const {
 } = require('../helper/cases.helper')
 const { summarize } = require('../helper/blog.summarize')
 const { getOrderIndex } = require('../helper/index.generator')
-const { Conflict, NotFound } = require('../helper/http.exception')
+const { Conflict, NotFound, BadRequestError } = require('../helper/http.exception')
 const ExceptionThrower = require('../helper/http.exception.thrower')
 const { getExcelDataAndMapNamesToIds } = require('../helper/excel.helper')
 
@@ -81,6 +81,8 @@ class CasesService {
 
   //* Admin Page
   createVideoCase = async createVideoCaseRequestDto => {
+    if (createVideoCaseRequestDto.tags.length > 10) throw new BadRequestError('태그는 10개까지만 등록 가능합니다.')
+
     const isExistVideoCase = await this.casesRepository.findVideoCaseBySource(createVideoCaseRequestDto.source)
     if (isExistVideoCase) throw new Conflict('이미 존재하는 영상입니다.')
 
@@ -347,6 +349,9 @@ class CasesService {
       blog: id => this.casesRepository.findBlogCaseByPk(id),
       video: id => this.casesRepository.findVideoCaseByPk(id),
     }
+
+    if (updateCaseRequestDto.tags.length > 10) throw new BadRequestError('태그는 10개까지만 등록 가능합니다.')
+
     const transaction = await sequelize.transaction()
 
     const caseId = updateCaseRequestDto.type === 'blog' ? 'blogCaseId' : 'videoCaseId'
@@ -368,12 +373,12 @@ class CasesService {
         await caseTagCreator[updateCaseRequestDto.type](updateCaseRequestDto, transaction)
       }
 
-      if (updateCaseRequestDto.source) {
+      if (updateCaseRequestDto.source && updateCaseRequestDto.type === 'video') {
         const { publishedAt, thumbnail } = await getYoutubeVideoById(updateCaseRequestDto.source)
         Object.assign(updateCaseRequestDto, { publishedAt, thumbnail })
       }
 
-      if (updateCaseRequestDto.channelSource) {
+      if (updateCaseRequestDto.channelSource && updateCaseRequestDto.type === 'video') {
         const { channelName, channelDescription, channelThumbnail, subscriberCount, handleName } =
           await getYoutubeChannelInfoById(updateCaseRequestDto.channelSource)
 
@@ -386,7 +391,7 @@ class CasesService {
         })
       }
 
-      if (updateCaseRequestDto.recommendedVideoCaseIds) {
+      if (updateCaseRequestDto.recommendedVideoCaseIds && updateCaseRequestDto.type === 'video') {
         const recommendedVideoCases = updateCaseRequestDto.recommendedVideoCaseIds.map(id => {
           return { videoCaseId: updateCaseRequestDto[caseId], recommendedVideoCaseId: id }
         })
