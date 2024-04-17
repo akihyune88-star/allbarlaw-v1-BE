@@ -38,7 +38,12 @@ app.use(useragent.express())
 // app.use()
 app.use(
   cors({
-    origin: ['http://localhost:3000', 'http://localhost:5173', 'https://allbarlaw.netlify.app'],
+    origin: [
+      'http://localhost:3000',
+      'http://localhost:5173',
+      'https://allbarlaw.netlify.app',
+      'https://allbarlaw-admin.netlify.app/',
+    ],
     credentials: true,
     methods: ['GET', 'POST', 'PATCH', 'DELETE', 'PUT'],
   }),
