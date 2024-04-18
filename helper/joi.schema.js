@@ -204,6 +204,11 @@ const channelSource = joi.string().required().messages({
   'any.required': 'channelSource 를 입력해 주세요.',
 })
 
+const channelThumbnail = joi.string().required().messages({
+  'string.base': 'channelThumbnail 는 string 이어야 합니다.',
+  'any.required': 'channelThumbnail 를 입력해 주세요.',
+})
+
 const updateAdminSchema = joi.object({
   account,
   email,
@@ -236,6 +241,7 @@ const videoCaseSchema = joi.object({
   source,
   channelName,
   channelSource,
+  channelThumbnail,
   subscriberCount,
   handleName,
   channelDescription,

@@ -109,6 +109,9 @@ class CasesService {
     delete createVideoCaseRequestDto.tags
     delete createVideoCaseRequestDto.recommendedVideoCaseIds
 
+    const prevOrderIndex = await this.casesRepository.findVideoCaseOrderIndex()
+    createVideoCaseRequestDto.orderIndex = getOrderIndex(prevOrderIndex.orderIndex, null)
+
     const createdVideoCaseData = await this.casesRepository.createVideoCase(createVideoCaseRequestDto)
     return createdVideoCaseData
   }

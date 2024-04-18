@@ -40,7 +40,7 @@ module.exports = {
                   description: 'Youtube 채널의 이름',
                   example: '법무법인 중완',
                 },
-                cahnnelTumbnail: {
+                channelThumbnail: {
                   type: 'string',
                   description: 'Youtube 채널의 썸네일',
                   example:
