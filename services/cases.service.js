@@ -131,8 +131,6 @@ class CasesService {
   }
 
   createBlogCase = async createBlogCaseReqeustDto => {
-    if (createBlogCaseReqeustDto.tags.length > 10) throw new BadRequestError('태그는 10개까지만 등록 가능합니다.')
-
     const isExistBlogCase = await this.casesRepository.findBlogCaseBySource(createBlogCaseReqeustDto.source)
     if (isExistBlogCase) throw new Conflict('이미 존재하는 블로그입니다.')
 
