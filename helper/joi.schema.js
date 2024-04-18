@@ -117,22 +117,22 @@ const tags = joi.array().required().messages({
 //* Blog 사례
 //* title, source, originalContentLength, aiContent, lawfirmName, lawyerName, lawyerContact, isCertified, publishedAt, subcategoryId
 
-const lawfirmName = joi.string().max(30).messages({
+const lawfirmName = joi.string().max(30).allow('').messages({
   'string.base': 'lawfirmName 는 string 이어야 합니다.',
   'string.max': 'lawfirmName 은 30글자 이하여야 합니다.',
 })
 
-const lawyerName = joi.string().max(10).messages({
+const lawyerName = joi.string().max(10).allow('').messages({
   'string.base': 'lawyerName 는 string 이어야 합니다.',
   'string.max': 'lawyerName 은 10글자 이하여야 합니다.',
 })
 
-const lawyerEmail = joi.string().email().messages({
+const lawyerEmail = joi.string().email().allow('').messages({
   'string.base': 'lawyerEmail 는 string 이어야 합니다.',
   'string.email': 'lawyerEmail 의 형식이 아닙니다.',
 })
 
-const lawyerContact = joi.string().messages({
+const lawyerContact = joi.string().allow('').messages({
   'string.base': 'lawyerContact 는 string 이어야 합니다.',
 })
 
