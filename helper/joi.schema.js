@@ -199,6 +199,11 @@ const repeatNewPassword = joi.string().min(8).max(16).required().messages({
 //   'any.only': 'newPassword 와 일치하지 않습니다.',
 // })
 
+const channelSource = joi.string().required().messages({
+  'string.base': 'channelSource 는 string 이어야 합니다.',
+  'any.required': 'channelSource 를 입력해 주세요.',
+})
+
 const updateAdminSchema = joi.object({
   account,
   email,
@@ -230,6 +235,7 @@ const videoCaseSchema = joi.object({
   title,
   source,
   channelName,
+  channelSource,
   subscriberCount,
   handleName,
   channelDescription,
