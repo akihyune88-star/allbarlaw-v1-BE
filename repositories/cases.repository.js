@@ -490,6 +490,7 @@ class CasesRepository {
       order: literal('rand()'),
       where: {
         id: { [Op.notIn]: randomVideoCasesRequestDto.ids },
+        subcategoryId: randomVideoCasesRequestDto.subcategoryId,
       },
       attributes: {
         exclude: [

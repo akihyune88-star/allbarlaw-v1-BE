@@ -543,6 +543,7 @@ class CasesService {
       ids: videoCaseIds,
       ip: videoCaseRequestDto.ip,
       limit: 3 - videoCaseData.Recommendations.length,
+      subcategoryId: videoCaseData.Subcategory.id,
     }
 
     const randomVideoCasesData = await this.casesRepository.findRandomVideoCases(randomVideoCaseRequestDto)
