@@ -526,6 +526,12 @@ class CasesRepository {
     })
   }
 
+  findVideoCaseOrderIndex = () => {
+    return this.videoCaseModel.findOne({
+      attributes: [[fn('max', col('orderIndex')), 'orderIndex']],
+    })
+  }
+
   findAllBlogCasesOrderByOrderIndex = () => {
     return this.blogCaseModel.findAll({
       attributes: ['id', 'orderIndex', 'viewCount', 'likesCount', 'title'],

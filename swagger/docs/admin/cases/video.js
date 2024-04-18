@@ -30,12 +30,17 @@ module.exports = {
                   description: 'Youtube 영상의 주소',
                   example: 'https://www.youtube.com/watch?v=eVDTsR199Og&t=4',
                 },
+                channelSource: {
+                  type: 'string',
+                  description: 'Youtube 채널의 주소',
+                  example: 'https://www.youtube.com/@tvNdrama',
+                },
                 channelName: {
                   type: 'string',
                   description: 'Youtube 채널의 이름',
                   example: '법무법인 중완',
                 },
-                cahnnelTumbnail: {
+                channelThumbnail: {
                   type: 'string',
                   description: 'Youtube 채널의 썸네일',
                   example:
