@@ -1,11 +1,11 @@
 const express = require('express')
 
 const router = express.Router()
-const wrapAsync = require('../helper/wrapAsync')
+const wrapAsync = require('../../helper/wrapAsync')
 
-const MainController = require('../controllers/main.controller')
-const CategoriesController = require('../controllers/categories.controller')
-const CasesController = require('../controllers/cases.controller')
+const MainController = require('../../controllers/main.controller')
+const CategoriesController = require('../../controllers/categories.controller')
+const CasesController = require('../../controllers/cases.controller')
 
 const mainController = new MainController()
 const categoriesController = new CategoriesController()
