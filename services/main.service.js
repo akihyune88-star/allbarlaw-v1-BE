@@ -1,5 +1,6 @@
 const MainRepository = require('../repositories/main.repository')
 const CategoriesRepository = require('../repositories/categories.repository')
+const ADsService = require('./ad.service')
 
 const { Category, Subcategory, BlogCase, BlogCaseLike, VideoCase, VideoCaseLike } = require('../models')
 const { processingBlogCases, processingVideoCases } = require('../helper/cases.helper')
@@ -8,18 +9,25 @@ class MainService {
   constructor() {
     this.mainRepository = new MainRepository(Category, Subcategory, BlogCase, BlogCaseLike, VideoCase, VideoCaseLike)
     this.categoriesRepository = new CategoriesRepository(Category, Subcategory)
+    this.adsService = new ADsService()
   }
 
   getInitializeData = async ip => {
     const keywords = []
 
-    const categories = await this.categoriesRepository.getCategories()
-    //* 5개
-    const getLegalCases = await this.mainRepository.getLegalCases(ip)
-    //* 7개
-    const getBlogCases = await this.mainRepository.getBlogCases(ip)
-    //* 5개
-    const getVideoCases = await this.mainRepository.getVideoCases(ip)
+    // const categories = await this.categoriesRepository.getCategories()
+    // const getLegalCases = await this.mainRepository.getLegalCases(ip)
+    // const getBlogCases = await this.mainRepository.getBlogCases(ip)
+    // const getVideoCases = await this.mainRepository.getVideoCases(ip)
+    // const getADs = await this.adsService.getADs()
+
+    const [categories, getLegalCases, getBlogCases, getVideoCases, ads] = await Promise.all([
+      this.categoriesRepository.getCategories(),
+      this.mainRepository.getLegalCases(ip),
+      this.mainRepository.getBlogCases(ip),
+      this.mainRepository.getVideoCases(ip),
+      this.adsService.getADs(),
+    ])
 
     categories.forEach(category => {
       category.dataValues.subcategories = category.dataValues.Subcategories
@@ -32,7 +40,7 @@ class MainService {
 
     const videoCases = processingVideoCases(getVideoCases)
 
-    return { keywords, categories, legalCases, blogCases, videoCases }
+    return { keywords, ads, categories, legalCases, blogCases, videoCases }
   }
 }
 

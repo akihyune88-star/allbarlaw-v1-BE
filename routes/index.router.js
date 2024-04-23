@@ -2,8 +2,8 @@ const express = require('express')
 
 const router = express.Router()
 
-const adminRouter = require('./admin.router')
-const userRouter = require('./user.router')
+const adminRouter = require('./admin/admins.router')
+const usersRouter = require('./user/users.router')
 
 router.get('/', (req, res) => {
   return res.sendStatus(200)
@@ -15,6 +15,6 @@ router.post('/abc/cba', async (req, res) => {
 })
 
 router.use('/admin', adminRouter)
-router.use('/', userRouter)
+router.use('/', usersRouter)
 
 module.exports = router

@@ -8,14 +8,6 @@ const admin_cases_video = require('./admin/cases/video')
 const admin_cases_video_channel = require('./admin/cases/video/channel')
 const admin_cases_blog_ai = require('./admin/cases/blog/ai')
 const admin_cases_blog = require('./admin/cases/blog')
-
-const categories_blog = require('./categories/blog')
-const categories_video = require('./categories/video')
-const cases_blog = require('./cases/blog')
-const cases_video = require('./cases/video')
-const cases_blog_blogCaseId_like = require('./cases/blog/blogCaseId/like')
-const cases_video_videoCaseId_like = require('./cases/video/videoCaseId/like')
-const cases_search = require('./cases/search')
 const admin_cases_blog_pick = require('./admin/cases/blog/pick')
 const admin_cases_video_pick = require('./admin/cases/video/pick')
 const admin_password = require('./admin/password')
@@ -26,6 +18,15 @@ const admin_cases_video_pick_order = require('./admin/cases/video/pick/order')
 const admin_cases_blog_pick_order = require('./admin/cases/blog/pick/order')
 const admin_cases_blog_bulk = require('./admin/cases/blog/bulk')
 const admin_cases_video_bulk = require('./admin/cases/video/bulk')
+const admin_ads = require('./admin/ads')
+
+const categories_blog = require('./categories/blog')
+const categories_video = require('./categories/video')
+const cases_blog = require('./cases/blog')
+const cases_video = require('./cases/video')
+const cases_blog_blogCaseId_like = require('./cases/blog/blogCaseId/like')
+const cases_video_videoCaseId_like = require('./cases/video/videoCaseId/like')
+const cases_search = require('./cases/search')
 
 module.exports = {
   ...admin_auth_initialize,
@@ -54,4 +55,5 @@ module.exports = {
   ...admin_cases_blog_pick_order,
   ...admin_cases_blog_bulk,
   ...admin_cases_video_bulk,
+  ...admin_ads,
 }
