@@ -23,7 +23,7 @@ class PickVideoCase extends Sequelize.Model {
   }
 
   static associate(db) {
-    db.PickVideoCase.belongsTo(db.VideoCase, { foreignKey: 'videoCaseId', allowNull: true, onDelete: 'SET NULL' })
+    db.PickVideoCase.belongsTo(db.VideoCase, { foreignKey: 'videoCaseId', allowNull: true, onDelete: 'CASCADE' })
   }
 }
 

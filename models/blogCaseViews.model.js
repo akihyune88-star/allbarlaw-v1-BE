@@ -30,7 +30,7 @@ class BlogCaseView extends Sequelize.Model {
   }
 
   static associate(db) {
-    db.BlogCaseView.belongsTo(db.BlogCase, { foreignKey: 'blogCaseId', allowNull: true, onDelete: 'SET NULL' })
+    db.BlogCaseView.belongsTo(db.BlogCase, { foreignKey: 'blogCaseId', allowNull: true, onDelete: 'CASCADE' })
   }
 }
 

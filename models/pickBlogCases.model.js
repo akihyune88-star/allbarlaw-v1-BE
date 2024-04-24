@@ -23,7 +23,7 @@ class PickBlogCase extends Sequelize.Model {
   }
 
   static associate(db) {
-    db.PickBlogCase.belongsTo(db.BlogCase, { foreignKey: 'blogCaseId', allowNull: true, onDelete: 'SET NULL' })
+    db.PickBlogCase.belongsTo(db.BlogCase, { foreignKey: 'blogCaseId', allowNull: false, onDelete: 'CASCADE' })
   }
 }
 
