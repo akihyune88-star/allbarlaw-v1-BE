@@ -38,7 +38,7 @@ class VideoCaseLike extends Sequelize.Model {
   }
 
   static associate(db) {
-    db.VideoCaseLike.belongsTo(db.VideoCase, { foreignKey: 'videoCaseId', allowNull: true, onDelete: 'SET NULL' })
+    db.VideoCaseLike.belongsTo(db.VideoCase, { foreignKey: 'videoCaseId', allowNull: true, onDelete: 'CASCADE' })
   }
 }
 

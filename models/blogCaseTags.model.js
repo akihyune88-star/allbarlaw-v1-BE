@@ -18,7 +18,7 @@ class BlogCaseTag extends Sequelize.Model {
   }
 
   static associate(db) {
-    db.BlogCaseTag.belongsTo(db.BlogCase, { foreignKey: 'blogCaseId', allowNull: true, onDelete: 'SET NULL' })
+    db.BlogCaseTag.belongsTo(db.BlogCase, { foreignKey: 'blogCaseId', allowNull: true, onDelete: 'CASCADE' })
     db.BlogCaseTag.belongsTo(db.Tag, { foreignKey: 'tagId', allowNull: true, onDelete: 'SET NULL' })
   }
 }
