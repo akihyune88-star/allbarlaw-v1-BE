@@ -17,7 +17,7 @@ class CategoriesController {
   }
 
   getCategories = async (req, res) => {
-    const result = await this.categoriesService.getCategories()
+    const result = await this.categoriesService.getAllCategories()
 
     return res.status(200).json(result)
   }
@@ -58,7 +58,7 @@ class CategoriesController {
     const { categoryId } = await categoryParamsSchema.validateAsync(req.params)
     const deleteCategoryRequestDto = { id: categoryId }
 
-    const result = await this.categoriesService.deleteCategory(deleteCategoryRequestDto)
+    await this.categoriesService.deleteCategory(deleteCategoryRequestDto)
 
     return res.sendStatus(204)
   }
@@ -88,7 +88,7 @@ class CategoriesController {
   deleteSubcategory = async (req, res) => {
     const deleteSubcategoryRequestDto = await subcategoryParamsSchema.validateAsync(req.params)
 
-    const result = await this.categoriesService.deleteSubcategory(deleteSubcategoryRequestDto)
+    await this.categoriesService.deleteSubcategory(deleteSubcategoryRequestDto)
 
     return res.sendStatus(204)
   }

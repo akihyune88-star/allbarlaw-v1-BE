@@ -1,4 +1,4 @@
-const { literal } = require('sequelize')
+const { literal, Op } = require('sequelize')
 
 class MainRepository {
   constructor(CategoryModel, SubcategoryModel, BlogCaseModel, BlogCaseLikeModel, VideoCaseModel, VideoCaseLikeModel) {
@@ -48,6 +48,7 @@ class MainRepository {
   getBlogCases = ip => {
     return this.blogCaseModel.findAll({
       limit: 7,
+      where: { aiContent: { [Op.ne]: null } },
       include: [
         { model: this.blogCaseLikeModel, where: { ip }, required: false },
         {

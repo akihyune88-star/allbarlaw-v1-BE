@@ -29,7 +29,23 @@ class CategoriesRepository {
 
   getCategories = () => {
     return this.categoryModel.findAll({
+      where: { categoryName: { [Op.ne]: '미분류' } },
       attributes: { exclude: ['createdAt', 'updatedAt'] },
+      include: [{ model: this.subcategoryModel, attributes: { exclude: ['createdAt', 'updatedAt'] } }],
+    })
+  }
+
+  getAllCategories = () => {
+    return this.categoryModel.findAll({
+      attributes: { exclude: ['createdAt', 'updatedAt'] },
+      include: [{ model: this.subcategoryModel, attributes: { exclude: ['createdAt', 'updatedAt'] } }],
+    })
+  }
+
+  getCategory = id => {
+    return this.categoryModel.findOne({
+      where: { id },
+      attributes: ['id'],
       include: [{ model: this.subcategoryModel, attributes: { exclude: ['createdAt', 'updatedAt'] } }],
     })
   }
@@ -69,6 +85,22 @@ class CategoriesRepository {
     return this.subcategoryModel.destroy({
       where: { id: deleteSubcategoryRequestDto.subcategoryId, categoryId: deleteSubcategoryRequestDto.categoryId },
     })
+  }
+
+  getUncategorizedCategory = () => {
+    return this.categoryModel.findOne({ where: { categoryName: '미분류' }, attributes: ['id'] })
+  }
+
+  getUncategorizedSubcategory = () => {
+    return this.subcategoryModel.findOne({ where: { subcategoryName: '미분류' }, attributes: ['id'] })
+  }
+
+  setBlogCasesSubcategoryId = (uncategorizedSubcategoryId, subcategoryId) => {
+    return this.blogCaseModel.update({ subcategoryId: uncategorizedSubcategoryId }, { where: { subcategoryId } })
+  }
+
+  setVideoCasesSubcategoryId = (uncategorizedSubcategoryId, subcategoryId) => {
+    return this.videoCaseModel.update({ subcategoryId: uncategorizedSubcategoryId }, { where: { subcategoryId } })
   }
 
   //* User Page
@@ -186,7 +218,7 @@ class CategoriesRepository {
 
   getBlogCasesAndCount = async getBlogCasesRequestDto => {
     return this.blogCaseModel.findAndCountAll({
-      where: getBlogCasesRequestDto.whereClause,
+      where: { ...getBlogCasesRequestDto.whereClause, aiContent: { [Op.ne]: null } },
       limit: 5,
       include: [
         {
@@ -234,7 +266,7 @@ class CategoriesRepository {
 
   getBlogCasesByCursor = getBlogCasesRequestDto => {
     return this.blogCaseModel.findAll({
-      where: getBlogCasesRequestDto.whereClause,
+      where: { ...getBlogCasesRequestDto.whereClause, aiContent: { [Op.ne]: null } },
       limit: 5,
       include: [
         {
