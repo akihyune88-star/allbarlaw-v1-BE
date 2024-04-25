@@ -58,6 +58,7 @@ const converToObjectsArray = (type, mappedExcelData) => {
       lawyerEmail: v[9],
       ...(v[10] && { lawyerContact: `${v[10]}-${v[11]}-${v[12]}` }),
       title: v[13],
+      tags: v[15] ? v[15].split(',') : [],
     }))
 
     return objectsArray

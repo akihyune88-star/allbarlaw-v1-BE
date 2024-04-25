@@ -21,6 +21,7 @@ const {
   processingVideoCase,
 } = require('../helper/cases.helper')
 const { getSortBy, getWhereClause } = require('../helper/categories.helper')
+const { Conflict, UnprocessableEntity } = require('../helper/http.exception')
 
 class CategoriesService {
   constructor() {
@@ -44,6 +45,11 @@ class CategoriesService {
     return getCategoriesData
   }
 
+  getAllCategories = async () => {
+    const getCategoriesData = await this.categoriesRepository.getAllCategories()
+    return getCategoriesData
+  }
+
   createCategory = async createCategoryRequestDto => {
     const createdCategoryData = await this.categoriesRepository.createCategory(createCategoryRequestDto)
     return createdCategoryData
@@ -56,7 +62,18 @@ class CategoriesService {
   }
 
   deleteCategory = async deleteCategoryRequestDto => {
+    const getUncategorizedCategory = await this.categoriesRepository.getUncategorizedCategory()
+
+    if (deleteCategoryRequestDto.id === getUncategorizedCategory.id) {
+      throw new UnprocessableEntity('미분류 카테고리는 삭제할 수 없습니다.')
+    }
+
+    const categoryData = await this.categoriesRepository.getCategory(deleteCategoryRequestDto.id)
+
+    if (categoryData.Subcategories.length !== 0) throw new Conflict('해당 카테고리에 속한 서브카테고리가 존재합니다.')
+
     const deletedCategoryData = await this.categoriesRepository.deleteCategory(deleteCategoryRequestDto)
+
     return deletedCategoryData
   }
 
@@ -72,7 +89,24 @@ class CategoriesService {
   }
 
   deleteSubcategory = async deleteSubcategoryRequestDto => {
+    const uncategorizedSubcategory = await this.categoriesRepository.getUncategorizedSubcategory()
+
+    if (deleteSubcategoryRequestDto.categoryId === uncategorizedSubcategory.id) {
+      throw new UnprocessableEntity('미분류 카테고리는 삭제할 수 없습니다.')
+    }
+
+    await Promise.all([
+      this.categoriesRepository.setBlogCasesSubcategoryId(
+        uncategorizedSubcategory.id,
+        deleteSubcategoryRequestDto.subcategoryId,
+      ),
+      this.categoriesRepository.setVideoCasesSubcategoryId(
+        uncategorizedSubcategory.id,
+        deleteSubcategoryRequestDto.subcategoryId,
+      ),
+    ])
     const deletedSubcategoryData = await this.categoriesRepository.deleteSubcategory(deleteSubcategoryRequestDto)
+
     return deletedSubcategoryData
   }
 

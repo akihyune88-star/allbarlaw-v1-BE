@@ -210,6 +210,11 @@ module.exports = {
         categoryId: 16,
         ...subcategoryData,
       },
+      {
+        subcategoryName: '미분류',
+        categoryId: 17,
+        ...subcategoryData,
+      },
     ])
   },
 

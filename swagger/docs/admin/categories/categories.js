@@ -197,6 +197,38 @@ module.exports = {
         403: {
           $ref: '#/components/schemas/Forbidden',
         },
+        409: {
+          description: '대분류 삭제 실패',
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                properties: {
+                  errorMessage: {
+                    type: 'string',
+                    example: '해당 카테고리에 속한 서브카테고리가 존재합니다.',
+                  },
+                },
+              },
+            },
+          },
+        },
+        422: {
+          description: '대분류 삭제 실패',
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                properties: {
+                  errorMessage: {
+                    type: 'string',
+                    example: '미분류 카테고리는 삭제할 수 없습니다.',
+                  },
+                },
+              },
+            },
+          },
+        },
       },
     },
   },
