@@ -669,7 +669,6 @@ class CasesRepository {
         'title',
         'likesCount',
         'viewCount',
-        'channelName',
         'lawfirmName',
         'lawyerName',
         'lawyerContact',
