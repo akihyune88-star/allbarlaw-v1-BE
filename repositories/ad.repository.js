@@ -7,12 +7,13 @@ class ADsRepository {
     return this.adModel.findAll({ attributes: ['text'] })
   }
 
-  createAD = async createADDto => {
-    return this.adModel.create(createADDto)
+  createADs = async () => {
+    // return this.adModel.create(createADDto)
+    return this.adModel.bulkCreate([{ text: null }, { text: null }, { text: null }, { text: null }, { text: null }])
   }
 
-  updateAD = async updateADDto => {
-    return this.adModel.update(updateADDto, { where: { id: updateADDto.adId } })
+  updateAD = async (id, text) => {
+    return this.adModel.update({ text }, { where: { id } })
   }
 
   deleteAD = async adId => {
