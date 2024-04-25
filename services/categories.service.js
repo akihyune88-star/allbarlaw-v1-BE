@@ -62,7 +62,11 @@ class CategoriesService {
   }
 
   deleteCategory = async deleteCategoryRequestDto => {
-    if (deleteCategoryRequestDto.id === 0) throw new UnprocessableEntity('미분류 카테고리는 삭제할 수 없습니다.')
+    const getUncategorizedCategory = await this.categoriesRepository.getUncategorizedCategory()
+
+    if (deleteCategoryRequestDto.id === getUncategorizedCategory.id) {
+      throw new UnprocessableEntity('미분류 카테고리는 삭제할 수 없습니다.')
+    }
 
     const categoryData = await this.categoriesRepository.getCategory(deleteCategoryRequestDto.id)
 
@@ -85,10 +89,12 @@ class CategoriesService {
   }
 
   deleteSubcategory = async deleteSubcategoryRequestDto => {
-    if (deleteSubcategoryRequestDto.categoryId === 0) {
+    const uncategorizedSubcategory = await this.categoriesRepository.getUncategorizedSubcategory()
+
+    if (deleteSubcategoryRequestDto.categoryId === uncategorizedSubcategory.id) {
       throw new UnprocessableEntity('미분류 카테고리는 삭제할 수 없습니다.')
     }
-    const uncategorizedSubcategory = await this.categoriesRepository.getUncategorizedSubcategory()
+
     await Promise.all([
       this.categoriesRepository.setBlogCasesSubcategoryId(
         uncategorizedSubcategory.id,

@@ -235,6 +235,7 @@ class CasesRepository {
   findBlogCases = blogCasesRequestDto => {
     return this.blogCaseModel.findAll({
       limit: blogCasesRequestDto.limit,
+      where: { aiContent: { [Op.ne]: null } },
       include: [
         {
           model: this.blogCaseLikeModel,
@@ -305,7 +306,7 @@ class CasesRepository {
   searchBlogCasesAndCount = searchCasesRequestDto => {
     return this.blogCaseModel.findAndCountAll({
       limit: searchCasesRequestDto.limit,
-      where: searchCasesRequestDto.blogWhereClause,
+      where: { ...searchCasesRequestDto.blogWhereClause, aiContent: { [Op.ne]: null } },
       include: [
         {
           model: this.blogCaseLikeModel,
@@ -397,7 +398,7 @@ class CasesRepository {
   searchBlogCases = searchCasesRequestDto => {
     return this.blogCaseModel.findAll({
       limit: searchCasesRequestDto.limit,
-      where: searchCasesRequestDto.blogWhereClause,
+      where: { ...searchCasesRequestDto.blogWhereClause, aiContent: { [Op.ne]: null } },
       include: [
         {
           model: this.blogCaseLikeModel,

@@ -192,23 +192,23 @@ class CasesService {
   }
 
   findAllBlogCasesOrderByOrderIndex = async () => {
-    const blogCasesData = await this.casesRepository.findAllBlogCasesOrderByOrderIndex()
-    return blogCasesData
+    const blogcasesPromise = await this.casesRepository.findAllBlogCasesOrderByOrderIndex()
+    return blogcasesPromise
   }
 
   findAllVideoCasesOrderByOrderIndex = async () => {
-    const videoCasesData = await this.casesRepository.findAllVideoCasesOrderByOrderIndex()
-    return videoCasesData
+    const videocasesPromise = await this.casesRepository.findAllVideoCasesOrderByOrderIndex()
+    return videocasesPromise
   }
 
   deleteBlogCases = async deleteBlogCaseRequestDto => {
-    const deleteBlogCasesData = await this.casesRepository.deleteBlogCases(deleteBlogCaseRequestDto)
-    return deleteBlogCasesData
+    const deleteBlogcasesPromise = await this.casesRepository.deleteBlogCases(deleteBlogCaseRequestDto)
+    return deleteBlogcasesPromise
   }
 
   deleteVideoCases = async deleteVideoCaseRequestDto => {
-    const deleteVideoCasesData = await this.casesRepository.deleteVideoCases(deleteVideoCaseRequestDto)
-    return deleteVideoCasesData
+    const deleteVideocasesPromise = await this.casesRepository.deleteVideoCases(deleteVideoCaseRequestDto)
+    return deleteVideocasesPromise
   }
 
   createPickCases = async createPickCasesRequestDto => {
@@ -221,16 +221,18 @@ class CasesService {
       video: () => this.casesRepository.createPickVideoCases(createPickCasesRequestDto),
     }
 
-    const pickCasesData = await pickCasesFinder[createPickCasesRequestDto.type]()
+    const pickcasesPromise = await pickCasesFinder[createPickCasesRequestDto.type]()
 
     if (
-      pickCasesData.length + createPickCasesRequestDto[`${createPickCasesRequestDto.type}CaseIds`].length >
+      pickcasesPromise.length + createPickCasesRequestDto[`${createPickCasesRequestDto.type}CaseIds`].length >
       this.maxPickCases
     ) {
       throw new Conflict('최대 등록 개수를 초과하였습니다.')
     }
 
-    const maxOrderIndex = !!pickCasesData.length ? Math.max(...pickCasesData.map(pickCase => pickCase.orderIndex)) : 0
+    const maxOrderIndex = !!pickcasesPromise.length
+      ? Math.max(...pickcasesPromise.map(pickCase => pickCase.orderIndex))
+      : 0
 
     const caseId = createPickCasesRequestDto.type === 'blog' ? 'blogCaseId' : 'videoCaseId'
 
@@ -243,9 +245,9 @@ class CasesService {
       },
     )
 
-    const createdPickCasesData = await pickCasesCreator[createPickCasesRequestDto.type]()
+    const createdPickcasesPromise = await pickCasesCreator[createPickCasesRequestDto.type]()
 
-    return createdPickCasesData
+    return createdPickcasesPromise
   }
 
   updatePickCaseOrderIndex = async updatePickCaseRequestDto => {
@@ -258,11 +260,11 @@ class CasesService {
       video: dto => this.casesRepository.updatePickVideoCase(dto),
     }
 
-    const pickCasesData = await pickCasesFinder[updatePickCaseRequestDto.type]()
+    const pickcasesPromise = await pickCasesFinder[updatePickCaseRequestDto.type]()
 
     const caseId = updatePickCaseRequestDto.type === 'blog' ? 'blogCaseId' : 'videoCaseId'
 
-    const pickCases = pickCasesData.map(pickCase => {
+    const pickCases = pickcasesPromise.map(pickCase => {
       return {
         id: pickCase.id,
         orderIndex: pickCase.orderIndex,
@@ -292,8 +294,8 @@ class CasesService {
       video: dto => this.casesRepository.deletePickVideoCases(dto),
     }
 
-    const deletedPickCasesData = await pickCasesDeleter[deletePickCasesRequestDto.type](deletePickCasesRequestDto)
-    return deletedPickCasesData
+    const deletedPickcasesPromise = await pickCasesDeleter[deletePickCasesRequestDto.type](deletePickCasesRequestDto)
+    return deletedPickcasesPromise
   }
 
   findAllCases = async casesRequestDto => {
@@ -317,15 +319,15 @@ class CasesService {
 
     casesRequestDto.order = [sortMap[casesRequestDto.sort]]
 
-    const pickCasesData = await pickCaseFinder[casesRequestDto.type]()
+    const pickcasesPromise = await pickCaseFinder[casesRequestDto.type]()
 
-    const pickCaseIds = pickCasesData.map(pickCase => pickCase.blogCaseId || pickCase.videoCaseId)
+    const pickCaseIds = pickcasesPromise.map(pickCase => pickCase.blogCaseId || pickCase.videoCaseId)
 
     casesRequestDto.whereClause = { id: { [Op.notIn]: pickCaseIds }, subcategoryId: casesRequestDto.subcategoryId }
 
     const cases = await caseFinder[casesRequestDto.type](casesRequestDto)
     const caseType = casesRequestDto.type === 'blog' ? 'BlogCase' : 'VideoCase'
-    const pickCases = pickCasesData.map(pickCase => {
+    const pickCases = pickcasesPromise.map(pickCase => {
       return {
         ...pickCase[caseType].dataValues,
         pickOrderIndex: pickCase.orderIndex,
@@ -438,43 +440,43 @@ class CasesService {
     return processedCaseData
   }
 
-  createCases = async createCasesRequestDto => {
-    const casesCreator = {
-      blog: dto => this.casesRepository.bulkCreateBlogCases(dto),
-      video: dto => this.casesRepository.bulkCreateVideoCases(dto),
+  fetchCases = async (excelData, type) => {
+    const indexFinder = {
+      blog: () => this.casesRepository.findBlogCaseOrderIndex(),
+      video: () => this.casesRepository.findVideoCaseOrderIndex(),
     }
-    const subcategoriesData = await this.categoriesRepository.getCategories()
-    const excelData = await getExcelDataAndMapNamesToIds(
-      createCasesRequestDto.type,
-      createCasesRequestDto.filePath,
-      subcategoriesData,
-    )
 
-    const prevOrderIndex = await this.casesRepository.findBlogCaseOrderIndex()
+    const prevOrderIndex = await indexFinder[type]()
 
-    if (createCasesRequestDto.type === 'blog') {
-      const updatedExcelData = await excelData.reduce(async (accPromise, data) => {
-        const acc = await accPromise
+    const casesPromise = []
+
+    if (type === 'blog') {
+      const fetchBlogCases = excelData.map(async data => {
         const { publishedAt, originalContentLength } = await this.fetchBlogContent(data.source)
         const orderIndex = getOrderIndex(prevOrderIndex.orderIndex, null)
         prevOrderIndex.dataValues.orderIndex = orderIndex
 
-        acc.push({
+        const tagsData = await Promise.all(
+          data.tags.map(async name => {
+            const [tag] = await this.casesRepository.findOrCreateTags(name)
+            return tag
+          }),
+        )
+
+        data.BlogCaseTags = tagsData.map(tag => {
+          return { tagId: tag.id }
+        })
+
+        return {
           ...data,
           publishedAt,
           originalContentLength,
           orderIndex,
-        })
-
-        return acc
-      }, Promise.resolve([]))
-
-      excelData.splice(0, excelData.length, ...updatedExcelData)
-    }
-
-    if (createCasesRequestDto.type === 'video') {
-      const updatedExcelData = await excelData.reduce(async (accPromise, data) => {
-        const acc = await accPromise
+        }
+      })
+      casesPromise.push(...fetchBlogCases)
+    } else if (type === 'video') {
+      const fetchVideoCases = excelData.map(async data => {
         const { publishedAt, thumbnail } = await getYoutubeVideoById(data.source)
         const { channelName, channelDescription, channelThumbnail, subscriberCount, handleName } =
           await getYoutubeChannelInfoById(data.channelSource)
@@ -492,7 +494,7 @@ class CasesService {
           return { tagId: tag.id }
         })
 
-        acc.push({
+        return {
           ...data,
           publishedAt,
           thumbnail,
@@ -502,25 +504,121 @@ class CasesService {
           subscriberCount,
           handleName,
           orderIndex,
-        })
-
-        return acc
-      }, Promise.resolve([]))
-
-      excelData.splice(0, excelData.length, ...updatedExcelData)
+        }
+      })
+      casesPromise.push(...fetchVideoCases)
     }
 
-    const createdCasesData = await casesCreator[createCasesRequestDto.type](excelData)
+    return casesPromise
+  }
+
+  createCases = async createCasesRequestDto => {
+    const casesCreateor = {
+      blog: dto => this.casesRepository.bulkCreateBlogCases(dto),
+      video: dto => this.casesRepository.bulkCreateVideoCases(dto),
+    }
+    const subcategoriesData = await this.categoriesRepository.getCategories()
+    const excelData = await getExcelDataAndMapNamesToIds(
+      createCasesRequestDto.type,
+      createCasesRequestDto.filePath,
+      subcategoriesData,
+    )
+
+    const fetchCases = await Promise.all(this.fetchCases(excelData, createCasesRequestDto.type))
+
+    await casesCreateor[createCasesRequestDto.type](fetchCases)
 
     if (createCasesRequestDto.type === 'blog') {
-      const urls = createdCasesData.map(blogCase => blogCase.source)
+      const urls = fetchCases.map(blogCase => blogCase.source)
       summarize(urls)
     }
 
-    fs.unlink(createCasesRequestDto.filePath, err => {})
-
-    return { excelData }
+    return fetchCases
   }
+
+  // createCases = async createCasesRequestDto => {
+  //   const casesCreator = {
+  //     blog: dto => this.casesRepository.bulkCreateBlogCases(dto),
+  //     video: dto => this.casesRepository.bulkCreateVideoCases(dto),
+  //   }
+  //   const subcategoriesData = await this.categoriesRepository.getCategories()
+  //   const excelData = await getExcelDataAndMapNamesToIds(
+  //     createCasesRequestDto.type,
+  //     createCasesRequestDto.filePath,
+  //     subcategoriesData,
+  //   )
+
+  //   const prevOrderIndex = await this.casesRepository.findBlogCaseOrderIndex()
+
+  //   if (createCasesRequestDto.type === 'blog') {
+  //     const updatedExcelData = await excelData.reduce(async (accPromise, data) => {
+  //       const acc = await accPromise
+  //       const { publishedAt, originalContentLength } = await this.fetchBlogContent(data.source)
+  //       const orderIndex = getOrderIndex(prevOrderIndex.orderIndex, null)
+  //       prevOrderIndex.dataValues.orderIndex = orderIndex
+
+  //       acc.push({
+  //         ...data,
+  //         publishedAt,
+  //         originalContentLength,
+  //         orderIndex,
+  //       })
+
+  //       return acc
+  //     }, Promise.resolve([]))
+
+  //     excelData.splice(0, excelData.length, ...updatedExcelData)
+  //   }
+
+  //   if (createCasesRequestDto.type === 'video') {
+  //     const updatedExcelData = await excelData.reduce(async (accPromise, data) => {
+  //       const acc = await accPromise
+  //       const { publishedAt, thumbnail } = await getYoutubeVideoById(data.source)
+  //       const { channelName, channelDescription, channelThumbnail, subscriberCount, handleName } =
+  //         await getYoutubeChannelInfoById(data.channelSource)
+  //       const orderIndex = getOrderIndex(prevOrderIndex.orderIndex, null)
+  //       prevOrderIndex.dataValues.orderIndex = orderIndex
+
+  //       const tagsData = await Promise.all(
+  //         data.tags.map(async name => {
+  //           const [tag] = await this.casesRepository.findOrCreateTags(name)
+  //           return tag
+  //         }),
+  //       )
+
+  //       data.VideoCaseTags = tagsData.map(tag => {
+  //         return { tagId: tag.id }
+  //       })
+
+  //       acc.push({
+  //         ...data,
+  //         publishedAt,
+  //         thumbnail,
+  //         channelName,
+  //         channelDescription,
+  //         channelThumbnail,
+  //         subscriberCount,
+  //         handleName,
+  //         orderIndex,
+  //       })
+
+  //       return acc
+  //     }, Promise.resolve([]))
+
+  //     excelData.splice(0, excelData.length, ...updatedExcelData)
+  //   }
+
+  //   const createdcasesPromise = await casesCreator[createCasesRequestDto.type](excelData)
+
+  //   if (createCasesRequestDto.type === 'blog') {
+  //     const urls = createdcasesPromise.map(blogCase => blogCase.source)
+  //     summarize(urls)
+  //   }
+
+  //   fs.unlink(createCasesRequestDto.filePath, err => {})
+
+  //   return { excelData }
+  // }
 
   //* UserPage
   findBlogCase = async blogCaseRequestDto => {
@@ -549,8 +647,8 @@ class CasesService {
       subcategoryId: videoCaseData.Subcategory.id,
     }
 
-    const randomVideoCasesData = await this.casesRepository.findRandomVideoCases(randomVideoCaseRequestDto)
-    const randomVideoCases = processingRecommendedVideoCases(randomVideoCasesData)
+    const randomVideocasesPromise = await this.casesRepository.findRandomVideoCases(randomVideoCaseRequestDto)
+    const randomVideoCases = processingRecommendedVideoCases(randomVideocasesPromise)
 
     const processedVideoCaseData = processingVideoCase(videoCaseData)
     processedVideoCaseData.RecommendedVideoCase.push(...randomVideoCases)
@@ -598,35 +696,35 @@ class CasesService {
     const isFirst = !searchCasesRequestDto.cursor && !searchCasesRequestDto.cursorId
 
     if (searchCasesRequestDto.type) {
-      const casesData = await this.casesRepository[getMethod(isFirst, isBlog)](searchCasesRequestDto)
+      const casesPromise = await this.casesRepository[getMethod(isFirst, isBlog)](searchCasesRequestDto)
 
-      if (isFirst && casesData.count === 0) {
+      if (isFirst && casesPromise.count === 0) {
         searchCasesRequestDto.limit = getLimitWithoutCases(
           searchCasesRequestDto.userAgent.isMobile,
           searchCasesRequestDto.type,
         )
 
-        const recommendedCasesData =
+        const recommendedcasesPromise =
           await this.casesRepository[getMethod(isFirst, isBlog, false)](searchCasesRequestDto)
 
         const recommendedCases = isBlog
-          ? processingBlogCases(recommendedCasesData)
-          : processingVideoCases(recommendedCasesData)
+          ? processingBlogCases(recommendedcasesPromise)
+          : processingVideoCases(recommendedcasesPromise)
 
         return {
-          ...(isBlog ? { blogCaseCount: casesData.count } : { videoCaseCount: casesData.count }),
+          ...(isBlog ? { blogCaseCount: casesPromise.count } : { videoCaseCount: casesPromise.count }),
           ...(isBlog ? { recommendedBlogCases: recommendedCases } : { recommendedVideoCases: recommendedCases }),
           keywords: [],
         }
       }
 
       const cases = isBlog
-        ? processingBlogCases(isFirst ? casesData.rows : casesData)
-        : processingVideoCases(isFirst ? casesData.rows : casesData)
+        ? processingBlogCases(isFirst ? casesPromise.rows : casesPromise)
+        : processingVideoCases(isFirst ? casesPromise.rows : casesPromise)
 
       const nextCursor = cases.length !== 0 ? cases[cases.length - 1].viewCount : null
       const nextCursorId = cases.length !== 0 ? cases[cases.length - 1].id : null
-      const caseCount = isFirst ? casesData.count : null
+      const caseCount = isFirst ? casesPromise.count : null
 
       return {
         ...(isBlog ? caseCount && { blogCaseCount: caseCount } : caseCount && { videoCaseCount: caseCount }),
@@ -636,15 +734,15 @@ class CasesService {
       }
     }
 
-    const blogCasesData = await this.casesRepository.searchBlogCasesAndCount(searchCasesRequestDto)
+    const blogcasesPromise = await this.casesRepository.searchBlogCasesAndCount(searchCasesRequestDto)
     if (!searchCasesRequestDto.userAgent.isMobile) searchCasesRequestDto.limit = 4
-    const videoCasesData = await this.casesRepository.searchVideoCasesAndCount(searchCasesRequestDto)
+    const videocasesPromise = await this.casesRepository.searchVideoCasesAndCount(searchCasesRequestDto)
 
-    const blogCases = blogCasesData.count !== 0 ? processingBlogCases(blogCasesData.rows) : []
-    const blogCaseCount = blogCasesData.count
+    const blogCases = blogcasesPromise.count !== 0 ? processingBlogCases(blogcasesPromise.rows) : []
+    const blogCaseCount = blogcasesPromise.count
 
-    const videoCases = videoCasesData.count !== 0 ? processingVideoCases(videoCasesData.rows) : []
-    const videoCaseCount = videoCasesData.count
+    const videoCases = videocasesPromise.count !== 0 ? processingVideoCases(videocasesPromise.rows) : []
+    const videoCaseCount = videocasesPromise.count
 
     return {
       blogCaseCount,
