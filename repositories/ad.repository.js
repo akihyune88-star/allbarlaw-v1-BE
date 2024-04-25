@@ -1,14 +1,15 @@
+const { Op } = require('sequelize')
+
 class ADsRepository {
   constructor(ADModel) {
     this.adModel = ADModel
   }
 
   findADs = async () => {
-    return this.adModel.findAll({ attributes: ['text'] })
+    return this.adModel.findAll({ attributes: ['id', 'text'] })
   }
 
   createADs = async () => {
-    // return this.adModel.create(createADDto)
     return this.adModel.bulkCreate([{ text: null }, { text: null }, { text: null }, { text: null }, { text: null }])
   }
 
