@@ -9,22 +9,26 @@ class ADServices {
 
   getADs = async () => {
     const ads = await this.adsRepository.findADs()
+
+    if (ads.length === 0) {
+      const createdADs = await this.adsRepository.createADs()
+      return createdADs
+    }
+
     return ads
   }
 
-  createAD = async createADDto => {
-    const ad = await this.adsRepository.createAD(createADDto)
-    return ad
-  }
-
   updateAD = async updateADDto => {
-    const ad = await this.adsRepository.updateAD(updateADDto)
-    return ad
-  }
+    const ads = await this.adsRepository.findADs()
 
-  deleteAD = async adId => {
-    const ad = await this.adsRepository.deleteAD(adId)
-    return ad
+    if (ads.length === 0) {
+      const createdADs = await this.adsRepository.createADs()
+      return createdADs
+    }
+
+    const updateADPromise = updateADDto.map(ad => this.adsRepository.updateAD(ad.id, ad.text))
+    const updatedADs = await Promise.all(updateADPromise)
+    return updatedADs
   }
 }
 

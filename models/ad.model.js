@@ -6,7 +6,7 @@ class AD extends Sequelize.Model {
       {
         text: {
           type: Sequelize.TEXT(),
-          allowNull: false,
+          allowNull: true,
         },
       },
       {

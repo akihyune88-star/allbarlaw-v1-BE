@@ -12,42 +12,25 @@ module.exports = {
             'application/json': {
               schema: {
                 type: 'array',
-              },
-            },
-          },
-        },
-        401: {
-          $ref: '#/components/schemas/Unauthorized',
-        },
-        403: {
-          $ref: '#/components/schemas/Forbidden',
-        },
-      },
-    },
-    post: {
-      tags: ['Admin'],
-      summary: 'TEXT 광고 등록',
-      description: 'TEXT 광고 등록',
-      security: [{ bearerAuth: [] }],
-      requestBody: {
-        content: {
-          'application/json': {
-            schema: {
-              properties: {
-                text: {
-                  type: 'string',
-                  description: 'TEXT 광고 내용',
-                  example: '당신의 억울함, 올바로!',
+                ads: {
+                  type: 'object',
+                  properties: {
+                    id: {
+                      type: 'integer',
+                      description: 'TEXT 광고 ID',
+                      example: 1,
+                    },
+                    text: {
+                      type: 'string',
+                      description: 'TEXT 광고 내용',
+                      example: '당신의 억울함, 올바로!',
+                    },
+                  },
                 },
               },
             },
           },
         },
-      },
-      responses: {
-        201: {
-          description: 'TEXT 광고 등록 성공',
-        },
         401: {
           $ref: '#/components/schemas/Unauthorized',
         },
@@ -56,36 +39,35 @@ module.exports = {
         },
       },
     },
-  },
-
-  '/admin/ads/{adId}': {
-    patch: {
+    put: {
       tags: ['Admin'],
       summary: 'TEXT 광고 수정',
       description: 'TEXT 광고 수정',
       security: [{ bearerAuth: [] }],
-      parameters: [
-        {
-          in: 'path',
-          name: 'adId',
-          required: true,
-          description: 'TEXT 광고 ID',
-          schema: {
-            type: 'integer',
-            example: 1,
-          },
-        },
-      ],
       requestBody: {
         content: {
           'application/json': {
             schema: {
-              properties: {
-                text: {
-                  type: 'string',
-                  description: 'TEXT 광고 내용',
-                  example: '당신의 억울함, 올바로!',
-                },
+              type: 'array',
+              items: {
+                oneOf: [
+                  ...[1, 2, 3, 4, 5].map(id => {
+                    return {
+                      properties: {
+                        id: {
+                          type: 'integer',
+                          description: 'TEXT 광고 ID',
+                          example: id,
+                        },
+                        text: {
+                          type: 'string',
+                          description: 'TEXT 광고 내용',
+                          example: '당신의 억울함, 올바로!',
+                        },
+                      },
+                    }
+                  }),
+                ],
               },
             },
           },
@@ -103,34 +85,37 @@ module.exports = {
         },
       },
     },
-    delete: {
-      tags: ['Admin'],
-      summary: 'TEXT 광고 삭제',
-      description: 'TEXT 광고 삭제',
-      security: [{ bearerAuth: [] }],
-      parameters: [
-        {
-          in: 'path',
-          name: 'adId',
-          required: true,
-          description: 'TEXT 광고 ID',
-          schema: {
-            type: 'integer',
-            example: 1,
-          },
-        },
-      ],
-      responses: {
-        204: {
-          description: 'TEXT 광고 삭제 성공',
-        },
-        401: {
-          $ref: '#/components/schemas/Unauthorized',
-        },
-        403: {
-          $ref: '#/components/schemas/Forbidden',
-        },
-      },
-    },
+    // post: {
+    //   tags: ['Admin'],
+    //   summary: 'TEXT 광고 등록',
+    //   description: 'TEXT 광고 등록',
+    //   security: [{ bearerAuth: [] }],
+    //   requestBody: {
+    //     content: {
+    //       'application/json': {
+    //         schema: {
+    //           properties: {
+    //             text: {
+    //               type: 'string',
+    //               description: 'TEXT 광고 내용',
+    //               example: '당신의 억울함, 올바로!',
+    //             },
+    //           },
+    //         },
+    //       },
+    //     },
+    //   },
+    //   responses: {
+    //     201: {
+    //       description: 'TEXT 광고 등록 성공',
+    //     },
+    //     401: {
+    //       $ref: '#/components/schemas/Unauthorized',
+    //     },
+    //     403: {
+    //       $ref: '#/components/schemas/Forbidden',
+    //     },
+    //   },
+    // },
   },
 }

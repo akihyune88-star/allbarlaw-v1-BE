@@ -21,7 +21,7 @@ class MainService {
     // const getVideoCases = await this.mainRepository.getVideoCases(ip)
     // const getADs = await this.adsService.getADs()
 
-    const [categories, getLegalCases, getBlogCases, getVideoCases, ads] = await Promise.all([
+    const [categories, getLegalCases, getBlogCases, getVideoCases, getADs] = await Promise.all([
       this.categoriesRepository.getCategories(),
       this.mainRepository.getLegalCases(ip),
       this.mainRepository.getBlogCases(ip),
@@ -39,6 +39,8 @@ class MainService {
     const blogCases = processingBlogCases(getBlogCases)
 
     const videoCases = processingVideoCases(getVideoCases)
+
+    const ads = getADs.filter(ad => Boolean(ad.text))
 
     return { keywords, ads, categories, legalCases, blogCases, videoCases }
   }
