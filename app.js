@@ -24,7 +24,7 @@ sequelize
   .sync() // 서버 실행시마다 테이블을 재생성할건지에 대한 여부
   .then(() => {
     console.log('[Sequelize]: 데이터베이스 연결에 성공하였습니다.')
-    createPermission(indexRouter)
+    // createPermission(indexRouter)
   })
   .catch(err => {
     console.error('[Sequelize]: 데이터베이스 연결중 에러가 발생하였습니다.', err)
