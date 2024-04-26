@@ -4,7 +4,7 @@ module.exports = {
       tags: ['Admin'],
       summary: '블로그 사례 등록 (다중)',
       description: '블로그 사례 등록 (다중)',
-      //   security: [{ bearerAuth: [] }],
+      security: [{ bearerAuth: [] }],
       requestBody: {
         content: {
           'multipart/form-data': {

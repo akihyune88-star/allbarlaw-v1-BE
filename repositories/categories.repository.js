@@ -29,7 +29,7 @@ class CategoriesRepository {
 
   getCategories = () => {
     return this.categoryModel.findAll({
-      where: { categoryName: { [Op.ne]: '미분류' } },
+      where: { isUncategorized: false },
       attributes: { exclude: ['createdAt', 'updatedAt'] },
       include: [{ model: this.subcategoryModel, attributes: { exclude: ['createdAt', 'updatedAt'] } }],
     })
@@ -39,6 +39,10 @@ class CategoriesRepository {
     return this.categoryModel.findAll({
       attributes: { exclude: ['createdAt', 'updatedAt'] },
       include: [{ model: this.subcategoryModel, attributes: { exclude: ['createdAt', 'updatedAt'] } }],
+      order: [
+        ['isUncategorized', 'ASC'],
+        ['id', 'ASC'],
+      ],
     })
   }
 
@@ -52,6 +56,10 @@ class CategoriesRepository {
 
   findCategoryById = id => {
     return this.categoryModel.findOne({ where: { id }, attributes: { exclude: ['createdAt', 'updatedAt'] } })
+  }
+
+  findCategoryByName = categoryName => {
+    return this.categoryModel.findOne({ where: { categoryName }, attributes: ['id'] })
   }
 
   createCategory = createCategoryRequestDto => {
@@ -88,11 +96,11 @@ class CategoriesRepository {
   }
 
   getUncategorizedCategory = () => {
-    return this.categoryModel.findOne({ where: { categoryName: '미분류' }, attributes: ['id'] })
+    return this.categoryModel.findOne({ where: { isUncategorized: true }, attributes: ['id'] })
   }
 
   getUncategorizedSubcategory = () => {
-    return this.subcategoryModel.findOne({ where: { subcategoryName: '미분류' }, attributes: ['id'] })
+    return this.subcategoryModel.findOne({ where: { isUncategorized: true }, attributes: ['id'] })
   }
 
   setBlogCasesSubcategoryId = (uncategorizedSubcategoryId, subcategoryId) => {

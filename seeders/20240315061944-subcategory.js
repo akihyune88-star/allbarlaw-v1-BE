@@ -213,6 +213,7 @@ module.exports = {
       {
         subcategoryName: '미분류',
         categoryId: 17,
+        isUncategorized: true,
         ...subcategoryData,
       },
     ])

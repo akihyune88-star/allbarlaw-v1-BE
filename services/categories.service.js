@@ -51,6 +51,10 @@ class CategoriesService {
   }
 
   createCategory = async createCategoryRequestDto => {
+    const isExistCategory = await this.categoriesRepository.findCategoryByName(createCategoryRequestDto.categoryName)
+
+    if (isExistCategory) throw new Conflict('이미 존재하는 카테고리입니다.')
+
     const createdCategoryData = await this.categoriesRepository.createCategory(createCategoryRequestDto)
     return createdCategoryData
   }
