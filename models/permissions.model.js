@@ -4,10 +4,6 @@ class Permission extends Sequelize.Model {
   static initiate(sequelize) {
     Permission.init(
       {
-        path: {
-          type: Sequelize.STRING(),
-          allowNull: false,
-        },
         name: {
           type: Sequelize.STRING(),
           allowNull: true,
