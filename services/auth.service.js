@@ -2,6 +2,7 @@ const _ = require('lodash')
 
 const { sequelize } = require('../models')
 const AuthRepository = require('../repositories/auth.repository')
+const CategoriesService = require('./categories.service')
 
 const { Admin, Role, Permission, PermissionGroup } = require('../models')
 const { Conflict, Unauthorized, Forbidden } = require('../helper/http.exception')
@@ -12,6 +13,7 @@ const { InternalServerError } = require('../helper/http.exception')
 class AuthService {
   constructor() {
     this.authRepository = new AuthRepository(Admin, Role, Permission, PermissionGroup)
+    this.categoriesService = new CategoriesService()
   }
 
   login = async loginRequestDto => {
@@ -61,10 +63,14 @@ class AuthService {
 
   initialize = async () => {
     // permissions , role, admins 제공
-    const initializeData = {}
-    initializeData.admins = await this.authRepository.findAllAdmins()
-    initializeData.roles = await this.authRepository.findAllRoles()
-    initializeData.permissions = await this.authRepository.findAllPermissions()
+    const [admins, roles, permissions, categories] = await Promise.all([
+      this.authRepository.findAllAdmins(),
+      this.authRepository.findAllRoles(),
+      this.authRepository.findAllPermissions(),
+      this.categoriesService.getAllCategories(),
+    ])
+
+    const initializeData = { admins, roles, permissions, categories }
 
     return initializeData
   }
