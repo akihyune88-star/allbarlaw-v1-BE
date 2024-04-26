@@ -185,10 +185,9 @@ class CasesService {
 
     updateCaseOrderIndexRequestDto.orderIndex = orderIndex
 
-    const updatedCaseData =
-      await caseOrderIndexUpdater[updateCaseOrderIndexRequestDto.type](updateCaseOrderIndexRequestDto)
+    await caseOrderIndexUpdater[updateCaseOrderIndexRequestDto.type](updateCaseOrderIndexRequestDto)
 
-    return updatedCaseData
+    return { orderIndex }
   }
 
   findAllBlogCasesOrderByOrderIndex = async () => {
