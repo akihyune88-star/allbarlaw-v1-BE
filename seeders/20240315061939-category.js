@@ -43,6 +43,7 @@ module.exports = {
       categoryName: '미분류',
       imageUrl: 'https://djsf6237taw1.cloudfront.net/allbarlaw/icons/category_1.png',
       clickedImageUrl: 'https://djsf6237taw1.cloudfront.net/allbarlaw/icons/category_clicked_1.png',
+      isUncategorized: true,
       createdAt,
       updatedAt,
     })

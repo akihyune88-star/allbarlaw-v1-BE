@@ -8,6 +8,11 @@ class Subcategory extends Sequelize.Model {
           type: Sequelize.STRING(20),
           allowNull: false,
         },
+        isUncategorized: {
+          type: Sequelize.BOOLEAN(),
+          allowNull: false,
+          defaultValue: false,
+        },
       },
       {
         sequelize,

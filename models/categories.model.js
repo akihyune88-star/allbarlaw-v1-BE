@@ -16,6 +16,11 @@ class Category extends Sequelize.Model {
           type: Sequelize.TEXT(),
           allowNull: false,
         },
+        isUncategorized: {
+          type: Sequelize.BOOLEAN(),
+          allowNull: false,
+          defaultValue: false,
+        },
       },
       {
         sequelize,

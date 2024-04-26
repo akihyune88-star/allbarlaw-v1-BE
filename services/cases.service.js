@@ -147,28 +147,6 @@ class CasesService {
     return createdBlogCaseData
   }
 
-  getNewOrderIndex = async (prev, next) => {
-    const orderIndex = getOrderIndex(prev, next)
-
-    const isDuplicated = await this.isDuplicateOrderIndex(orderIndex, 'blog')
-
-    if (!isDuplicated) {
-      return orderIndex
-    }
-
-    return this.getNewOrderIndex(orderIndex, next)
-  }
-
-  isDuplicateOrderIndex = async (orderIndex, type) => {
-    const caseOrderIndexFinder = {
-      blog: () => this.casesRepository.findBlogCaseByOrderIndex(orderIndex),
-      video: () => this.casesRepository.findVideoCaseByOrderIndex(orderIndex),
-    }
-
-    const caseData = await caseOrderIndexFinder[type]()
-    return !!caseData
-  }
-
   updateCaseOrderIndex = async updateCaseOrderIndexRequestDto => {
     const caseOrderIndexUpdater = {
       blog: dto => this.casesRepository.updateBlogCaseOrderIndex(dto),
@@ -178,7 +156,12 @@ class CasesService {
     updateCaseOrderIndexRequestDto.prevOrderIndex = updateCaseOrderIndexRequestDto.prevOrderIndex || null
     updateCaseOrderIndexRequestDto.nextOrderIndex = updateCaseOrderIndexRequestDto.nextOrderIndex || null
 
-    const orderIndex = await this.getNewOrderIndex(
+    // const orderIndex = await this.getNewOrderIndex(
+    //   updateCaseOrderIndexRequestDto.prevOrderIndex,
+    //   updateCaseOrderIndexRequestDto.nextOrderIndex,
+    // )
+
+    const orderIndex = getOrderIndex(
       updateCaseOrderIndexRequestDto.prevOrderIndex,
       updateCaseOrderIndexRequestDto.nextOrderIndex,
     )
@@ -523,7 +506,9 @@ class CasesService {
       subcategoriesData,
     )
 
-    const fetchCases = await Promise.all(this.fetchCases(excelData, createCasesRequestDto.type))
+    const fetchPromises = await this.fetchCases(excelData, createCasesRequestDto.type)
+
+    const fetchCases = await Promise.all(fetchPromises)
 
     await casesCreateor[createCasesRequestDto.type](fetchCases)
 
@@ -531,6 +516,10 @@ class CasesService {
       const urls = fetchCases.map(blogCase => blogCase.source)
       summarize(urls)
     }
+
+    fs.unlink(createCasesRequestDto.filePath, err => {
+      console.error(err)
+    })
 
     return fetchCases
   }

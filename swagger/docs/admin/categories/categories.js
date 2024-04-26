@@ -61,6 +61,22 @@ module.exports = {
         403: {
           $ref: '#/components/schemas/Forbidden',
         },
+        409: {
+          description: '대분류 생성 실패',
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                properties: {
+                  errorMessage: {
+                    type: 'string',
+                    example: '이미 존재하는 카테고리입니다.',
+                  },
+                },
+              },
+            },
+          },
+        },
       },
     },
   },
