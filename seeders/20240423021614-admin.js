@@ -25,7 +25,7 @@ module.exports = {
       email: 'f1rstid@a-maze.ai',
       enabled: true,
       roleId: 1,
-      permissions: [1, 2, 3, 4, 5],
+      permissions: [1, 2, 3, 4, 5, 6, 7, 8],
     }
 
     await authService.signup(signupDto)

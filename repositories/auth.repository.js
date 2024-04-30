@@ -111,13 +111,14 @@ class AuthRepository {
   findAllAdmins = () => {
     return this.adminModel.findAll({
       attributes: { exclude: ['createdAt', 'updatedAt', 'password'] },
-      include: [
-        {
-          model: this.permissionGroupModel,
-          attributes: { exclude: ['createdAt', 'updatedAt'] },
-          // include: [{ model: this.permissionModel }],
-        },
-      ],
+    })
+  }
+
+  findMenuByIds = menuIds => {
+    return this.menuModel.findAll({
+      where: { id: { [Op.in]: menuIds } },
+      attributes: ['id', 'name'],
+      raw: true,
     })
   }
 }
