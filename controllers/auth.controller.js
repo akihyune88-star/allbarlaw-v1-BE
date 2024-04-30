@@ -25,7 +25,8 @@ class AuthController {
   }
 
   initialize = async (req, res) => {
-    const result = await this.authService.initialize()
+    const userPermissions = req.permissions
+    const result = await this.authService.initialize(userPermissions)
     return res.status(200).json(result)
   }
 }

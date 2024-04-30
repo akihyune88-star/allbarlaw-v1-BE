@@ -68,14 +68,21 @@ class AuthService {
     return signupData
   }
 
-  initialize = async () => {
+  initialize = async userPermissions => {
+    const menuIds = userPermissions.map(v => v.menuId)
+
     // permissions , role, admins 제공
-    const [admins, roles, permissions, categories] = await Promise.all([
+    const [admins, roles, permissions, categories, menus] = await Promise.all([
       this.authRepository.findAllAdmins(),
       this.authRepository.findAllRoles(),
       this.authRepository.findAllMenu(),
       this.categoriesService.getAllCategories(),
+      this.authRepository.findMenuByIds(menuIds),
     ])
+
+    admins.forEach(admin => {
+      admin.dataValues.PermissionGroups = menus
+    })
 
     const initializeData = { admins, roles, permissions, categories }
 

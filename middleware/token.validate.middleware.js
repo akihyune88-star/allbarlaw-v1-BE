@@ -1,3 +1,5 @@
+const _ = require('lodash')
+
 const { Unauthorized, Forbidden } = require('../helper/http.exception')
 const { verifyToken } = require('../helper/jwt')
 const { Admin, PermissionGroup, Permission } = require('../models')
@@ -32,11 +34,16 @@ module.exports = async (req, res, next) => {
 
     if (!adminData) throw new Unauthorized('유효하지 않은 토큰입니다.')
 
-    const permissions = adminData.PermissionGroups.map(permission => {
-      return {
-        menuId: permission.MenuEndpoint.menuId,
-      }
-    })
+    // const permissions = adminData.PermissionGroups.map(permission => {
+    //   return {
+    //     menuId: permission.MenuEndpoint.menuId,
+    //   }
+    // })
+
+    const permissions = _(adminData.PermissionGroups)
+      .map(permission => ({ menuId: permission.MenuEndpoint.menuId }))
+      .uniqBy('menuId')
+      .value()
 
     if (permissions.length === 0) throw new Forbidden()
 

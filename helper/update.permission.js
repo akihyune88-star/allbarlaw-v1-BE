@@ -209,6 +209,7 @@ function matchEndpoints(endpoints, menus) {
       endpoints: [
         { endpoint: '/admin/cases/video/:videoCaseId', method: 'PATCH' },
         { endpoint: '/admin/cases/video', method: 'POST' },
+        { endpoint: '/admin/cases/video/channel', method: 'GET' },
       ],
     },
   ]
