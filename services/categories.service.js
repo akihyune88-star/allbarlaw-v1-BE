@@ -145,10 +145,12 @@ class CategoriesService {
       newest: ['createdAt', 'DESC'],
     }
 
+    const sortedBy = getSortBy(casesRequestDto.sort)
+
     casesRequestDto.order = [sortMap[casesRequestDto.sort], ['id', 'DESC']]
     // casesRequestDto.sort = getSortBy(casesRequestDto.sort)
     casesRequestDto.whereClause = getWhereClause(
-      getSortBy(casesRequestDto.sort),
+      sortedBy,
       casesRequestDto.cursor,
       casesRequestDto.cursorId,
       casesRequestDto.subcategoryId,
@@ -193,7 +195,7 @@ class CategoriesService {
 
     const nextCursor =
       cases[`${casesRequestDto.type}Cases`].length !== 0
-        ? cases[`${casesRequestDto.type}Cases`][cases[`${casesRequestDto.type}Cases`].length - 1][casesRequestDto.sort]
+        ? cases[`${casesRequestDto.type}Cases`][cases[`${casesRequestDto.type}Cases`].length - 1][sortedBy]
         : null
 
     const nextCursorId =
