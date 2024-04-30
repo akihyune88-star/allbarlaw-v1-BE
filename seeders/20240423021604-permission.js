@@ -15,11 +15,20 @@ module.exports = {
       updatedAt: new Date(),
     }
 
-    const permissionsData = ['분야 설정', '전체 분야 리스트', '사례 리스트', '사례 순서 변경', '사례 등록']
+    const menuData = [
+      '분야 설정',
+      '전체 분야 리스트',
+      '블로그 리스트',
+      '블로그 순서변경',
+      '블로그 등록',
+      '영상 리스트',
+      '영상 순서변경',
+      '영상 등록',
+    ]
 
     await queryInterface.bulkInsert(
-      'Permission',
-      permissionsData.map(name => ({ name, ...date })),
+      'Menu',
+      menuData.map(name => ({ name, ...date })),
     )
   },
 

@@ -1,6 +1,7 @@
 const { Unauthorized, Forbidden } = require('../helper/http.exception')
 const { verifyToken } = require('../helper/jwt')
 const { Admin, PermissionGroup, Permission } = require('../models')
+const MenuEndpoint = require('../models/menuEndpoint.model')
 
 module.exports = async (req, res, next) => {
   try {
@@ -24,14 +25,16 @@ module.exports = async (req, res, next) => {
     const adminData = await Admin.findOne({
       where: { id },
       attributes: ['id'],
-      include: [{ model: PermissionGroup, attributes: ['permissionId'] }],
+      include: [{ model: PermissionGroup, attributes: ['id', 'permissionId'], include: [{ model: MenuEndpoint }] }],
     })
+
+    // console.log(adminData.PermissionGroups[0])
 
     if (!adminData) throw new Unauthorized('유효하지 않은 토큰입니다.')
 
     const permissions = adminData.PermissionGroups.map(permission => {
       return {
-        permissionId: permission.permissionId,
+        menuId: permission.MenuEndpoint.menuId,
       }
     })
 

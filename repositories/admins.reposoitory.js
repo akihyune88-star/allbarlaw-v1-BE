@@ -1,10 +1,11 @@
 class AdminsRepository {
   constructor(PermissionModel, PermissionGroupModel, AdminModel) {
     this.adminModel = AdminModel
-    this.permissionModel = PermissionModel
+    this.permissionModel = PermissionModel //* FIXME: 제거 가능
     this.permissionGroupModel = PermissionGroupModel
   }
 
+  //* FIXME: 제거 가능
   findIdentifiersByAdminId = async adminId => {
     return this.permissionGroupModel.findAll({
       where: { adminId },

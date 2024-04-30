@@ -4,7 +4,7 @@ const { sequelize } = require('../models')
 const AuthRepository = require('../repositories/auth.repository')
 const CategoriesService = require('./categories.service')
 
-const { Admin, Role, Permission, PermissionGroup } = require('../models')
+const { Admin, Role, Permission, PermissionGroup, MenuEndpoint, Menu, Endpoint } = require('../models')
 const { Conflict, Unauthorized, Forbidden } = require('../helper/http.exception')
 const encrypt = require('../helper/encrypt')
 const { generateAccessToken } = require('../helper/jwt')
@@ -12,7 +12,7 @@ const { InternalServerError } = require('../helper/http.exception')
 
 class AuthService {
   constructor() {
-    this.authRepository = new AuthRepository(Admin, Role, Permission, PermissionGroup)
+    this.authRepository = new AuthRepository(Admin, Role, Permission, PermissionGroup, MenuEndpoint, Menu)
     this.categoriesService = new CategoriesService()
   }
 
@@ -48,8 +48,15 @@ class AuthService {
 
     signupRequestDto.password = await encrypt.generateHash(signupRequestDto.password)
 
-    signupRequestDto.PermissionGroups = signupRequestDto.permissions.map(permission => {
-      return { permissionId: permission }
+    const permissionPromise = signupRequestDto.permissions.map(permission => {
+      const menuEndpoints = this.authRepository.findMenuEndpointByMenuId(permission)
+      return menuEndpoints
+    })
+
+    const menuEndpointsIds = await Promise.all(permissionPromise)
+
+    signupRequestDto.PermissionGroups = menuEndpointsIds.flat().map(v => {
+      return { permissionId: v.id }
     })
 
     delete signupRequestDto.permissions
@@ -66,7 +73,7 @@ class AuthService {
     const [admins, roles, permissions, categories] = await Promise.all([
       this.authRepository.findAllAdmins(),
       this.authRepository.findAllRoles(),
-      this.authRepository.findAllPermissions(),
+      this.authRepository.findAllMenu(),
       this.categoriesService.getAllCategories(),
     ])
 

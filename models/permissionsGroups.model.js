@@ -19,7 +19,7 @@ class PermissionGroup extends Sequelize.Model {
 
   static associate(db) {
     db.PermissionGroup.belongsTo(db.Admin, { foreignKey: 'adminId', allowNull: true, onDelete: 'SET NULL' })
-    db.PermissionGroup.belongsTo(db.Permission, { foreignKey: 'permissionId', allowNull: true, onDelete: 'SET NULL' })
+    db.PermissionGroup.belongsTo(db.MenuEndpoint, { foreignKey: 'permissionId', allowNull: true, onDelete: 'SET NULL' })
   }
 }
 
