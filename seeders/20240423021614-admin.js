@@ -1,3 +1,4 @@
+const { updateMenuEndpoint } = require('../helper/update.permission')
 const AuthService = require('../services/auth.service')
 
 const authService = new AuthService()
@@ -13,6 +14,8 @@ module.exports = {
      *   isBetaMember: false
      * }], {});
      */
+
+    await updateMenuEndpoint()
 
     const signupDto = {
       account: 'test',

@@ -36,6 +36,7 @@ module.exports = {
       categoryName,
       imageUrl: `https://djsf6237taw1.cloudfront.net/allbarlaw/icons/category_${categoryNames.indexOf(categoryName) + 1}.png`,
       clickedImageUrl: `https://djsf6237taw1.cloudfront.net/allbarlaw/icons/category_clicked_${categoryNames.indexOf(categoryName) + 1}.png`,
+      isUncategorized: false,
       ...categoryData,
     }))
 

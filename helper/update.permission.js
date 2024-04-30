@@ -1,6 +1,6 @@
 const _ = require('lodash')
 
-const { Permission } = require('../models')
+const { Endpoint, Menu, MenuEndpoint } = require('../models')
 
 const removeTrailingSlash = string => {
   if (string === '/') {
@@ -31,11 +31,11 @@ const fetchRoutes = initialRouter => {
       if (route) {
         // routes registered directly on the app
         const path = removeTrailingSlash(replaceParams(`${prefix}${route.path}`).replace(/\\/g, ''))
-          .split('/')
-          .filter(v => !(v.indexOf(':') >= 0))
-          .join('/')
+        // .split('/')
+        // .filter(v => !(v.indexOf(':') >= 0))
+        // .join('/')
 
-        routes.push({ path, methods: route.methods })
+        routes.push({ endpoint: path, methods: route.methods })
       } else if (name === 'router') {
         // router middleware
         const newPrefix = rest.regexp.source
@@ -50,19 +50,29 @@ const fetchRoutes = initialRouter => {
   return fetchRoute(initialRouter)
 }
 
-const createNewPermission = router => {
-  Permission.create(router)
+const createNewEndpoint = router => {
+  Endpoint.create(router)
 }
 
 const getRouterList = routerList => {
   return routerList.map(router => {
-    return { path: router.path }
+    const method = Object.keys(router.methods).join(', ')
+    return { endpoint: router.endpoint, method }
   })
 }
 
-const findAllPermission = async () => {
-  const allPermissions = await Permission.findAll({ attributes: ['path'], raw: true })
-  return allPermissions
+const findAllEndpoint = async () => {
+  const allEndpoints = await Endpoint.findAll({ attributes: ['endpoint', 'method'], raw: true })
+  return allEndpoints
+}
+
+const findMenus = async () => {
+  const menus = await Menu.findAll({ attributes: ['id', 'name'], raw: true })
+  return menus
+}
+
+const findEndpoints = async () => {
+  return Endpoint.findAll({ attributes: ['id', 'endpoint', 'method'], raw: true })
 }
 
 function isObject(object) {
@@ -90,21 +100,144 @@ function isDeepEqual(obj1, obj2) {
   return true
 }
 
-const createPermission = async routerList => {
+const createEndpoint = async routerList => {
   const getRouters = getRouterList(fetchRoutes(routerList))
-  const allPermissions = await findAllPermission()
+  const allEndpoints = await findAllEndpoint()
 
-  const uniqueRouterList = _.uniqBy(getRouters, 'path')
+  // const uniqueRouterList = _.uniqBy(getRouters, 'endpoint')
 
-  uniqueRouterList.forEach(router => {
-    const isPermission = allPermissions.find(object => isDeepEqual(object, router))
+  getRouters.forEach(router => {
+    const isEndpoint = allEndpoints.find(object => isDeepEqual(object, router))
 
-    const isAdminPage = router.path.includes('/admin')
-    if (!isPermission && isAdminPage) {
-      createNewPermission(router)
-      console.log(`[Permission]: Path : ${router.path} 가 추가 되었습니다.`)
+    const isAdminPage = router.endpoint.includes('/admin')
+    if (!isEndpoint && isAdminPage) {
+      createNewEndpoint(router)
+      console.log(
+        `[Endpoint]: Method : ${router.method.toUpperCase()}, Endpoint : ${router.endpoint} 가 추가 되었습니다.`,
+      )
     }
   })
 }
 
-module.exports = createPermission
+const updateMenuEndpoint = async () => {
+  const endpoints = await findEndpoints()
+  const menus = await findMenus()
+
+  const matchedEndpoint = await matchEndpoints(endpoints, menus)
+  await createMenuEndpoint(matchedEndpoint)
+}
+
+//* methods 분리하여 method로 변환하기
+function matchEndpoints(endpoints, menus) {
+  // const menuData = [
+  //   '분야 설정',
+  //   '전체 분야 리스트',
+  //   '블로그 리스트',
+  //   '블로그 순서변경',
+  //   '블로그 등록',
+  //   '영상 리스트',
+  //   '영상 순서변경',
+  //   '영상 등록',
+  // ]
+  const getMatchData = [
+    {
+      menu: '분야 설정',
+      endpoints: [
+        { endpoint: '/admin/categories', method: 'GET' },
+        { endpoint: '/admin/categories', method: 'POST' },
+        { endpoint: '/admin/categories/:categoryId', method: 'POST' },
+        { endpoint: '/admin/categories/:categoryId', method: 'PATCH' },
+        { endpoint: '/admin/categories/:categoryId', method: 'DELETE' },
+        { endpoint: '/admin/categories/:categoryId/:subcategoryId', method: 'PATCH' },
+        { endpoint: '/admin/categories/:categoryId/:subcategoryId', method: 'DELETE' },
+      ],
+    },
+    {
+      menu: '전체 분야 리스트',
+      endpoints: [{ endpoint: '/admin/categories/list', method: 'GET' }],
+    },
+    {
+      menu: '블로그 리스트',
+      endpoints: [
+        { endpoint: '/admin/cases/:subcategoryId/blog/list', method: 'GET' },
+        { endpoint: '/admin/cases/blog/remove', method: 'DELETE' },
+        { endpoint: '/admin/cases/blog/list/:blogCaseId', method: 'GET' },
+      ],
+    },
+    {
+      menu: '블로그 순서변경',
+      endpoints: [
+        { endpoint: '/admin/cases/:subcategoryId/blog', method: 'GET' },
+        { endpoint: '/admin/cases/blog/:blogCaseId/order', method: 'PATCH' },
+        { endpoint: '/admin/cases/blog/pick', method: 'POST' },
+        { endpoint: '/admin/cases/blog/pick', method: 'DELETE' },
+        { endpoint: '/admin/cases/blog/pick/:blogCaseId/order', method: 'PATCH' },
+        { endpoint: '/admin/cases/blog', method: 'DELETE' },
+        { endpoint: '/admin/cases/blog/:blogCaseId', method: 'GET' },
+      ],
+    },
+    {
+      menu: '블로그 등록',
+      endpoints: [
+        { endpoint: '/admin/cases/blog/:blogCaseId', method: 'PATCH' },
+        { endpoint: '/admin/cases/blog', method: 'POST' },
+        { endpoint: '/admin/cases/blog/ai/:blogCaseId', method: 'GET' },
+      ],
+    },
+    {
+      menu: '영상 리스트',
+      endpoints: [
+        { endpoint: '/admin/cases/:subcategoryId/video/list', method: 'GET' },
+        { endpoint: '/admin/cases/video/remove', method: 'DELETE' },
+        { endpoint: '/admin/cases/video/list/:videoCaseId', method: 'GET' },
+      ],
+    },
+    {
+      menu: '영상 순서변경',
+      endpoints: [
+        { endpoint: '/admin/cases/:subcategoryId/video', method: 'GET' },
+        { endpoint: '/admin/cases/video/:videoCaseId/order', method: 'PATCH' },
+        { endpoint: '/admin/cases/video/pick', method: 'POST' },
+        { endpoint: '/admin/cases/video/pick', method: 'DELETE' },
+        { endpoint: '/admin/cases/video/pick/:videoCaseId/order', method: 'PATCH' },
+        { endpoint: '/admin/cases/video', method: 'DELETE' },
+        { endpoint: '/admin/cases/video/:videoCaseId', method: 'GET' },
+      ],
+    },
+    {
+      menu: '영상 등록',
+      endpoints: [
+        { endpoint: '/admin/cases/video/:videoCaseId', method: 'PATCH' },
+        { endpoint: '/admin/cases/video', method: 'POST' },
+      ],
+    },
+  ]
+
+  const matchedData = menus.map(menu => {
+    const endpointIds = getMatchData
+      .find(data => data.menu === menu.name)
+      .endpoints.map(endpoint => {
+        const matchedEndpoint = endpoints.find(data => {
+          return isDeepEqual({ endpoint: data.endpoint, method: data.method.toUpperCase() }, endpoint)
+        })
+        return matchedEndpoint.id
+      })
+    return {
+      menuId: menu.id,
+      endpointIds,
+    }
+  })
+  // createMenuEndpoint(matchedData)
+
+  return matchedData
+}
+
+const createMenuEndpoint = async matchedData => {
+  matchedData.forEach(data => {
+    data.endpointIds.forEach(endpointId => {
+      MenuEndpoint.create({ menuId: data.menuId, endpointId })
+    })
+  })
+}
+
+module.exports = { createEndpoint, updateMenuEndpoint }

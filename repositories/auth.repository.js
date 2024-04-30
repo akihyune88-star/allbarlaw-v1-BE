@@ -1,11 +1,17 @@
 const { Op } = require('sequelize')
 
 class AuthRepository {
-  constructor(AdminModel, RoleModel, PermissionModel, PermissionGroupModel) {
+  constructor(AdminModel, RoleModel, PermissionModel, PermissionGroupModel, MenuEndpointModel, MenuModel) {
     this.adminModel = AdminModel
     this.roleModel = RoleModel
     this.permissionModel = PermissionModel
     this.permissionGroupModel = PermissionGroupModel
+    this.menuEndpointModel = MenuEndpointModel
+    this.menuModel = MenuModel
+  }
+
+  findMenuEndpointByMenuId = menuId => {
+    return this.menuEndpointModel.findAll({ where: { menuId }, attributes: ['id'], raw: true })
   }
 
   findAdminById = id => {
@@ -92,6 +98,10 @@ class AuthRepository {
 
   findAllPermissions = () => {
     return this.permissionModel.findAll({ attributes: { exclude: ['createdAt', 'updatedAt'] } })
+  }
+
+  findAllMenu = () => {
+    return this.menuModel.findAll({ attributes: { exclude: ['createdAt', 'updatedAt'] } })
   }
 
   findAllRoles = () => {
