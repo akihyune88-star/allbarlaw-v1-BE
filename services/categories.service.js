@@ -146,9 +146,9 @@ class CategoriesService {
     }
 
     casesRequestDto.order = [sortMap[casesRequestDto.sort], ['id', 'DESC']]
-    casesRequestDto.sort = getSortBy(casesRequestDto.sort)
+    // casesRequestDto.sort = getSortBy(casesRequestDto.sort)
     casesRequestDto.whereClause = getWhereClause(
-      casesRequestDto.sort,
+      getSortBy(casesRequestDto.sort),
       casesRequestDto.cursor,
       casesRequestDto.cursorId,
       casesRequestDto.subcategoryId,
