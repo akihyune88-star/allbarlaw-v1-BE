@@ -33,6 +33,8 @@ const cases_blog_blogCaseId_like = require('./cases/blog/blogCaseId/like')
 const cases_video_videoCaseId_like = require('./cases/video/videoCaseId/like')
 const cases_search = require('./cases/search')
 
+const initialize = require('./initialize')
+
 module.exports = {
   ...admin_auth_initialize,
   ...admin_auth_login,
@@ -66,4 +68,5 @@ module.exports = {
   ...admin_cases_subcategoryId_video_list,
   ...admin_cases_blog_remove,
   ...admin_cases_video_remove,
+  ...initialize,
 }
