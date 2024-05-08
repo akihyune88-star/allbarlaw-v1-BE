@@ -1,4 +1,5 @@
 const _ = require('lodash')
+const fs = require('fs')
 
 const { sequelize } = require('../models')
 const AuthRepository = require('../repositories/auth.repository')
@@ -68,23 +69,47 @@ class AuthService {
     return signupData
   }
 
-  initialize = async userPermissions => {
-    const menuIds = userPermissions.map(v => v.menuId)
-
+  initialize = async () => {
     // permissions , role, admins 제공
-    const [admins, roles, permissions, categories, menus] = await Promise.all([
+    const [admins, roles, permissions, categories] = await Promise.all([
       this.authRepository.findAllAdmins(),
       this.authRepository.findAllRoles(),
       this.authRepository.findAllMenu(),
       this.categoriesService.getAllCategories(),
-      this.authRepository.findMenuByIds(menuIds),
     ])
 
-    admins.forEach(admin => {
-      admin.dataValues.PermissionGroups = menus
+    // admins.map(admin => {
+    //   return {
+    //     ...admin,
+    //     PermissionGroups: admin.PermissionGroups.map(permissionGroup => permissionGroup.MenuEndpoint.Menu),
+    //   }
+    // })
+
+    // admins.forEach(admin => {
+    //   admin.dataValues.PermissionGroups = _.uniqBy(
+    //     admin.PermissionGroups.map(permissionGroup => permissionGroup.MenuEndpoint.Menu),
+    //     'id',
+    //   )
+    // })
+
+    const processedAdmins = admins.map(admin => {
+      const PermissionGroups = _(admin.PermissionGroups)
+        .map(permissionGroup => permissionGroup.MenuEndpoint.Menu)
+        .uniqBy('id')
+        .value()
+
+      return {
+        id: admin.id,
+        name: admin.name,
+        email: admin.email,
+        account: admin.account,
+        enabled: admin.enabled,
+        roleId: admin.roleId,
+        PermissionGroups,
+      }
     })
 
-    const initializeData = { admins, roles, permissions, categories }
+    const initializeData = { admins: processedAdmins, roles, permissions, categories }
 
     return initializeData
   }
