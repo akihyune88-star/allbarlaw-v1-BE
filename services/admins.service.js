@@ -4,7 +4,7 @@ const { sequelize } = require('../models')
 const AuthRepository = require('../repositories/auth.repository')
 const AdminsRepository = require('../repositories/admins.reposoitory')
 
-const { Admin, Role, Permission, PermissionGroup } = require('../models')
+const { Admin, Role, Permission, PermissionGroup, MenuEndpoint, Menu } = require('../models')
 const {
   Conflict,
   InternalServerError,
@@ -19,7 +19,7 @@ const ExceptionThrower = require('../helper/http.exception.thrower')
 
 class AdminsService {
   constructor() {
-    this.authRepository = new AuthRepository(Admin, Role, Permission, PermissionGroup)
+    this.authRepository = new AuthRepository(Admin, Role, Permission, PermissionGroup, MenuEndpoint, Menu)
     this.adminsRepository = new AdminsRepository(Permission, PermissionGroup, Admin)
   }
 
@@ -56,12 +56,31 @@ class AdminsService {
   //   }
   // }
   updateAdmin = async updateAdminRequestDto => {
-    const admin = await this.authRepository.findAdminById(updateAdminRequestDto.id)
-    const isChangeAccount = admin.account !== updateAdminRequestDto.account
+    const transaction = await sequelize.transaction()
+    try {
+      const admin = await this.authRepository.findAdminById(updateAdminRequestDto.id)
+      const isChangeAccount = admin.account !== updateAdminRequestDto.account
 
-    if (isChangeAccount) {
-      const getAdminDataByAccount = await this.authRepository.findAdminByAccount(updateAdminRequestDto.account)
-      if (getAdminDataByAccount) throw new Conflict('이미 존재하는 계정입니다.')
+      if (isChangeAccount) {
+        const getAdminDataByAccount = await this.authRepository.findAdminByAccount(updateAdminRequestDto.account)
+        if (getAdminDataByAccount) throw new Conflict('이미 존재하는 계정입니다.')
+      }
+
+      const menuEndpointsIds = await this.authRepository.findMenuEndpointByMenuId(updateAdminRequestDto.permissions)
+
+      updateAdminRequestDto.PermissionGroups = menuEndpointsIds.flat().map(v => {
+        return { permissionId: v.id, adminId: admin.id }
+      })
+
+      delete updateAdminRequestDto.permissions
+      await this.adminsRepository.deletePermissionGroup(admin.id, transaction)
+      await this.authRepository.updateAdminById(updateAdminRequestDto, transaction)
+      await this.adminsRepository.createPermissionGroups(updateAdminRequestDto.PermissionGroups, transaction)
+      await transaction.commit()
+      return admin
+    } catch (err) {
+      await transaction.rollback()
+      throw ExceptionThrower(err)
     }
   }
 

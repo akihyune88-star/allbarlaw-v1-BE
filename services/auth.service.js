@@ -49,12 +49,7 @@ class AuthService {
 
     signupRequestDto.password = await encrypt.generateHash(signupRequestDto.password)
 
-    const permissionPromise = signupRequestDto.permissions.map(permission => {
-      const menuEndpoints = this.authRepository.findMenuEndpointByMenuId(permission)
-      return menuEndpoints
-    })
-
-    const menuEndpointsIds = await Promise.all(permissionPromise)
+    const menuEndpointsIds = await this.authRepository.findMenuEndpointByMenuId(signupRequestDto.permissions)
 
     signupRequestDto.PermissionGroups = menuEndpointsIds.flat().map(v => {
       return { permissionId: v.id }

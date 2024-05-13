@@ -10,8 +10,8 @@ class AuthRepository {
     this.menuModel = MenuModel
   }
 
-  findMenuEndpointByMenuId = menuId => {
-    return this.menuEndpointModel.findAll({ where: { menuId }, attributes: ['id'], raw: true })
+  findMenuEndpointByMenuId = menuIds => {
+    return this.menuEndpointModel.findAll({ where: { menuId: { [Op.in]: menuIds } }, attributes: ['id'], raw: true })
   }
 
   findAdminById = id => {
