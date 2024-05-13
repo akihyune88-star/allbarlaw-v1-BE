@@ -165,6 +165,14 @@ class CasesController {
     return this.getCase(req, res, 'video')
   }
 
+  summarizeBlogCase = async (req, res) => {
+    const id = req.params.blogCaseId
+    const { source } = req.body
+    this.casesService.summarizeBlogCase(id, source)
+
+    return res.sendStatus(200)
+  }
+
   //* User Pages
   getInitializeData = async (req, res) => {
     const result = await this.casesService.getInitializeData()
