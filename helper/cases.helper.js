@@ -157,6 +157,7 @@ const processingBlogCases = blogCases => {
         createdAt: blogCase.createdAt,
         publishedAt: blogCase.publishedAt,
         orderIndex: blogCase.orderIndex,
+        ...(blogCase.BlogCaseTags && { tags: blogCase.BlogCaseTags.map(tags => tags.Tag.name) }),
       }
     })
   }
@@ -181,6 +182,7 @@ const processingVideoCases = videoCases => {
         createdAt: videoCase.createdAt,
         publishedAt: videoCase.publishedAt,
         orderIndex: videoCase.orderIndex,
+        ...(videoCase.VideoCaseTags && { tags: videoCase.VideoCaseTags.map(tags => tags.Tag.name) }),
       }
     })
   }
