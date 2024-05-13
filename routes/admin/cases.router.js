@@ -92,4 +92,6 @@ router.post(
   wrapAsync(casesController.createVideoCases),
 )
 
+router.patch('/blog/summarize/:blogCaseId', permissionValidateMiddleware, wrapAsync(casesController.summarizeBlogCase))
+
 module.exports = router

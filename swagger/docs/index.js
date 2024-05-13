@@ -24,6 +24,7 @@ const admin_cases_subcategoryId_blog_list = require('./admin/cases/blog/list')
 const admin_cases_subcategoryId_video_list = require('./admin/cases/video/list')
 const admin_cases_blog_remove = require('./admin/cases/blog/remove')
 const admin_cases_video_remove = require('./admin/cases/video/remove')
+const admin_cases_blog_summarize = require('./admin/cases/blog/summarize')
 
 const categories_blog = require('./categories/blog')
 const categories_video = require('./categories/video')
@@ -69,4 +70,5 @@ module.exports = {
   ...admin_cases_blog_remove,
   ...admin_cases_video_remove,
   ...initialize,
+  ...admin_cases_blog_summarize,
 }
