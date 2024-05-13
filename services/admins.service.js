@@ -23,36 +23,45 @@ class AdminsService {
     this.adminsRepository = new AdminsRepository(Permission, PermissionGroup, Admin)
   }
 
+  // updateAdmin = async updateAdminRequestDto => {
+  //   const transaction = await sequelize.transaction()
+
+  //   try {
+  //     const adminData = await this.authRepository.findAdminById(updateAdminRequestDto.id)
+  //     const isChangeAccount = adminData.account !== updateAdminRequestDto.account
+
+  //     if (isChangeAccount) {
+  //       const getAdminDataByAccount = await this.authRepository.findAdminByAccount(updateAdminRequestDto.account)
+  //       if (getAdminDataByAccount) throw new Conflict('이미 존재하는 계정 입니다.')
+  //     }
+
+  //     const permissionGroups = updateAdminRequestDto.permissions.map(permission => {
+  //       return { adminId: adminData.id, permissionId: permission }
+  //     })
+
+  //     delete updateAdminRequestDto.permissions
+
+  //     await this.adminsRepository.deletePermissionGroup(adminData.id, transaction)
+
+  //     await this.authRepository.updateAdminById(updateAdminRequestDto, transaction)
+
+  //     await this.authRepository.bulkCreatePermissionGroup(permissionGroups, transaction)
+  //     await transaction.commit()
+
+  //     const updatedAdminData = await this.adminsRepository.findAdminWithPermissionGroup(adminData.id)
+  //     return updatedAdminData
+  //   } catch (err) {
+  //     await transaction.rollback()
+  //     throw ExceptionThrower(err)
+  //   }
+  // }
   updateAdmin = async updateAdminRequestDto => {
-    const transaction = await sequelize.transaction()
+    const admin = await this.authRepository.findAdminById(updateAdminRequestDto.id)
+    const isChangeAccount = admin.account !== updateAdminRequestDto.account
 
-    try {
-      const adminData = await this.authRepository.findAdminById(updateAdminRequestDto.id)
-      const isChangeAccount = adminData.account !== updateAdminRequestDto.account
-
-      if (isChangeAccount) {
-        const getAdminDataByAccount = await this.authRepository.findAdminByAccount(updateAdminRequestDto.account)
-        if (getAdminDataByAccount) throw new Conflict('이미 존재하는 계정 입니다.')
-      }
-
-      const permissionGroups = updateAdminRequestDto.permissions.map(permission => {
-        return { adminId: adminData.id, permissionId: permission }
-      })
-
-      delete updateAdminRequestDto.permissions
-
-      await this.adminsRepository.deletePermissionGroup(adminData.id, transaction)
-
-      await this.authRepository.updateAdminById(updateAdminRequestDto, transaction)
-
-      await this.authRepository.bulkCreatePermissionGroup(permissionGroups, transaction)
-      await transaction.commit()
-
-      const updatedAdminData = await this.adminsRepository.findAdminWithPermissionGroup(adminData.id)
-      return updatedAdminData
-    } catch (err) {
-      await transaction.rollback()
-      throw ExceptionThrower(err)
+    if (isChangeAccount) {
+      const getAdminDataByAccount = await this.authRepository.findAdminByAccount(updateAdminRequestDto.account)
+      if (getAdminDataByAccount) throw new Conflict('이미 존재하는 계정입니다.')
     }
   }
 

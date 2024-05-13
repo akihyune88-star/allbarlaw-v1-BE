@@ -121,8 +121,6 @@ class CategoriesService {
       video: dto => this.categoriesRepository.getVideoCasesByCursor(dto),
       blogAndCount: dto => this.categoriesRepository.getBlogCasesAndCount(dto),
       videoAndCount: dto => this.categoriesRepository.getVideoCasesAndCount(dto),
-      blogTag: dto => this.categoriesRepository.getSubcategoryBlogCaseTags(dto),
-      videoTag: dto => this.categoriesRepository.getSubcategoryVideoCaseTags(dto),
       pickBlog: ip => this.categoriesRepository.getPickBlogCases(ip),
       pickVideo: ip => this.categoriesRepository.getPickVideoCases(ip),
     }
@@ -132,10 +130,7 @@ class CategoriesService {
       video: cases => processingVideoCases(cases),
     }
 
-    const caseProcesser = {
-      blog: caseData => processingBlogCase(caseData),
-      video: caseData => processingVideoCase(caseData),
-    }
+    const getCategoryData = await this.categoriesRepository.getSUbcategoryWithCategory(casesRequestDto.subcategoryId)
 
     const sortMap = {
       likesCount: ['likesCount', 'DESC'],
@@ -167,20 +162,13 @@ class CategoriesService {
       const pickCases = casesProcesser[casesRequestDto.type](
         pickCasesData.map(pickCase => pickCase[isBlog ? 'BlogCase' : 'VideoCase']),
       )
-      const tagsData = await casesFinder[`${casesRequestDto.type}Tag`](casesRequestDto)
-      const tags = _.uniq(
-        tagsData[`${isBlog ? 'Blog' : 'Video'}Cases`]
-          .map(caseData => caseData[`${isBlog ? 'Blog' : 'Video'}CaseTags`].map(tag => tag.Tag.name))
-          .flat(),
-      )
 
       Object.assign(cases, {
-        subcategoryId: tagsData.id,
-        subcategoryName: tagsData.subcategoryName,
-        categoryId: tagsData.categoryId,
+        subcategoryId: getCategoryData.id,
+        subcategoryName: getCategoryData.subcategoryName,
+        categoryId: getCategoryData.categoryId,
         sortedBy: casesRequestDto.sort,
         [`${casesRequestDto.type}CaseCount`]: casesDatas.count,
-        tags,
         pickCases,
         [`${casesRequestDto.type}Cases`]: casesProcesser[casesRequestDto.type](casesDatas.rows),
       })

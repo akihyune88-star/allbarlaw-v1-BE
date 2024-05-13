@@ -111,6 +111,14 @@ class CategoriesRepository {
     return this.videoCaseModel.update({ subcategoryId: uncategorizedSubcategoryId }, { where: { subcategoryId } })
   }
 
+  getSUbcategoryWithCategory = id => {
+    return this.subcategoryModel.findOne({
+      where: { id },
+      attributes: ['id', 'subcategoryName', 'categoryId'],
+      include: [{ model: this.categoryModel, attributes: ['id', 'categoryName'] }],
+    })
+  }
+
   //* User Page
 
   getBlogCasesCount = subcategoryId => {
@@ -236,6 +244,11 @@ class CategoriesRepository {
           attributes: ['id'],
         },
         {
+          model: this.blogCaseTagModel,
+          attributes: ['id'],
+          include: [{ model: this.tagModel, attributes: ['name'] }],
+        },
+        {
           model: this.subcategoryModel,
           attributes: { exclude: ['createdAt', 'updatedAt'] },
           include: [{ model: this.categoryModel, attributes: { exclude: ['createdAt', 'updatedAt', 'imgUrl'] } }],
@@ -258,6 +271,11 @@ class CategoriesRepository {
           where: { ip: getVideoCasesRequestDto.ip },
           required: false,
           attributes: ['id'],
+        },
+        {
+          model: this.videoCaseTagModel,
+          attributes: ['id'],
+          include: [{ model: this.tagModel, attributes: ['name'] }],
         },
         {
           model: this.subcategoryModel,
@@ -284,6 +302,11 @@ class CategoriesRepository {
           attributes: ['id'],
         },
         {
+          model: this.blogCaseTagModel,
+          attributes: ['id'],
+          include: [{ model: this.tagModel, attributes: ['name'] }],
+        },
+        {
           model: this.subcategoryModel,
           attributes: { exclude: ['createdAt', 'updatedAt'] },
           include: [{ model: this.categoryModel, attributes: { exclude: ['createdAt', 'updatedAt', 'imgUrl'] } }],
@@ -306,6 +329,11 @@ class CategoriesRepository {
           where: { ip: getVideoCasesRequestDto.ip },
           required: false,
           attributes: ['id'],
+        },
+        {
+          model: this.videoCaseTagModel,
+          attributes: ['id'],
+          include: [{ model: this.tagModel, attributes: ['name'] }],
         },
         {
           model: this.subcategoryModel,
