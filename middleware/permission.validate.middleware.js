@@ -24,6 +24,8 @@ module.exports = async (req, res, next) => {
       include: [{ model: MenuEndpoint, attributes: ['menuId'] }],
     })
 
+    if (endpoint.MenuEndpoints.length === 0) return next()
+
     const { menuId } = endpoint.MenuEndpoints[0]
 
     const hasPermission = permissions.find(permission => permission.menuId === menuId)

@@ -31,6 +31,10 @@ class AdminsRepository {
       include: [{ model: this.permissionGroupModel }],
     })
   }
+
+  createPermissionGroups = async (permissionGroups, transaction) => {
+    return this.permissionGroupModel.bulkCreate(permissionGroups, { transaction })
+  }
 }
 
 module.exports = AdminsRepository
