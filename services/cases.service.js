@@ -321,7 +321,7 @@ class CasesService {
 
   summarizeBlogCase = async (id, source) => {
     const summarizeDto = {
-      id,
+      blogCaseId: id,
       source,
       completed: false,
     }
