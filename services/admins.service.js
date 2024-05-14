@@ -45,6 +45,11 @@ class AdminsService {
       await this.authRepository.updateAdminById(updateAdminRequestDto, transaction)
       await this.adminsRepository.createPermissionGroups(updateAdminRequestDto.PermissionGroups, transaction)
       await transaction.commit()
+
+      const updatedAdmin = await this.authRepository.findAdminById(updateAdminRequestDto.id)
+      delete updatedAdmin.password
+      return updatedAdmin
+
     } catch (err) {
       await transaction.rollback()
       throw ExceptionThrower(err)
