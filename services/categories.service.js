@@ -163,20 +163,32 @@ class CategoriesService {
         pickCasesData.map(pickCase => pickCase[isBlog ? 'BlogCase' : 'VideoCase']),
       )
 
+      const processedCases = casesProcesser[casesRequestDto.type](casesDatas.rows)
+
+      const tags = casesDatas.rows
+        .map(caseData => caseData[isBlog ? 'BlogCaseTags' : 'VideoCaseTags'].map(tag => tag.Tag.name))
+        .flat()
+
       Object.assign(cases, {
         subcategoryId: getCategoryData.id,
         subcategoryName: getCategoryData.subcategoryName,
         categoryId: getCategoryData.categoryId,
         sortedBy: casesRequestDto.sort,
+        tags,
         [`${casesRequestDto.type}CaseCount`]: casesDatas.count,
         pickCases,
-        [`${casesRequestDto.type}Cases`]: casesProcesser[casesRequestDto.type](casesDatas.rows),
+        [`${casesRequestDto.type}Cases`]: processedCases,
       })
     }
 
     if (!isFirst) {
       const casesDatas = await casesFinder[casesRequestDto.type](casesRequestDto)
+      const tags = casesDatas
+        .map(caseData => caseData[isBlog ? 'BlogCaseTags' : 'VideoCaseTags'].map(tag => tag.Tag.name))
+        .flat()
+
       Object.assign(cases, {
+        tags,
         [`${casesRequestDto.type}Cases`]: casesProcesser[casesRequestDto.type](casesDatas),
       })
     }
