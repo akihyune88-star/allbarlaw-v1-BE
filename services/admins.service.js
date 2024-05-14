@@ -49,6 +49,7 @@ class AdminsService {
       const updatedAdmin = await this.authRepository.findAdminById(updateAdminRequestDto.id)
       delete updatedAdmin.password
       return updatedAdmin
+
     } catch (err) {
       await transaction.rollback()
       throw ExceptionThrower(err)
