@@ -18,6 +18,26 @@ class AuthRepository {
     return this.adminModel.findByPk(id)
   }
 
+  findAdminWithPermissions = id => {
+    return this.adminModel.findOne({
+      where: { id },
+      attributes: { exclude: ['createdAt', 'updatedAt', 'password'] },
+      include: [
+        {
+          model: this.permissionGroupModel,
+          attributes: ['id'],
+          include: [
+            {
+              model: this.menuEndpointModel,
+              attributes: ['id'],
+              include: [{ model: this.menuModel, attributes: ['id', 'name'] }],
+            },
+          ],
+        },
+      ],
+    })
+  }
+
   findAdminPermissionGroup = id => {
     return this.adminModel.findOne({
       where: { id },

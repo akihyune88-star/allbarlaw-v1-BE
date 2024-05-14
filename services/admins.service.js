@@ -46,10 +46,26 @@ class AdminsService {
       await this.adminsRepository.createPermissionGroups(updateAdminRequestDto.PermissionGroups, transaction)
       await transaction.commit()
 
-      const updatedAdmin = await this.authRepository.findAdminById(updateAdminRequestDto.id)
-      delete updatedAdmin.password
-      return updatedAdmin
+      const updatedAdmin = await this.authRepository.findAdminWithPermissions(updateAdminRequestDto.id)
 
+      const permissions = _(updatedAdmin.PermissionGroups)
+        .map(permissionGroup => permissionGroup.MenuEndpoint.Menu)
+        .uniqBy('id')
+        .value()
+
+      delete updatedAdmin.PermissionGroups
+
+      const processedAdmin = {
+        id: updatedAdmin.id,
+        name: updatedAdmin.name,
+        email: updatedAdmin.email,
+        account: updatedAdmin.account,
+        enabled: updatedAdmin.enabled,
+        roleId: updatedAdmin.roleId,
+        permissions,
+      }
+
+      return processedAdmin
     } catch (err) {
       await transaction.rollback()
       throw ExceptionThrower(err)
