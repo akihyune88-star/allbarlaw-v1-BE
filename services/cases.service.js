@@ -86,9 +86,11 @@ class CasesService {
     const isExistVideoCase = await this.casesRepository.findVideoCaseBySource(createVideoCaseRequestDto.source)
     if (isExistVideoCase) throw new Conflict('이미 존재하는 영상입니다.')
 
-    createVideoCaseRequestDto.Recommendations = createVideoCaseRequestDto.recommendedVideoCaseIds.map(id => {
-      return { recommendedVideoCaseId: id }
-    })
+    if (!!createVideoCaseRequestDto.recommendedVideoCaseIds) {
+      createVideoCaseRequestDto.Recommendations = createVideoCaseRequestDto.recommendedVideoCaseIds.map(id => {
+        return { recommendedVideoCaseId: id }
+      })
+    }
 
     const { publishedAt, thumbnail } = await getYoutubeVideoById(createVideoCaseRequestDto.source)
 
