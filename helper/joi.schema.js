@@ -100,9 +100,8 @@ const handleName = joi.string().required().messages({
   'any.required': 'handleName 를 입력해 주세요.',
 })
 
-const channelDescription = joi.string().required().messages({
+const channelDescription = joi.string().messages({
   'string.base': 'channelDescription 은 string 이어야 합니다.',
-  'any.required': 'channelDescription 를 입력해 주세요.',
 })
 
 const recommendedVideoCaseIds = joi.array().messages({
