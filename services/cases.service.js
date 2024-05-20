@@ -122,6 +122,7 @@ class CasesService {
     const blogCaseData = await this.casesRepository.findBlogCase(blogCaseId)
     const blogCase = {
       id: blogCaseData.id,
+      title: blogCaseData.title,
       aiContent: blogCaseData.aiContent,
       tags: blogCaseData.BlogCaseTags.map(tag => tag.Tag.name),
     }
@@ -137,6 +138,7 @@ class CasesService {
     if (isExistBlogCase) throw new Conflict('이미 존재하는 블로그입니다.')
 
     const { publishedAt, originalContentLength } = await this.fetchBlogContent(createBlogCaseReqeustDto.source)
+
     createBlogCaseReqeustDto.publishedAt = publishedAt
     createBlogCaseReqeustDto.originalContentLength = originalContentLength
 
@@ -322,10 +324,14 @@ class CasesService {
   }
 
   summarizeBlogCase = async (id, source) => {
+    const { publishedAt, originalContentLength } = await this.fetchBlogContent(source)
+
     const summarizeDto = {
       blogCaseId: id,
       source,
       completed: false,
+      publishedAt,
+      originalContentLength,
     }
 
     await this.casesRepository.updateBlogCase(summarizeDto)

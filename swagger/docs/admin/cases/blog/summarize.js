@@ -1,5 +1,5 @@
 module.exports = {
-  '/admin/cases/blog/summarize': {
+  '/admin/cases/blog/summarize/{blogCaseId}': {
     patch: {
       tags: ['Admin'],
       summary: '블로그 사례 요약',
