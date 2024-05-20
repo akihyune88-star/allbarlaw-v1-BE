@@ -1,3 +1,5 @@
+const { schema } = require('../../../../models/menuEndpoint.model')
+
 module.exports = {
   '/admin/cases/blog': {
     post: {
@@ -62,6 +64,22 @@ module.exports = {
         },
         403: {
           $ref: '#/components/schemas/Forbidden',
+        },
+        404: {
+          description: '유효하지 않은 블로그 주소',
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                properties: {
+                  errorMessage: {
+                    type: 'string',
+                    example: '유효하지 않은 블로그 입니다.',
+                  },
+                },
+              },
+            },
+          },
         },
         409: {
           description: '이미 존재하는 블로그(Source 기준)를 추가할 경우',
