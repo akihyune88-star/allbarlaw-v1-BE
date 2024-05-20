@@ -163,8 +163,6 @@ class CategoriesService {
         pickCasesData.map(pickCase => pickCase[isBlog ? 'BlogCase' : 'VideoCase']),
       )
 
-      console.log(casesDatas)
-
       const processedCases = casesProcesser[casesRequestDto.type](casesDatas.rows)
 
       const tags = casesDatas.rows
