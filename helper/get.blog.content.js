@@ -14,29 +14,34 @@ const calculateTimeAgo = time => {
 
 //* TODO: 썸네일 파싱하기.
 const fetchBlogContent = async url => {
-  const splitedUri = url.split('/').reverse()
-  const logNo = splitedUri[0]
-  const blogId = splitedUri[1]
+  try {
+    const splitedUri = url.split('/').reverse()
+    const logNo = splitedUri[0]
+    const blogId = splitedUri[1]
 
-  const blogUri = `https://blog.naver.com/PostView.naver?blogId=${blogId}&logNo=${logNo}`
+    const blogUri = `https://blog.naver.com/PostView.naver?blogId=${blogId}&logNo=${logNo}`
 
-  const blogContent = await axios.get(blogUri)
-  // return getContent(blogContent.data)
-  const $ = cheerio.load(blogContent.data)
+    const blogContent = await axios.get(blogUri)
 
-  const items = $('div.se-main-container').text()
-  // const thumbnail = $('meta[property="og:image"]').attr('content')
-  const publishDate = $('.se_publishDate').text()
+    // return getContent(blogContent.data)
+    const $ = cheerio.load(blogContent.data)
 
-  const publishedAt = publishDate.indexOf('시간') >= 0 ? calculateTimeAgo(publishDate) : publishDate
+    const items = $('div.se-main-container').text()
+    // const thumbnail = $('meta[property="og:image"]').attr('content')
+    const publishDate = $('.se_publishDate').text()
 
-  const originalContent = items.replace(/\s+/g, ' ').trim()
+    const publishedAt = publishDate.indexOf('시간') >= 0 ? calculateTimeAgo(publishDate) : publishDate
 
-  if (!originalContent.length) throw new NotFound('유효하지 않은 블로그 입니다.')
+    const originalContent = items.replace(/\s+/g, ' ').trim()
 
-  // const content = items.replace(/\n/g, '').replace(/ /g, '')
+    if (!originalContent.length) throw new NotFound('유효하지 않은 블로그 입니다.')
 
-  return { publishedAt, originalContentLength: originalContent.length, source: url }
+    // const content = items.replace(/\n/g, '').replace(/ /g, '')
+
+    return { publishedAt, originalContentLength: originalContent.length, source: url }
+  } catch (err) {
+    if (err.response.status === 404) throw new NotFound('유효하지 않은 블로그 입니다.')
+  }
 }
 
 module.exports = { fetchBlogContent }
