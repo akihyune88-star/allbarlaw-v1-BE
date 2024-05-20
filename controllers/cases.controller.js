@@ -168,7 +168,7 @@ class CasesController {
   summarizeBlogCase = async (req, res) => {
     const id = req.params.blogCaseId
     const { source } = req.body
-    this.casesService.summarizeBlogCase(id, source)
+    await this.casesService.summarizeBlogCase(id, source)
 
     return res.sendStatus(200)
   }
