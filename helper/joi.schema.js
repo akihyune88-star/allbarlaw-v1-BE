@@ -100,7 +100,7 @@ const handleName = joi.string().required().messages({
   'any.required': 'handleName 를 입력해 주세요.',
 })
 
-const channelDescription = joi.string().messages({
+const channelDescription = joi.string().allow('').messages({
   'string.base': 'channelDescription 은 string 이어야 합니다.',
 })
 
