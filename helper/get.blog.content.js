@@ -1,6 +1,7 @@
 const axios = require('axios')
 const cheerio = require('cheerio')
 const { NotFound } = require('./http.exception')
+const ExceptionThrower = require('./http.exception.thrower')
 
 const calculateTimeAgo = time => {
   const hoursAgo = parseInt(time.match(/\d+/)[0], 10)
@@ -40,7 +41,8 @@ const fetchBlogContent = async url => {
 
     return { publishedAt, originalContentLength: originalContent.length, source: url }
   } catch (err) {
-    if (err.response.status === 404) throw new NotFound('유효하지 않은 블로그 입니다.')
+    if (err.response) throw new NotFound('유효하지 않은 블로그 입니다.')
+    throw ExceptionThrower(err)
   }
 }
 
