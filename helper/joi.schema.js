@@ -74,7 +74,7 @@ const isCertified = joi.boolean().required().messages({
   'any.required': 'isCertified 를 입력해 주세요.',
 })
 
-const title = joi.string().max(50).required().messages({
+const title = joi.string().max(50).allow('').messages({
   'string.base': 'title 은 string 이어야 합니다.',
   'any.required': 'title 를 입력해 주세요.',
   'string.max': 'title 은 50글자 이하여야 합니다.',
