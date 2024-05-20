@@ -13,6 +13,7 @@ class MainRepository {
   getLegalCases = ip => {
     return this.blogCaseModel.findAll({
       limit: 5,
+      order: literal('rand()'),
       include: [
         { model: this.blogCaseLikeModel, where: { ip }, required: false },
         {
@@ -48,6 +49,7 @@ class MainRepository {
   getBlogCases = ip => {
     return this.blogCaseModel.findAll({
       limit: 7,
+      order: literal('rand()'),
       where: { aiContent: { [Op.ne]: null } },
       include: [
         { model: this.blogCaseLikeModel, where: { ip }, required: false },
@@ -83,6 +85,7 @@ class MainRepository {
   getVideoCases = ip => {
     return this.videoCaseModel.findAll({
       limit: 5,
+      order: literal('rand()'),
       include: [
         { model: this.videoCaseLikeModel, where: { ip }, required: false },
         {
