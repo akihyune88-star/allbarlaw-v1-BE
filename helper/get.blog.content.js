@@ -1,5 +1,6 @@
 const axios = require('axios')
 const cheerio = require('cheerio')
+const { NotFound } = require('./http.exception')
 
 const calculateTimeAgo = time => {
   const hoursAgo = parseInt(time.match(/\d+/)[0], 10)
@@ -30,6 +31,8 @@ const fetchBlogContent = async url => {
   const publishedAt = publishDate.indexOf('시간') >= 0 ? calculateTimeAgo(publishDate) : publishDate
 
   const originalContent = items.replace(/\s+/g, ' ').trim()
+
+  if (!originalContent.length) throw new NotFound('유효하지 않은 블로그 입니다.')
 
   // const content = items.replace(/\n/g, '').replace(/ /g, '')
 
