@@ -1,4 +1,4 @@
-const { getOrderIndex } = require('../helper/index.generator')
+const { getOrderIndex } = require('../../helper/index.generator')
 
 /** @type {import('sequelize-cli').Migration} */
 module.exports = {

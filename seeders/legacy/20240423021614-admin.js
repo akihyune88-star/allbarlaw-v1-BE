@@ -1,5 +1,5 @@
-const { updateMenuEndpoint } = require('../helper/update.permission')
-const AuthService = require('../services/auth.service')
+const { updateMenuEndpoint } = require('../../helper/update.permission')
+const AuthService = require('../../services/auth.service')
 
 const authService = new AuthService()
 /** @type {import('sequelize-cli').Migration} */

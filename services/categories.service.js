@@ -94,6 +94,7 @@ class CategoriesService {
 
   deleteSubcategory = async deleteSubcategoryRequestDto => {
     const uncategorizedSubcategory = await this.categoriesRepository.getUncategorizedSubcategory()
+    console.log(uncategorizedSubcategory)
 
     if (deleteSubcategoryRequestDto.categoryId === uncategorizedSubcategory.id) {
       throw new UnprocessableEntity('미분류 카테고리는 삭제할 수 없습니다.')

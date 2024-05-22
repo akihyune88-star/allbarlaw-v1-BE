@@ -59,9 +59,24 @@ class AuthService {
 
     const signupData = await this.authRepository.createAdmin(signupRequestDto)
 
-    delete signupData.password
+    const getAdminData = await this.authRepository.findAdminWithPermissions(signupData.id)
 
-    return signupData
+    const permissions = _(getAdminData.PermissionGroups)
+      .map(permissionGroup => permissionGroup.MenuEndpoint.Menu)
+      .uniqBy('id')
+      .value()
+
+    const adminData = {
+      id: getAdminData.id,
+      name: getAdminData.name,
+      email: getAdminData.email,
+      account: getAdminData.account,
+      enabled: getAdminData.enabled,
+      roleId: getAdminData.roleId,
+      PermissionGroups: permissions,
+    }
+
+    return adminData
   }
 
   initialize = async () => {
@@ -72,20 +87,6 @@ class AuthService {
       this.authRepository.findAllMenu(),
       this.categoriesService.getAllCategories(),
     ])
-
-    // admins.map(admin => {
-    //   return {
-    //     ...admin,
-    //     PermissionGroups: admin.PermissionGroups.map(permissionGroup => permissionGroup.MenuEndpoint.Menu),
-    //   }
-    // })
-
-    // admins.forEach(admin => {
-    //   admin.dataValues.PermissionGroups = _.uniqBy(
-    //     admin.PermissionGroups.map(permissionGroup => permissionGroup.MenuEndpoint.Menu),
-    //     'id',
-    //   )
-    // })
 
     const processedAdmins = admins.map(admin => {
       const PermissionGroups = _(admin.PermissionGroups)
