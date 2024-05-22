@@ -10,7 +10,7 @@ class ADsRepository {
   }
 
   createADs = async () => {
-    return this.adModel.bulkCreate([{ text: null }, { text: null }, { text: null }, { text: null }, { text: null }])
+    return this.adModel.bulkCreate([{ text: '' }, { text: '' }, { text: '' }, { text: '' }, { text: '' }])
   }
 
   updateAD = async (id, text) => {
