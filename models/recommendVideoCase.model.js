@@ -22,13 +22,13 @@ class RecommendedVideoCase extends Sequelize.Model {
       as: 'OriginalVideoCase',
       foreignKey: 'videoCaseId',
       allowNull: true,
-      onDelete: 'SET NULL',
+      onDelete: 'CASCADE',
     })
     db.RecommendedVideoCase.belongsTo(db.VideoCase, {
       as: 'RecommendedVideoCase',
       foreignKey: 'recommendedVideoCaseId',
       allowNull: true,
-      onDelete: 'SET NULL',
+      onDelete: 'CASCADE',
     })
   }
 }
