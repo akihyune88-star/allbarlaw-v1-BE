@@ -24,6 +24,7 @@ const {
   Tag,
   PickBlogCase,
   PickVideoCase,
+  UserLog,
 } = require('../models')
 
 const {
@@ -45,6 +46,7 @@ const { getOrderIndex } = require('../helper/index.generator')
 const { Conflict, NotFound, BadRequestError } = require('../helper/http.exception')
 const ExceptionThrower = require('../helper/http.exception.thrower')
 const { getExcelDataAndMapNamesToIds } = require('../helper/excel.helper')
+const LogsRepository = require('../repositories/log.repository')
 
 class CasesService {
   constructor() {
@@ -77,6 +79,7 @@ class CasesService {
     )
     this.fetchBlogContent = fetchBlogContent
     this.maxPickCases = process.env.MAX_PICK_CASES
+    this.logsRepository = new LogsRepository(UserLog)
   }
 
   //* Admin Page
@@ -564,8 +567,9 @@ class CasesService {
     const isViewed = await this.casesRepository.findBlogCaseView(blogCaseRequestDto)
     if (!isViewed) await this.casesRepository.createBlogCaseView(blogCaseRequestDto)
     const blogCaseData = await this.casesRepository.findBlogCaseById(blogCaseRequestDto)
-
     const processedBlogCaseData = processingBlogCase(blogCaseData)
+
+    this.logsRepository.createUserLog('view', 'blog', blogCaseRequestDto.id, blogCaseRequestDto.ip)
     return processedBlogCaseData
   }
 
@@ -591,6 +595,8 @@ class CasesService {
 
     const processedVideoCaseData = processingVideoCase(videoCaseData)
     processedVideoCaseData.RecommendedVideoCase.push(...randomVideoCases)
+
+    this.logsRepository.createUserLog('view', 'video', videoCaseRequestDto.id, videoCaseRequestDto.ip)
     return processedVideoCaseData
   }
 
@@ -598,9 +604,11 @@ class CasesService {
     const isLiked = await this.casesRepository.findBlogCaseLike(blogCaseLikeRequestDto)
     if (isLiked) {
       await this.casesRepository.deleteBlogCaseLike(blogCaseLikeRequestDto)
+      this.logsRepository.createUserLog('unlike', 'blog', blogCaseLikeRequestDto.blogCaseId, blogCaseLikeRequestDto.ip)
       return 'unliked'
     }
     await this.casesRepository.createBlogCaseLike(blogCaseLikeRequestDto)
+    this.logsRepository.createUserLog('like', 'blog', blogCaseLikeRequestDto.blogCaseId, blogCaseLikeRequestDto.ip)
     return 'liked'
   }
 
@@ -608,9 +616,16 @@ class CasesService {
     const isLiked = await this.casesRepository.findVideoCaseLike(videoCaseLikeRequestDto)
     if (isLiked) {
       await this.casesRepository.deleteVideoCaseLike(videoCaseLikeRequestDto)
+      this.logsRepository.createUserLog(
+        'unlike',
+        'video',
+        videoCaseLikeRequestDto.videoCaseId,
+        videoCaseLikeRequestDto.ip,
+      )
       return 'unliked'
     }
     await this.casesRepository.createVideoCaseLike(videoCaseLikeRequestDto)
+    this.logsRepository.createUserLog('like', 'video', videoCaseLikeRequestDto.videoCaseId, videoCaseLikeRequestDto.ip)
     return 'liked'
   }
 
@@ -633,6 +648,12 @@ class CasesService {
 
     const isBlog = searchCasesRequestDto.type === 'blog'
     const isFirst = !searchCasesRequestDto.cursor && !searchCasesRequestDto.cursorId
+
+    if (isFirst) {
+      this.logsRepository.createUserLog('search', 'all', searchCasesRequestDto.keyword, searchCasesRequestDto.ip)
+    } else if (!isFirst) {
+      this.logsRepository.createUserLog('search', searchCasesRequestDto.type, 'scroll', searchCasesRequestDto.ip)
+    }
 
     if (searchCasesRequestDto.type) {
       const casesPromise = await this.casesRepository[getMethod(isFirst, isBlog)](searchCasesRequestDto)

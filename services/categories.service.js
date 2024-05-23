@@ -13,6 +13,7 @@ const {
   Tag,
   PickBlogCase,
   PickVideoCase,
+  UserLog,
 } = require('../models')
 const {
   processingBlogCases,
@@ -22,6 +23,7 @@ const {
 } = require('../helper/cases.helper')
 const { getSortBy, getWhereClause } = require('../helper/categories.helper')
 const { Conflict, UnprocessableEntity } = require('../helper/http.exception')
+const LogsRepository = require('../repositories/log.repository')
 
 class CategoriesService {
   constructor() {
@@ -38,6 +40,7 @@ class CategoriesService {
       PickBlogCase,
       PickVideoCase,
     )
+    this.logModel = new LogsRepository(UserLog)
   }
 
   getCategories = async () => {
@@ -208,6 +211,17 @@ class CategoriesService {
       nextCursor,
       nextCursorId,
     })
+
+    if (isFirst) {
+      this.logModel.createUserLog(
+        'lookup',
+        `${casesRequestDto.type}.subcategory`,
+        casesRequestDto.subcategoryId,
+        casesRequestDto.ip,
+      )
+    } else if (!isFirst) {
+      this.logModel.createUserLog('lookup', `${casesRequestDto.type}.subcategory`, 'scroll', casesRequestDto.ip)
+    }
 
     return cases
   }
