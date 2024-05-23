@@ -111,8 +111,8 @@ class CasesService {
     delete createVideoCaseRequestDto.tags
     delete createVideoCaseRequestDto.recommendedVideoCaseIds
 
-    const prevOrderIndex = await this.casesRepository.findVideoCaseOrderIndex()
-    createVideoCaseRequestDto.orderIndex = getOrderIndex(prevOrderIndex.orderIndex, null)
+    const prevOrderIndex = await this.casesRepository.findVideoCaseOrderIndex(createVideoCaseRequestDto.subcategoryId)
+    createVideoCaseRequestDto.orderIndex = getOrderIndex(prevOrderIndex['VideoCases.orderIndex'], null)
 
     const createdVideoCaseData = await this.casesRepository.createVideoCase(createVideoCaseRequestDto)
     return createdVideoCaseData
@@ -142,8 +142,8 @@ class CasesService {
     createBlogCaseReqeustDto.publishedAt = publishedAt
     createBlogCaseReqeustDto.originalContentLength = originalContentLength
 
-    const prevOrderIndex = await this.casesRepository.findBlogCaseOrderIndex()
-    createBlogCaseReqeustDto.orderIndex = getOrderIndex(prevOrderIndex.orderIndex, null)
+    const prevOrderIndex = await this.casesRepository.findBlogCaseOrderIndex(createBlogCaseReqeustDto.subcategoryId)
+    createBlogCaseReqeustDto.orderIndex = getOrderIndex(prevOrderIndex['BlogCases.orderIndex'], null)
     const createdBlogCaseData = await this.casesRepository.createBlogCase(createBlogCaseReqeustDto)
 
     await summarize([createdBlogCaseData.source])
@@ -356,6 +356,10 @@ class CasesService {
       blog: id => this.casesRepository.findBlogCaseByPk(id),
       video: id => this.casesRepository.findVideoCaseByPk(id),
     }
+    const indexFinder = {
+      blog: subcategoryId => this.casesRepository.findBlogCaseOrderIndex(subcategoryId),
+      video: subcategoryId => this.casesRepository.findVideoCaseOrderIndex(subcategoryId),
+    }
 
     if (updateCaseRequestDto.tags.length > 10) throw new BadRequestError('태그는 10개까지만 등록 가능합니다.')
 
@@ -364,6 +368,17 @@ class CasesService {
     const caseId = updateCaseRequestDto.type === 'blog' ? 'blogCaseId' : 'videoCaseId'
 
     try {
+      const caseData = await caseFinder[updateCaseRequestDto.type](
+        updateCaseRequestDto[`${updateCaseRequestDto.type}CaseId`],
+      )
+
+      if (updateCaseRequestDto.subcategoryId !== caseData.subcategoryId) {
+        const caseLiteral = updateCaseRequestDto.type === 'blog' ? 'BlogCases' : 'VideoCases'
+        const prevOrderIndex = await indexFinder[updateCaseRequestDto.type](updateCaseRequestDto.subcategoryId)
+        const orderIndex = getOrderIndex(prevOrderIndex[`${caseLiteral}.orderIndex`], null)
+        updateCaseRequestDto.orderIndex = orderIndex
+      }
+
       if (updateCaseRequestDto.tags) {
         const tagsData = await Promise.all(
           updateCaseRequestDto.tags.map(async name => {

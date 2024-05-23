@@ -521,15 +521,29 @@ class CasesRepository {
     })
   }
 
-  findBlogCaseOrderIndex = () => {
-    return this.blogCaseModel.findOne({
-      attributes: [[fn('max', col('orderIndex')), 'orderIndex']],
+  findBlogCaseOrderIndex = subcategoryId => {
+    return this.subcategoryModel.findOne({
+      where: { id: subcategoryId },
+      include: [
+        {
+          model: this.blogCaseModel,
+          attributes: [[fn('max', col('orderIndex')), 'orderIndex']],
+        },
+      ],
     })
   }
 
-  findVideoCaseOrderIndex = () => {
-    return this.videoCaseModel.findOne({
-      attributes: [[fn('max', col('orderIndex')), 'orderIndex']],
+  findVideoCaseOrderIndex = subcategoryId => {
+    return this.subcategoryModel.findOne({
+      where: { id: subcategoryId },
+      attributes: ['id'],
+      include: [
+        {
+          model: this.videoCaseModel,
+          attributes: [[fn('max', col('orderIndex')), 'orderIndex']],
+        },
+      ],
+      raw: true,
     })
   }
 
