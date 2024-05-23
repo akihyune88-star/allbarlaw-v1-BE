@@ -20,11 +20,13 @@ module.exports = async (req, res, next) => {
 
     const adminData = await Admin.findOne({
       where: { id },
-      attributes: ['id'],
+      attributes: ['id', 'enabled'],
       include: [{ model: PermissionGroup, attributes: ['id', 'permissionId'], include: [{ model: MenuEndpoint }] }],
     })
 
     if (!adminData) throw new Unauthorized('유효하지 않은 토큰입니다.')
+
+    if (!adminData.enabled) throw new Forbidden('사용 중지 상태인 계정입니다.')
 
     const permissions = _(adminData.PermissionGroups)
       .map(permission => ({ menuId: permission.MenuEndpoint.menuId }))
