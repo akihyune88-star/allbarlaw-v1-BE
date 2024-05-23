@@ -20,7 +20,7 @@ module.exports = async (req, res, next) => {
 
     const adminData = await Admin.findOne({
       where: { id },
-      attributes: ['id', 'enabled'],
+      attributes: ['id', 'enabled', 'roleId'],
       include: [{ model: PermissionGroup, attributes: ['id', 'permissionId'], include: [{ model: MenuEndpoint }] }],
     })
 
