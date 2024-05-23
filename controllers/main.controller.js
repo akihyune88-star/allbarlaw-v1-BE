@@ -1,3 +1,5 @@
+const requestIp = require('request-ip')
+
 const MainService = require('../services/main.service')
 
 class MainController {
@@ -6,7 +8,7 @@ class MainController {
   }
 
   getInitializeData = async (req, res) => {
-    const { ip } = req
+    const ip = requestIp.getClientIp(req)
     const result = await this.mainService.getInitializeData(ip)
     return res.status(200).json(result)
   }

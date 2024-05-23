@@ -1,4 +1,4 @@
-const { getOrderIndex } = require('../../helper/index.generator')
+const { getOrderIndex } = require('../helper/index.generator')
 
 /** @type {import('sequelize-cli').Migration} */
 module.exports = {
@@ -36,6 +36,7 @@ module.exports = {
     let orderIndex = getOrderIndex(null, null)
     const blogCasesData = []
     for (let i = 1; i < 40; i++) {
+      orderIndex = getOrderIndex(null, null)
       for (let j = 1; j < 101; j++) {
         blogCasesData.push({
           title: `블로그 사례 ${(i - 1) * 100 + j}`,
@@ -45,8 +46,8 @@ module.exports = {
           thumbnail: 'https://djsf6237taw1.cloudfront.net/allbarlaw/samples/BlogCase+Sample1.png',
           completed: true,
           source: 'https://blog.naver.com/sejun_870327/223390369460',
-          lawfirmName: rand4() ? '법무법인 신중완' : null,
-          lawyerName: rand4() ? '신중완' : null,
+          lawfirmName: rand4() ? '법무법인 올바로' : null,
+          lawyerName: rand4() ? '올바로' : null,
           lawyerEmail: rand4() ? 'allbarlaw@allbarlaw.com' : null,
           lawyerContact: rand4() ? '010-1234-5678' : null,
           isCertified: true,
