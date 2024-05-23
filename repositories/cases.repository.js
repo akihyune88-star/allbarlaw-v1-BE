@@ -524,12 +524,14 @@ class CasesRepository {
   findBlogCaseOrderIndex = subcategoryId => {
     return this.subcategoryModel.findOne({
       where: { id: subcategoryId },
+      attributes: ['id'],
       include: [
         {
           model: this.blogCaseModel,
           attributes: [[fn('max', col('orderIndex')), 'orderIndex']],
         },
       ],
+      raw: true,
     })
   }
 
