@@ -735,11 +735,13 @@ class CasesRepository {
   }
 
   findBlogCaseByPk = id => {
-    return this.blogCaseModel.findByPk(id, { attributes: ['id', 'title', 'viewCount', 'likesCount'] })
+    return this.blogCaseModel.findByPk(id, { attributes: ['id', 'title', 'viewCount', 'likesCount', 'subcategoryId'] })
   }
 
   findVideoCaseByPk = id => {
-    return this.videoCaseModel.findByPk(id, { attributes: ['id', 'title', 'channelName', 'viewCount', 'likesCount'] })
+    return this.videoCaseModel.findByPk(id, {
+      attributes: ['id', 'title', 'channelName', 'viewCount', 'likesCount', 'subcategoryId'],
+    })
   }
 
   deleteRecommendedVideoCases = (videoCaseId, transaction) => {
