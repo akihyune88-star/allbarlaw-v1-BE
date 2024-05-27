@@ -371,9 +371,7 @@ class CasesService {
     const caseId = updateCaseRequestDto.type === 'blog' ? 'blogCaseId' : 'videoCaseId'
 
     try {
-      const caseData = await caseFinder[updateCaseRequestDto.type](
-        updateCaseRequestDto[`${updateCaseRequestDto.type}CaseId`],
-      )
+      const caseData = await caseFinder[updateCaseRequestDto.type](updateCaseRequestDto[caseId])
 
       if (updateCaseRequestDto.subcategoryId !== caseData.subcategoryId) {
         const caseLiteral = updateCaseRequestDto.type === 'blog' ? 'BlogCases' : 'VideoCases'
