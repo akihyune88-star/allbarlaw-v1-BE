@@ -1,5 +1,3 @@
-const { schema } = require('../../../../models/menuEndpoint.model')
-
 module.exports = {
   '/admin/cases/blog': {
     post: {
@@ -242,6 +240,15 @@ module.exports = {
           schema: {
             type: 'string',
             example: 'likesCount',
+          },
+        },
+        {
+          name: 'order',
+          in: 'query',
+          description: '정렬 순서, [ASC, DESC]',
+          schema: {
+            type: 'string',
+            example: 'ASC',
           },
         },
         {

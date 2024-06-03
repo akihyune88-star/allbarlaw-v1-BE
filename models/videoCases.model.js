@@ -94,6 +94,7 @@ class VideoCase extends Sequelize.Model {
     db.VideoCase.hasMany(db.VideoCaseLike, { foreignKey: 'videoCaseId', onDelete: 'CASCADE' })
     db.VideoCase.hasMany(db.VideoCaseView, { foreignKey: 'videoCaseId', onDelete: 'CASCADE' })
     db.VideoCase.hasMany(db.PickVideoCase, { foreignKey: 'videoCaseId', onDelete: 'CASCADE' })
+    db.VideoCase.hasMany(db.MainVideoCase, { foreignKey: 'videoCaseId', onDelete: 'CASCADE' })
     db.VideoCase.hasMany(db.RecommendedVideoCase, {
       as: 'Recommendations',
       foreignKey: 'videoCaseId',

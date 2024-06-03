@@ -87,6 +87,8 @@ class BlogCase extends Sequelize.Model {
     db.BlogCase.hasMany(db.BlogCaseLike, { foreignKey: 'blogCaseId', onDelete: 'CASCADE' })
     db.BlogCase.hasMany(db.BlogCaseView, { foreignKey: 'blogCaseId', onDelete: 'CASCADE' })
     db.BlogCase.hasMany(db.PickBlogCase, { foreignKey: 'blogCaseId', allowNull: false, onDelete: 'CASCADE' })
+    db.BlogCase.hasMany(db.MainBlogCase, { foreignKey: 'blogCaseId', allowNull: false, onDelete: 'CASCADE' })
+    db.BlogCase.hasMany(db.MainLegalCase, { foreignKey: 'blogCaseId', allowNull: false, onDelete: 'CASCADE' })
   }
 }
 

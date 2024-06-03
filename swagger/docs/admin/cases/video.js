@@ -319,6 +319,15 @@ module.exports = {
           },
         },
         {
+          name: 'order',
+          in: 'query',
+          description: '정렬 순서, [ASC, DESC]',
+          schema: {
+            type: 'string',
+            example: 'ASC',
+          },
+        },
+        {
           name: 'subcategoryId',
           in: 'path',
           required: true,

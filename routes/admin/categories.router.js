@@ -4,7 +4,6 @@ const router = express.Router()
 const wrapAsync = require('../../helper/wrapAsync')
 
 const { iconUpload } = require('../../middleware/file.upload.middleware')
-
 const permissionValidateMiddleware = require('../../middleware/permission.validate.middleware')
 
 const CategoriesController = require('../../controllers/categories.controller')

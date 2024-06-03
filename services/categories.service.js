@@ -97,7 +97,6 @@ class CategoriesService {
 
   deleteSubcategory = async deleteSubcategoryRequestDto => {
     const uncategorizedSubcategory = await this.categoriesRepository.getUncategorizedSubcategory()
-    console.log(uncategorizedSubcategory)
 
     if (deleteSubcategoryRequestDto.categoryId === uncategorizedSubcategory.id) {
       throw new UnprocessableEntity('미분류 카테고리는 삭제할 수 없습니다.')
@@ -136,24 +135,31 @@ class CategoriesService {
 
     const getCategoryData = await this.categoriesRepository.getSUbcategoryWithCategory(casesRequestDto.subcategoryId)
 
+    const { order } = casesRequestDto
+    const isASC = order === 'ASC'
+
     const sortMap = {
-      likesCount: ['likesCount', 'DESC'],
-      viewCount: ['viewCount', 'DESC'],
-      latest: ['publishedAt', 'DESC'],
-      recommended: ['orderIndex', 'ASC'],
-      newest: ['createdAt', 'DESC'],
+      likesCount: ['likesCount', order],
+      viewCount: ['viewCount', order],
+      latest: ['publishedAt', order],
+      recommended: ['orderIndex', order],
+      newest: ['createdAt', order],
+      isCertified: ['isCertified', order],
     }
 
     const sortedBy = getSortBy(casesRequestDto.sort)
 
     casesRequestDto.order = [sortMap[casesRequestDto.sort], ['id', 'DESC']]
-    // casesRequestDto.sort = getSortBy(casesRequestDto.sort)
+    casesRequestDto.sort = getSortBy(casesRequestDto.sort)
     casesRequestDto.whereClause = getWhereClause(
       sortedBy,
+      isASC,
       casesRequestDto.cursor,
       casesRequestDto.cursorId,
       casesRequestDto.subcategoryId,
     )
+
+    console.log(casesRequestDto.whereClause)
 
     const isFirst = !casesRequestDto.cursor || !casesRequestDto.cursorId
     const isBlog = casesRequestDto.type === 'blog'

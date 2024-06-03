@@ -24,6 +24,15 @@ module.exports = {
           },
         },
         {
+          name: 'order',
+          in: 'query',
+          description: '정렬 순서, [ASC, DESC]',
+          required: false,
+          schema: {
+            type: 'string',
+          },
+        },
+        {
           name: 'cursor',
           in: 'query',
           description: '페이지네이션을 위한 Cursor',

@@ -94,4 +94,12 @@ router.post(
 
 router.patch('/blog/summarize/:blogCaseId', permissionValidateMiddleware, wrapAsync(casesController.summarizeBlogCase))
 
+router.post('/main/legal', permissionValidateMiddleware, wrapAsync(casesController.createMainLegalCases))
+router.post('/main/blog', permissionValidateMiddleware, wrapAsync(casesController.createMainBlogCases))
+router.post('/main/video', permissionValidateMiddleware, wrapAsync(casesController.createMainVideoCases))
+
+router.delete('/main/legal', permissionValidateMiddleware, wrapAsync(casesController.deleteMainLegalCases))
+router.delete('/main/blog', permissionValidateMiddleware, wrapAsync(casesController.deleteMainBlogCases))
+router.delete('/main/video', permissionValidateMiddleware, wrapAsync(casesController.deleteMainVideoCases))
+
 module.exports = router

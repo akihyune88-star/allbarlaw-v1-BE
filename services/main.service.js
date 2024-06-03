@@ -17,12 +17,6 @@ class MainService {
   getInitializeData = async ip => {
     const keywords = []
 
-    // const categories = await this.categoriesRepository.getCategories()
-    // const getLegalCases = await this.mainRepository.getLegalCases(ip)
-    // const getBlogCases = await this.mainRepository.getBlogCases(ip)
-    // const getVideoCases = await this.mainRepository.getVideoCases(ip)
-    // const getADs = await this.adsService.getADs()
-
     const [categories, getLegalCases, getBlogCases, getVideoCases, getADs] = await Promise.all([
       this.categoriesRepository.getCategories(),
       this.mainRepository.getLegalCases(ip),

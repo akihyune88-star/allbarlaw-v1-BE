@@ -16,6 +16,9 @@ class CasesRepository {
     TagModel,
     PickBlogCaseModel,
     PickVideoCaseModel,
+    MainLegalCaseModel,
+    MainBlogCaseModel,
+    MainVideoCaseModel,
   ) {
     this.blogCaseModel = BlogCaseModel
     this.videoCaseModel = VideoCaseModel
@@ -31,6 +34,9 @@ class CasesRepository {
     this.tagModel = TagModel
     this.pickBlogCaseModel = PickBlogCaseModel
     this.pickVideoCaseModel = PickVideoCaseModel
+    this.mainLegalCaseModel = MainLegalCaseModel
+    this.mainBlogCaseModel = MainBlogCaseModel
+    this.mainVideoCaseModel = MainVideoCaseModel
   }
 
   createVideoCase = createVideoCaseRequestDto => {
@@ -839,6 +845,153 @@ class CasesRepository {
 
   bulkDeleteVideoCaseTags = videoCaseIds => {
     return this.videoCaseTagModel.destroy({ where: { videoCaseId: videoCaseIds } })
+  }
+
+  findMainLegalCases = ip => {
+    return this.mainLegalCaseModel.findAll({
+      attributes: ['id', 'orderIndex'],
+      include: [
+        {
+          model: this.blogCaseModel,
+          include: [
+            { model: this.blogCaseLikeModel, where: { ip }, required: false },
+            {
+              model: this.subcategoryModel,
+              attributes: { exclude: ['createdAt', 'updatedAt'] },
+              include: [{ model: this.categoryModel, attributes: { exclude: ['createdAt', 'updatedAt', 'imgUrl'] } }],
+            },
+          ],
+
+          attributes: {
+            include: [
+              [
+                literal(
+                  `(SELECT COUNT(*) FROM BlogCaseLike WHERE BlogCaseLike.blogCaseId = BlogCase.id AND BlogCaseLike.ip = '${ip}')`,
+                ),
+                'isLiked',
+              ],
+            ],
+            exclude: [
+              'createdAt',
+              'updatedAt',
+              'lawfirmName',
+              'lawyerName',
+              'lawyerEmail',
+              'lawyerContact',
+              'compleate',
+              'source',
+            ],
+          },
+        },
+      ],
+    })
+  }
+
+  findMainBlogCases = ip => {
+    return this.mainBlogCaseModel.findAll({
+      attributes: ['id', 'orderIndex'],
+      include: [
+        {
+          model: this.blogCaseModel,
+          include: [
+            { model: this.blogCaseLikeModel, where: { ip }, required: false },
+            {
+              model: this.subcategoryModel,
+              attributes: { exclude: ['createdAt', 'updatedAt'] },
+              include: [{ model: this.categoryModel, attributes: { exclude: ['createdAt', 'updatedAt', 'imgUrl'] } }],
+            },
+          ],
+
+          attributes: {
+            include: [
+              [
+                literal(
+                  `(SELECT COUNT(*) FROM BlogCaseLike WHERE BlogCaseLike.blogCaseId = BlogCase.id AND BlogCaseLike.ip = '${ip}')`,
+                ),
+                'isLiked',
+              ],
+            ],
+            exclude: [
+              'createdAt',
+              'updatedAt',
+              'lawfirmName',
+              'lawyerName',
+              'lawyerEmail',
+              'lawyerContact',
+              'compleate',
+              'source',
+            ],
+          },
+        },
+      ],
+    })
+  }
+
+  findMainVideoCases = ip => {
+    return this.mainVideoCaseModel.findAll({
+      attributes: ['id', 'orderIndex'],
+      include: [
+        {
+          model: this.videoCaseModel,
+          include: [
+            { model: this.videoCaseLikeModel, where: { ip }, required: false },
+            {
+              model: this.subcategoryModel,
+              attributes: { exclude: ['createdAt', 'updatedAt'] },
+              include: [{ model: this.categoryModel, attributes: { exclude: ['createdAt', 'updatedAt', 'imgUrl'] } }],
+            },
+          ],
+
+          attributes: {
+            include: [
+              [
+                literal(
+                  `(SELECT COUNT(*) FROM VideoCaseLike WHERE VideoCaseLike.videoCaseId = VideoCase.id AND VideoCaseLike.ip = '${ip}')`,
+                ),
+                'isLiked',
+              ],
+            ],
+            exclude: [
+              'createdAt',
+              'updatedAt',
+              'source',
+              'channelDescription',
+              'handleName',
+              'subscriberCount',
+              'channelName',
+            ],
+          },
+        },
+      ],
+    })
+  }
+
+  createMainLegalCases = createMainLegalCasesDto => {
+    return this.mainLegalCaseModel.bulkCreate(createMainLegalCasesDto)
+  }
+
+  createMainBlogCases = createMainBlogCasesDto => {
+    return this.mainBlogCaseModel.bulkCreate(createMainBlogCasesDto)
+  }
+
+  createMainVideoCases = createMainVideoCasesDto => {
+    return this.mainVideoCaseModel.bulkCreate(createMainVideoCasesDto)
+  }
+
+  findBlogCasesByKeyword = keyword => {}
+
+  findVideoCasesByKeyWord = keyword => {}
+
+  deleteMainLegalCases = deleteMainLegalCasesDto => {
+    return this.mainLegalCaseModel.destroy({ where: { id: deleteMainLegalCasesDto.caseIds } })
+  }
+
+  deleteMainBlogCases = deleteMainBlogCasesDto => {
+    return this.mainBlogCaseModel.destroy({ where: { id: deleteMainBlogCasesDto.caseIds } })
+  }
+
+  deleteMainVideoCases = deleteMainVideoCasesDto => {
+    return this.mainVideoCaseModel.destroy({ where: { id: deleteMainVideoCasesDto.caseIds } })
   }
 }
 
