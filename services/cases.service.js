@@ -172,10 +172,11 @@ class CasesService {
     updateCaseOrderIndexRequestDto.prevOrderIndex = updateCaseOrderIndexRequestDto.prevOrderIndex || null
     updateCaseOrderIndexRequestDto.nextOrderIndex = updateCaseOrderIndexRequestDto.nextOrderIndex || null
 
-    // const orderIndex = await this.getNewOrderIndex(
-    //   updateCaseOrderIndexRequestDto.prevOrderIndex,
-    //   updateCaseOrderIndexRequestDto.nextOrderIndex,
-    // )
+    if (updateCaseOrderIndexRequestDto.prevOrderIndex > updateCaseOrderIndexRequestDto.nextOrderIndex) {
+      const { prevOrderIndex, nextOrderIndex } = updateCaseOrderIndexRequestDto
+      updateCaseOrderIndexRequestDto.prevOrderIndex = nextOrderIndex
+      updateCaseOrderIndexRequestDto.nextOrderIndex = prevOrderIndex
+    }
 
     const orderIndex = getOrderIndex(
       updateCaseOrderIndexRequestDto.prevOrderIndex,
