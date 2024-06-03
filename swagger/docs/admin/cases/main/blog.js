@@ -1,5 +1,16 @@
 module.exports = {
   '/admin/cases/main/blog': {
+    get: {
+      tags: ['Admin'],
+      summary: '메인 블로그 사례 목록 조회',
+      description: '메인 블로그 사례 목록 조회',
+      security: [{ bearerAuth: [] }],
+      responses: {
+        200: {
+          description: 'Blog Case 목록 조회 성공',
+        },
+      },
+    },
     post: {
       tags: ['Admin'],
       summary: '메인 블로그 사례 등록',

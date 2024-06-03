@@ -212,6 +212,24 @@ class CasesController {
     return res.status(204).json(result)
   }
 
+  getMainLegalCases = async (req, res) => {
+    const ip = requestIp.getClientIp(req)
+    const result = await this.casesService.findMainLegalCases(ip)
+    return res.status(200).json(result)
+  }
+
+  getMainBlogCases = async (req, res) => {
+    const ip = requestIp.getClientIp(req)
+    const result = await this.casesService.findMainBlogCases(ip)
+    return res.status(200).json(result)
+  }
+
+  getMainVideoCases = async (req, res) => {
+    const ip = requestIp.getClientIp(req)
+    const result = await this.casesService.findMainVideoCases(ip)
+    return res.status(200).json(result)
+  }
+
   //* User Pages
   getInitializeData = async (req, res) => {
     const result = await this.casesService.getInitializeData()

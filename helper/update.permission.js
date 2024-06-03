@@ -231,6 +231,7 @@ function matchEndpoints(endpoints, menus) {
     {
       menu: '메인 법률 정보 사례 노출',
       endpoints: [
+        { endpoint: '/admin/cases/main/legal', method: 'GET' },
         { endpoint: '/admin/cases/main/legal', method: 'POST' },
         { endpoint: '/admin/cases/main/legal', method: 'DELETE' },
       ],
@@ -238,6 +239,7 @@ function matchEndpoints(endpoints, menus) {
     {
       menu: '메인 블로그 사례 노출',
       endpoints: [
+        { endpoint: '/admin/cases/main/legal', method: 'GET' },
         { endpoint: '/admin/cases/main/blog', method: 'POST' },
         { endpoint: '/admin/cases/main/blog', method: 'DELETE' },
       ],
@@ -245,6 +247,7 @@ function matchEndpoints(endpoints, menus) {
     {
       menu: '메인 영상 사례 노출',
       endpoints: [
+        { endpoint: '/admin/cases/main/legal', method: 'GET' },
         { endpoint: '/admin/cases/main/video', method: 'POST' },
         { endpoint: '/admin/cases/main/video', method: 'DELETE' },
       ],
