@@ -43,14 +43,6 @@ router.delete('/blog/remove', permissionValidateMiddleware, wrapAsync(casesContr
 
 router.delete('/video/remove', permissionValidateMiddleware, wrapAsync(casesController.deleteVideoCases))
 
-router.get('/:subcategoryId/blog', permissionValidateMiddleware, wrapAsync(casesController.getAllBlogCases))
-
-router.get('/:subcategoryId/video', permissionValidateMiddleware, wrapAsync(casesController.getAllVideoCases))
-
-router.get('/:subcategoryId/blog/list', permissionValidateMiddleware, wrapAsync(casesController.getAllBlogCases))
-
-router.get('/:subcategoryId/video/list', permissionValidateMiddleware, wrapAsync(casesController.getAllVideoCases))
-
 router.get('/blog/:blogCaseId', permissionValidateMiddleware, wrapAsync(casesController.getBlogCaseDetail))
 
 router.get('/video/:videoCaseId', permissionValidateMiddleware, wrapAsync(casesController.getVideoCaseDetail))
@@ -101,5 +93,17 @@ router.post('/main/video', permissionValidateMiddleware, wrapAsync(casesControll
 router.delete('/main/legal', permissionValidateMiddleware, wrapAsync(casesController.deleteMainLegalCases))
 router.delete('/main/blog', permissionValidateMiddleware, wrapAsync(casesController.deleteMainBlogCases))
 router.delete('/main/video', permissionValidateMiddleware, wrapAsync(casesController.deleteMainVideoCases))
+
+router.get('/main/legal', permissionValidateMiddleware, wrapAsync(casesController.getMainLegalCases))
+router.get('/main/blog', permissionValidateMiddleware, wrapAsync(casesController.getMainBlogCases))
+router.get('/main/video', permissionValidateMiddleware, wrapAsync(casesController.getMainVideoCases))
+
+router.get('/:subcategoryId/blog', permissionValidateMiddleware, wrapAsync(casesController.getAllBlogCases))
+
+router.get('/:subcategoryId/video', permissionValidateMiddleware, wrapAsync(casesController.getAllVideoCases))
+
+router.get('/:subcategoryId/blog/list', permissionValidateMiddleware, wrapAsync(casesController.getAllBlogCases))
+
+router.get('/:subcategoryId/video/list', permissionValidateMiddleware, wrapAsync(casesController.getAllVideoCases))
 
 module.exports = router

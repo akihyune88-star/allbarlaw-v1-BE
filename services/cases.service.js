@@ -638,6 +638,28 @@ class CasesService {
     return this.deleteMainCases(deleteMainVideoCasesDto, 'deleteMainVideoCases')
   }
 
+  findMainCases = async (ip, type, method) => {
+    const mainCases = await this.casesRepository[method](ip)
+
+    const caseType = type === 'blog' ? 'BlogCases' : 'VideoCases'
+
+    const cases = mainCases.map(mainCase => mainCase[caseType])
+
+    return cases
+  }
+
+  findMainLegalCases = async ip => {
+    return this.findMainCases(ip, 'blog', 'findMainLegalCases')
+  }
+
+  findMainBlogCases = async ip => {
+    return this.findMainCases(ip, 'blog', 'findMainBlogCases')
+  }
+
+  findMainVideoCases = async ip => {
+    return this.findMainCases(ip, 'video', 'findMainVideoCases')
+  }
+
   searchMainCases = async searchMainCasesDto => {
     const mainCases = await this.casesRepository.search(searchMainCasesDto)
 
