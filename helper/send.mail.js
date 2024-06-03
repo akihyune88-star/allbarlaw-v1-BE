@@ -28,13 +28,13 @@ const sendResetPassword = (newPassword, email) => {
 
     transporter.sendMail(mailOptions, error => {
       if (error) {
-        console.log(error)
+        console.error(error)
       } else {
         console.log('Email sent')
       }
     })
   } catch (err) {
-    console.log(err)
+    console.error(err)
   }
 }
 

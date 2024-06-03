@@ -306,7 +306,7 @@ module.exports = {
     get: {
       tags: ['Admin'],
       summary: '영상 사례 전체 조회',
-      description: '정렬 기준, [likesCount, viewCount, latest, recommended, newest]',
+      description: '정렬 기준, [likesCount, viewCount, latest, recommended, newest, isCertified]',
       security: [{ bearerAuth: [] }],
       parameters: [
         {
