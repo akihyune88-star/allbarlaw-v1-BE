@@ -102,7 +102,7 @@ class CategoriesController {
     const getBlogCasesRequestDto = {
       subcategoryId,
       sort,
-      order: !order && sort === 'recommended' ? 'ASC' : 'DESC',
+      order: order || 'DESC',
       ip,
       cursor,
       cursorId,
@@ -122,7 +122,7 @@ class CategoriesController {
     const getVideoCasesRequestDto = {
       subcategoryId,
       sort,
-      order: !order && sort === 'recommended' ? 'ASC' : 'DESC',
+      order: order || 'DESC',
       ip,
       cursor,
       cursorId,
