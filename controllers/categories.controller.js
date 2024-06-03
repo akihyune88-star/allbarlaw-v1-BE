@@ -102,7 +102,7 @@ class CategoriesController {
     const getBlogCasesRequestDto = {
       subcategoryId,
       sort,
-      order,
+      order: order || 'DESC',
       ip,
       cursor,
       cursorId,

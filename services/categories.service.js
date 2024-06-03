@@ -159,8 +159,6 @@ class CategoriesService {
       casesRequestDto.subcategoryId,
     )
 
-    console.log(casesRequestDto.whereClause)
-
     const isFirst = !casesRequestDto.cursor || !casesRequestDto.cursorId
     const isBlog = casesRequestDto.type === 'blog'
 
