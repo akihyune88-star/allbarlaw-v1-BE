@@ -16,6 +16,7 @@ module.exports = {
     }
 
     const menuData = [
+      '계정 관리',
       '분야 설정',
       '전체 분야 리스트',
       '블로그 리스트',
@@ -24,6 +25,10 @@ module.exports = {
       '영상 리스트',
       '영상 순서변경',
       '영상 등록',
+      '메인 텍스트 광고',
+      '메인 법률 정보 사례 노출',
+      '메인 블로그 사례 노출',
+      '메인 영상 사례 노출',
     ]
 
     await queryInterface.bulkInsert(

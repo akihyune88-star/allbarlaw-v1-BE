@@ -144,9 +144,9 @@ function matchEndpoints(endpoints, menus) {
       menu: '계정 관리',
       endpoints: [
         { endpoint: '/admin/auth/signup', method: 'POST' },
-        { endpoint: '/admin/user/:adminId', method: 'PATCH' },
-        { endpoint: '/admin/user/:adminId', method: 'DELETE' },
-        { endpoint: '/admin/user/:adminId/password', method: 'PATCH' },
+        { endpoint: '/admin/users/:adminId', method: 'PATCH' },
+        { endpoint: '/admin/users/:adminId', method: 'DELETE' },
+        { endpoint: '/admin/users/:adminId/password', method: 'PATCH' },
       ],
     },
     {
