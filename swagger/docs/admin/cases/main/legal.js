@@ -1,0 +1,65 @@
+module.exports = {
+  '/admin/cases/main/legal': {
+    post: {
+      tags: ['Admin'],
+      summary: '메인 법률 정보 등록',
+      description: '메인 법률 정보 등록',
+      security: [{ bearerAuth: [] }],
+      requestBody: {
+        content: {
+          'application/json': {
+            schema: {
+              properties: {
+                caseIds: {
+                  type: 'array',
+                  description: '등록할 사례 Id 배열',
+                  example: [1, 2, 3],
+                },
+              },
+            },
+          },
+        },
+      },
+      responses: {
+        201: {
+          description: 'Legal Case 등록 성공',
+        },
+        400: {
+          $ref: '#/components/schemas/ValidationError',
+        },
+        401: {
+          $ref: '#/components/schemas/Unauthorized',
+        },
+      },
+    },
+    delete: {
+      tags: ['Admin'],
+      summary: '메인 법률 정보 삭제',
+      description: '메인 법률 정보 삭제',
+      security: [{ bearerAuth: [] }],
+      requestBody: {
+        content: {
+          'application/json': {
+            schema: {
+              properties: {
+                caseIds: {
+                  type: 'array',
+                  description: '삭제할 사례 Id 배열',
+                  example: [1, 2, 3],
+                },
+              },
+            },
+          },
+        },
+      },
+      responses: {
+        200: {
+          description: 'Legal Case 삭제 성공',
+        },
+        401: {
+          $ref: '#/components/schemas/Unauthorized',
+        },
+      },
+    },
+  },
+}

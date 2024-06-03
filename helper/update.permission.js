@@ -141,6 +141,15 @@ function matchEndpoints(endpoints, menus) {
   // ]
   const getMatchData = [
     {
+      menu: '계정 관리',
+      endpoints: [
+        { endpoint: '/admin/auth/signup', method: 'POST' },
+        { endpoint: '/admin/user/:adminId', method: 'PATCH' },
+        { endpoint: '/admin/user/:adminId', method: 'DELETE' },
+        { endpoint: '/admin/user/:adminId/password', method: 'PATCH' },
+      ],
+    },
+    {
       menu: '분야 설정',
       endpoints: [
         { endpoint: '/admin/categories', method: 'GET' },
@@ -212,6 +221,34 @@ function matchEndpoints(endpoints, menus) {
         { endpoint: '/admin/cases/video/channel', method: 'GET' },
       ],
     },
+    {
+      menu: '메인 텍스트 광고',
+      endpoints: [
+        { endpoint: '/admin/ads', method: 'GET' },
+        { endpoint: '/admin/ads', method: 'PUT' },
+      ],
+    },
+    {
+      menu: '메인 법률 정보 사례 노출',
+      endpoints: [
+        { endpoint: '/admin/cases/main/legal', method: 'POST' },
+        { endpoint: '/admin/cases/main/legal', method: 'DELETE' },
+      ],
+    },
+    {
+      menu: '메인 블로그 사례 노출',
+      endpoints: [
+        { endpoint: '/admin/cases/main/blog', method: 'POST' },
+        { endpoint: '/admin/cases/main/blog', method: 'DELETE' },
+      ],
+    },
+    {
+      menu: '메인 영상 사례 노출',
+      endpoints: [
+        { endpoint: '/admin/cases/main/video', method: 'POST' },
+        { endpoint: '/admin/cases/main/video', method: 'DELETE' },
+      ],
+    },
   ]
 
   const matchedData = menus.map(menu => {
@@ -234,11 +271,15 @@ function matchEndpoints(endpoints, menus) {
 }
 
 const createMenuEndpoint = async matchedData => {
+  const menusData = []
   matchedData.forEach(data => {
     data.endpointIds.forEach(endpointId => {
-      MenuEndpoint.create({ menuId: data.menuId, endpointId })
+      // MenuEndpoint.create({ menuId: data.menuId, endpointId })
+      menusData.push({ menuId: data.menuId, endpointId })
     })
   })
+
+  MenuEndpoint.bulkCreate(menusData)
 }
 
 module.exports = { createEndpoint, updateMenuEndpoint }

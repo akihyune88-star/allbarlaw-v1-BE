@@ -96,12 +96,13 @@ class CategoriesController {
   //* UserPage
   getBlogCases = async (req, res) => {
     const { subcategoryId } = await getCasesParmasSchema.validateAsync(req.params)
-    const { sort, cursor, cursorId } = await getCasesSchema.validateAsync(req.query)
+    const { sort, order, cursor, cursorId } = await getCasesSchema.validateAsync(req.query)
     const ip = requestIp.getClientIp(req)
 
     const getBlogCasesRequestDto = {
       subcategoryId,
       sort,
+      order: order || 'DESC',
       ip,
       cursor,
       cursorId,
@@ -115,12 +116,13 @@ class CategoriesController {
 
   getVideoCases = async (req, res) => {
     const { subcategoryId } = await getCasesParmasSchema.validateAsync(req.params)
-    const { sort, cursor, cursorId } = await getCasesSchema.validateAsync(req.query)
+    const { sort, order, cursor, cursorId } = await getCasesSchema.validateAsync(req.query)
     const ip = requestIp.getClientIp(req)
 
     const getVideoCasesRequestDto = {
       subcategoryId,
       sort,
+      order,
       ip,
       cursor,
       cursorId,

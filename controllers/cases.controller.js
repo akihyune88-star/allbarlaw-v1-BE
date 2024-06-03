@@ -173,6 +173,45 @@ class CasesController {
     return res.sendStatus(200)
   }
 
+  createMainLegalCases = async (req, res) => {
+    const createMainLegalCasesRequestDto = req.body
+    createMainLegalCasesRequestDto.ip = requestIp.getClientIp(req)
+    const result = await this.casesService.createMainLegalCases(createMainLegalCasesRequestDto)
+    return res.status(201).json(result)
+  }
+
+  createMainBlogCases = async (req, res) => {
+    const createMainBlogCasesRequestDto = req.body
+    createMainBlogCasesRequestDto.ip = requestIp.getClientIp(req)
+    const result = await this.casesService.createMainBlogCases(createMainBlogCasesRequestDto)
+    return res.status(201).json(result)
+  }
+
+  createMainVideoCases = async (req, res) => {
+    const createMainVideoCasesRequestDto = req.body
+    createMainVideoCasesRequestDto.ip = requestIp.getClientIp(req)
+    const result = await this.casesService.createMainVideoCases(createMainVideoCasesRequestDto)
+    return res.status(201).json(result)
+  }
+
+  deleteMainLegalCases = async (req, res) => {
+    const deleteMainLegalCasesRequestDto = req.body
+    const result = await this.casesService.deleteMainLegalCases(deleteMainLegalCasesRequestDto)
+    return res.status(204).json(result)
+  }
+
+  deleteMainBlogCases = async (req, res) => {
+    const deleteMainBlogCasesRequestDto = req.body
+    const result = await this.casesService.deleteMainBlogCases(deleteMainBlogCasesRequestDto)
+    return res.status(204).json(result)
+  }
+
+  deleteMainVideoCases = async (req, res) => {
+    const deleteMainVideoCasesRequestDto = req.body
+    const result = await this.casesService.deleteMainVideoCases(deleteMainVideoCasesRequestDto)
+    return res.status(204).json(result)
+  }
+
   //* User Pages
   getInitializeData = async (req, res) => {
     const result = await this.casesService.getInitializeData()

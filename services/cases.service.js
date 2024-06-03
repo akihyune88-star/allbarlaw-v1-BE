@@ -25,6 +25,9 @@ const {
   PickBlogCase,
   PickVideoCase,
   UserLog,
+  MainLegalCase,
+  MainBlogCase,
+  MainVideoCase,
 } = require('../models')
 
 const {
@@ -65,6 +68,9 @@ class CasesService {
       Tag,
       PickBlogCase,
       PickVideoCase,
+      MainLegalCase,
+      MainBlogCase,
+      MainVideoCase,
     )
     this.categoriesRepository = new CategoriesRepository(
       Category,
@@ -78,8 +84,11 @@ class CasesService {
       Tag,
     )
     this.fetchBlogContent = fetchBlogContent
-    this.maxPickCases = process.env.MAX_PICK_CASES
     this.logsRepository = new LogsRepository(UserLog)
+    this.maxPickCases = process.env.MAX_PICK_CASES
+    this.maxMainLegalCases = process.env.MAX_MAIN_LEGAL_CASES
+    this.maxMainBlogCases = process.env.MAX_MAIN_BLOG_CASES
+    this.maxMainVideoCases = process.env.MAX_MAIN_VIDEO_CASES
   }
 
   //* Admin Page
@@ -298,12 +307,15 @@ class CasesService {
       video: dto => this.casesRepository.findPickVideoCases(dto),
     }
 
+    const { order } = casesRequestDto
+
     const sortMap = {
-      likesCount: ['likesCount', 'DESC'],
-      viewCount: ['viewCount', 'DESC'],
-      latest: ['publishedAt', 'DESC'],
-      recommended: ['orderIndex', 'ASC'],
-      newest: ['createdAt', 'DESC'],
+      likesCount: ['likesCount', order],
+      viewCount: ['viewCount', order],
+      latest: ['publishedAt', order],
+      recommended: ['orderIndex', order],
+      newest: ['createdAt', order],
+      isCertified: ['isCertified', order],
     }
 
     casesRequestDto.order = [sortMap[casesRequestDto.sort]]
@@ -558,6 +570,77 @@ class CasesService {
     })
 
     return fetchCases
+  }
+
+  createMainCases = async (dto, type, maxCases, findCasesMethod, createCasesMethod) => {
+    const mainCases = await this.casesRepository[findCasesMethod](dto.ip)
+
+    const threshold = maxCases - mainCases.length
+
+    if (threshold < dto.caseIds.length) throw new Conflict('최대 등록 개수를 초과하였습니다.')
+
+    const maxOrderIndex = mainCases.length ? Math.max(...mainCases.map(caseItem => caseItem.orderIndex)) : 0
+
+    const cases = dto.caseIds.map((id, index) => ({
+      [`${type}CaseId`]: id,
+      orderIndex: maxOrderIndex + index + 1,
+    }))
+
+    const createdCases = await this.casesRepository[createCasesMethod](cases)
+
+    return createdCases
+  }
+
+  createMainLegalCases = createMainLegalCasesDto => {
+    return this.createMainCases(
+      createMainLegalCasesDto,
+      'blog',
+      this.maxMainLegalCases,
+      'findMainLegalCases',
+      'createMainLegalCases',
+    )
+  }
+
+  createMainBlogCases = createMainBlogCasesDto => {
+    return this.createMainCases(
+      createMainBlogCasesDto,
+      'blog',
+      this.maxMainBlogCases,
+      'findMainBlogCases',
+      'createMainBlogCases',
+    )
+  }
+
+  createMainVideoCases = createMainVideoCasesDto => {
+    return this.createMainCases(
+      createMainVideoCasesDto,
+      'video',
+      this.maxMainVideoCases,
+      'findMainVideoCases',
+      'createMainVideoCases',
+    )
+  }
+
+  deleteMainCases = async (dto, deleteCaseMethod) => {
+    return this.casesRepository[deleteCaseMethod](dto)
+  }
+
+  deleteMainLegalCases = async deleteMainLegalCasesDto => {
+    return this.deleteMainCases(deleteMainLegalCasesDto, 'deleteMainLegalCases')
+  }
+
+  deleteMainBlogCases = async deleteMainBlogCasesDto => {
+    return this.deleteMainCases(deleteMainBlogCasesDto, 'deleteMainBlogCases')
+  }
+
+  deleteMainVideoCases = async deleteMainVideoCasesDto => {
+    return this.deleteMainCases(deleteMainVideoCasesDto, 'deleteMainVideoCases')
+  }
+
+  searchMainCases = async searchMainCasesDto => {
+    const mainCases = await this.casesRepository.search(searchMainCasesDto)
+
+    return mainCases
   }
 
   //* UserPage

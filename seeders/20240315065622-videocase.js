@@ -30,6 +30,10 @@ module.exports = {
       updatedAt: new Date(),
     }
 
+    function randomBoolean() {
+      return Math.random() >= 0.5
+    }
+
     const videoCasesData = []
     let orderIndex = getOrderIndex(null, null)
     for (let i = 1; i < 40; i++) {
@@ -49,7 +53,7 @@ module.exports = {
           lawyerName: rand4() ? '올바로' : null,
           lawyerEmail: rand4() ? 'allbarlaw@allbarlaw.com' : null,
           lawyerContact: rand4() ? '010-1234-5678' : null,
-          isCertified: true,
+          isCertified: randomBoolean(),
           likesCount: rand2(),
           viewCount: rand1(),
           orderIndex,

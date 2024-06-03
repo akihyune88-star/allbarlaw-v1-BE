@@ -180,6 +180,10 @@ const sort = joi.string().required().messages({
   'any.required': 'sort 를 입력해 주세요.',
 })
 
+const order = joi.string().allow('').messages({
+  'string.base': 'order 는 string 이어야 합니다.',
+})
+
 const newPassword = joi.string().min(8).max(16).required().messages({
   'string.base': 'newPassword 는 string 이어야 합니다.',
   'any.required': 'newPassword 를 입력해 주세요.',
@@ -218,7 +222,7 @@ const updateAdminSchema = joi.object({
 })
 
 const getCasesParmasSchema = joi.object({ subcategoryId })
-const getCasesSchema = joi.object({ sort, cursor, cursorId })
+const getCasesSchema = joi.object({ sort, order, cursor, cursorId })
 
 const signupSchema = joi.object({
   account,
