@@ -319,7 +319,7 @@ class CasesService {
       isCertified: ['isCertified', order],
     }
 
-    casesRequestDto.order = [sortMap[casesRequestDto.sort]]
+    casesRequestDto.order = [sortMap[casesRequestDto.sort], ['id', 'DESC']]
 
     const pickcasesPromise = await pickCaseFinder[casesRequestDto.type]()
 
