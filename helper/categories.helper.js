@@ -14,35 +14,27 @@ function getSortBy(sort) {
 }
 
 function getWhereClause(sort, isASC, cursor, cursorId, subcategoryId) {
-  // if (sort === 'orderIndex' && cursor && cursorId) {
-  //   return or(
-  //     { [sort]: { [Op.gt]: cursor }, subcategoryId },
-  //     { [sort]: cursor, id: { [Op.gt]: cursorId }, subcategoryId },
-  //   )
-  // }
-  // if (sort && cursor && cursorId) {
-  //   return or(
-  //     { [sort]: { [Op.lt]: cursor }, subcategoryId },
-  //     { [sort]: cursor, id: { [Op.lt]: cursorId }, subcategoryId },
-  //   )
-  // }
+  const direction = isASC ? Op.gt : Op.lt
+
   if (sort === 'isCertified' && cursor && cursorId) {
     //* isCertified는 true, false 만을 가짐
+    const numberToCursor = cursor === 'true' ? 1 : 0
+
     return or(
-      { [sort]: { [isASC ? Op.gte : Op.lte]: cursor }, subcategoryId },
-      { [sort]: cursor, id: { [isASC ? Op.gt : Op.lt]: cursorId }, subcategoryId },
+      { [sort]: { [direction]: numberToCursor }, subcategoryId },
+      { [sort]: numberToCursor, id: { [direction]: cursorId }, subcategoryId },
     )
   }
 
   if (sort && cursor && cursorId) {
     return or(
-      { [sort]: { [isASC ? Op.gt : Op.lt]: cursor }, subcategoryId },
-      { [sort]: cursor, id: { [isASC ? Op.gt : Op.lt]: cursorId }, subcategoryId },
+      { [sort]: { [direction]: cursor }, subcategoryId },
+      { [sort]: cursor, id: { [direction]: cursorId }, subcategoryId },
     )
   }
 
   if (sort && cursor) {
-    return { [sort]: { [isASC ? Op.gt : Op.lt]: cursor }, subcategoryId }
+    return { [sort]: { [direction]: cursor }, subcategoryId }
   }
 
   return { subcategoryId }

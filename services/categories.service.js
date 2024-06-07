@@ -159,7 +159,7 @@ class CategoriesService {
       casesRequestDto.subcategoryId,
     )
 
-    const isFirst = !casesRequestDto.cursor || !casesRequestDto.cursorId
+    const isFirst = !casesRequestDto.cursor && !casesRequestDto.cursorId
     const isBlog = casesRequestDto.type === 'blog'
 
     const cases = {}
