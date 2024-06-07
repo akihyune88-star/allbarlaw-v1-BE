@@ -22,14 +22,14 @@ function getWhereClause(sort, isASC, cursor, cursorId, subcategoryId) {
 
     return or(
       { [sort]: { [direction]: numberToCursor }, subcategoryId },
-      { [sort]: numberToCursor, id: { [direction]: cursorId }, subcategoryId },
+      { [sort]: numberToCursor, id: { [Op.lt]: cursorId }, subcategoryId },
     )
   }
 
   if (sort && cursor && cursorId) {
     return or(
       { [sort]: { [direction]: cursor }, subcategoryId },
-      { [sort]: cursor, id: { [direction]: cursorId }, subcategoryId },
+      { [sort]: cursor, id: { [Op.lt]: cursorId }, subcategoryId },
     )
   }
 
