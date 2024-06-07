@@ -147,12 +147,12 @@ class CategoriesService {
       isCertified: ['isCertified', order],
     }
 
-    const sortedBy = getSortBy(casesRequestDto.sort)
+    const sortedBy = casesRequestDto.sort
 
     casesRequestDto.order = [sortMap[casesRequestDto.sort], ['id', 'DESC']]
     casesRequestDto.sort = getSortBy(casesRequestDto.sort)
     casesRequestDto.whereClause = getWhereClause(
-      sortedBy,
+      casesRequestDto.sort,
       isASC,
       casesRequestDto.cursor,
       casesRequestDto.cursorId,
@@ -181,7 +181,7 @@ class CategoriesService {
         subcategoryId: getCategoryData.id,
         subcategoryName: getCategoryData.subcategoryName,
         categoryId: getCategoryData.categoryId,
-        sortedBy: casesRequestDto.sort,
+        sortedBy,
         tags,
         [`${casesRequestDto.type}CaseCount`]: casesDatas.count,
         pickCases,
@@ -203,7 +203,7 @@ class CategoriesService {
 
     const nextCursor =
       cases[`${casesRequestDto.type}Cases`].length !== 0
-        ? cases[`${casesRequestDto.type}Cases`][cases[`${casesRequestDto.type}Cases`].length - 1][sortedBy]
+        ? cases[`${casesRequestDto.type}Cases`][cases[`${casesRequestDto.type}Cases`].length - 1][casesRequestDto.sort]
         : null
 
     const nextCursorId =
