@@ -1,11 +1,15 @@
+const requestIp = require('request-ip')
+
 const { UserLog, AdminLog } = require('../models')
 
 const userLogger = (req, res, next) => {
   const startTime = performance.now()
   res.on('finish', () => {
     const endTime = performance.now()
-    const { ip, method, path, query, params } = req
+    const { method, path, query, params } = req
     const { statusCode } = res
+
+    const ip = requestIp.getClientIp(req)
 
     UserLog.create({
       ip,
@@ -24,8 +28,10 @@ const adminLogger = (req, res, next) => {
   const startTime = performance.now()
   res.on('finish', () => {
     const endTime = performance.now()
-    const { ip, method, path, query, params, admin } = req
+    const { method, path, query, params, admin } = req
     const { statusCode } = res
+
+    const ip = requestIp.getClientIp(req)
 
     const adminId = admin?.id
 
