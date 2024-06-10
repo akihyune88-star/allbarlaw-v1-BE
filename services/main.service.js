@@ -2,16 +2,14 @@ const MainRepository = require('../repositories/main.repository')
 const CategoriesRepository = require('../repositories/categories.repository')
 const ADsService = require('./ad.service')
 
-const { Category, Subcategory, BlogCase, BlogCaseLike, VideoCase, VideoCaseLike, UserLog } = require('../models')
+const { Category, Subcategory, BlogCase, BlogCaseLike, VideoCase, VideoCaseLike } = require('../models')
 const { processingBlogCases, processingVideoCases } = require('../helper/cases.helper')
-const LogsRepository = require('../repositories/log.repository')
 
 class MainService {
   constructor() {
     this.mainRepository = new MainRepository(Category, Subcategory, BlogCase, BlogCaseLike, VideoCase, VideoCaseLike)
     this.categoriesRepository = new CategoriesRepository(Category, Subcategory)
     this.adsService = new ADsService()
-    this.logRepository = new LogsRepository(UserLog)
   }
 
   getInitializeData = async ip => {
@@ -37,8 +35,6 @@ class MainService {
     const videoCases = processingVideoCases(getVideoCases)
 
     const ads = getADs.filter(ad => Boolean(ad.text))
-
-    this.logRepository.createUserLog('initialize', '', '', ip)
 
     return { keywords, ads, categories, legalCases, blogCases, videoCases }
   }

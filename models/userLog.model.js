@@ -4,26 +4,45 @@ class UserLog extends Sequelize.Model {
   static initiate(sequelize) {
     UserLog.init(
       {
-        action: {
-          type: Sequelize.STRING(10),
-          allowNull: true,
-        },
-        type: {
-          type: Sequelize.STRING(30),
-          allowNull: true,
-        },
-        target: {
-          type: Sequelize.STRING(20),
-          allowNull: true,
-        },
         ip: {
           type: Sequelize.STRING(15),
+          allowNull: false,
+        },
+        method: {
+          type: Sequelize.STRING(10),
+          allowNull: false,
+        },
+        screen: {
+          type: Sequelize.STRING(100),
+          allowNull: false,
+        },
+        parameter: {
+          type: Sequelize.STRING(100),
           allowNull: true,
+        },
+        query: {
+          type: Sequelize.STRING(100),
+          allowNull: true,
+        },
+        responseTime: {
+          type: Sequelize.INTEGER,
+          allowNull: true,
+        },
+        statusCode: {
+          type: Sequelize.INTEGER,
+          allowNull: false,
+        },
+        timestamps: {
+          type: Sequelize.DATE,
+          allowNull: false,
+          defaultValue: Sequelize.NOW,
         },
       },
       {
         sequelize,
-        timestamps: true,
+        timestamps: false,
+        createdAt: false,
+        updatedAt: false,
         underscored: false,
         modelName: 'UserLog',
         tableName: 'UserLog',

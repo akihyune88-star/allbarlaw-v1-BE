@@ -19,6 +19,7 @@ const httpExceptionHandler = require('./middleware/http.exception.middleware')
 const { createEndpoint } = require('./helper/update.permission')
 
 const ApiDocs = require('./swagger/index')
+const loggerMiddleware = require('./middleware/logger.middleware')
 
 sequelize
   .sync() // 서버 실행시마다 테이블을 재생성할건지에 대한 여부
