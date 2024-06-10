@@ -1,6 +1,6 @@
-const { UserLog } = require('../models')
+const { UserLog, AdminLog } = require('../models')
 
-module.exports = (req, res, next) => {
+const userLogger = (req, res, next) => {
   const startTime = performance.now()
   res.on('finish', () => {
     const endTime = performance.now()
@@ -18,4 +18,32 @@ module.exports = (req, res, next) => {
     })
   })
   return next()
+}
+
+const adminLogger = (req, res, next) => {
+  const startTime = performance.now()
+  res.on('finish', () => {
+    const endTime = performance.now()
+    const { ip, method, path, query, params, admin } = req
+    const { statusCode } = res
+
+    const adminId = admin?.id
+
+    AdminLog.create({
+      adminId,
+      ip,
+      method,
+      screen: path,
+      parameter: JSON.stringify(params),
+      query: JSON.stringify(query),
+      responseTime: endTime - startTime,
+      statusCode,
+    })
+  })
+  return next()
+}
+
+module.exports = {
+  userLogger,
+  adminLogger,
 }

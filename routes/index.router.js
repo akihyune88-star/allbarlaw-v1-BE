@@ -16,7 +16,7 @@ router.post('/abc/cba', async (req, res) => {
   return res.status(200).json(result)
 })
 
-router.use('/admin', adminRouter)
-router.use('/', logger, usersRouter)
+router.use('/admin', logger.adminLogger, adminRouter)
+router.use('/', logger.userLogger, usersRouter)
 
 module.exports = router
