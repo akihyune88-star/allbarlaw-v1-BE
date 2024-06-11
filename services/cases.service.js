@@ -716,6 +716,7 @@ class CasesService {
       await this.casesRepository.deleteVideoCaseLike(videoCaseLikeRequestDto)
       return 'unliked'
     }
+    await this.casesRepository.createVideoCaseLike(videoCaseLikeRequestDto)
     return 'liked'
   }
 
