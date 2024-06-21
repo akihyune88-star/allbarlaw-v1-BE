@@ -277,6 +277,7 @@ class CasesController {
     const createCasesRequestDto = req.body
     createCasesRequestDto.filePath = req.file.path
     createCasesRequestDto.type = type
+    createCasesRequestDto.page = +req.query.page
     const result = await this.casesService.createCases(createCasesRequestDto)
     return res.status(201).json(result)
   }

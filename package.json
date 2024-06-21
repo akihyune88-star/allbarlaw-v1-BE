@@ -12,6 +12,7 @@
     "app-root-path": "^3.1.0",
     "aws-sdk": "^2.1571.0",
     "axios": "^1.6.7",
+    "axios-rate-limit": "^1.4.0",
     "bcrypt": "^5.1.1",
     "cheerio": "^1.0.0-rc.12",
     "cookie-parser": "^1.4.6",

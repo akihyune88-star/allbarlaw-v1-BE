@@ -5,6 +5,12 @@ module.exports = {
       summary: '블로그 사례 등록 (다중)',
       description: '블로그 사례 등록 (다중)',
       security: [{ bearerAuth: [] }],
+      parameters: [
+        {
+          in: 'query',
+          name: 'page',
+        },
+      ],
       requestBody: {
         content: {
           'multipart/form-data': {

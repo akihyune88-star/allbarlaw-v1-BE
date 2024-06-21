@@ -1,4 +1,5 @@
 const ExcelJs = require('exceljs')
+const { BadRequestError } = require('./http.exception')
 
 const isNumber = num => {
   const isNum = typeof num === 'number'
@@ -7,10 +8,10 @@ const isNumber = num => {
   return !!(isNum && !isNaN)
 }
 
-const getExcelData = async (type, path) => {
+const getExcelData = async (page, path) => {
   const workbook = new ExcelJs.Workbook()
   await workbook.xlsx.readFile(path)
-  const worksheet = workbook.getWorksheet(type === 'blog' ? 1 : 2)
+  const worksheet = workbook.getWorksheet(page)
   const rows = []
   worksheet.eachRow((row, rowNumber) => {
     if (rowNumber !== 1) {
@@ -25,23 +26,31 @@ const filterEmpty = excelData => {
 }
 
 const mapNamesToIds = (excelData, categoriesData) => {
+  const errors = []
   const mappedExcelData = excelData.map(data => {
-    const category = categoriesData.find(v => v.categoryName === data[3])
+    const category = categoriesData.find(v => v.categoryName === data[3].trim())
     if (!category) {
-      return `${data[3]} 카테고리가 존재하지 않습니다.`
+      // return `${data[3]} 카테고리가 존재하지 않습니다.`
+      // throw new BadRequestError(`${data[3]} 카테고리가 존재하지 않습니다.`)
+      errors.push(`No. ${data[2]} : ${data[3]} 카테고리가 존재하지 않습니다.`)
     }
-    const subcategory = category.Subcategories.find(v => v.subcategoryName === data[4])
+    const subcategory = category?.Subcategories?.find(v => v.subcategoryName === data[4].trim())
 
     if (!subcategory) {
-      return `${data[3]} 카테고리에 ${data[4]} 서브카테고리가 존재하지 않습니다.`
+      // return `${data[3]} 카테고리에 ${data[4]} 서브카테고리가 존재하지 않습니다.`
+      // throw new BadRequestError(`${data[3]} 카테고리에 ${data[4]} 서브카테고리가 존재하지 않습니다.`)
+      errors.push(`No. ${data[2]} : ${data[3]} 카테고리에 ${data[4]} 서브카테고리가 존재하지 않습니다.`)
     }
 
-    data[3] = category.id
-    data[4] = subcategory.id
+    data[3] = category?.id
+    data[4] = subcategory?.id
     data[5] = data[5] === '인증'
 
     return data
   })
+
+  const uniqueErrors = [...new Set(errors)]
+  if (errors.length) throw new BadRequestError(uniqueErrors.join('\n'))
 
   return mappedExcelData
 }
@@ -83,11 +92,16 @@ const converToObjectsArray = (type, mappedExcelData) => {
   }
 }
 
-const getExcelDataAndMapNamesToIds = async (type, path, categoriesData) => {
-  const excelData = await getExcelData(type, path)
-  const filteredExcelData = filterEmpty(excelData)
+const getExcelDataAndMapNamesToIds = async (type, page, path, categoriesData) => {
+  const excelData = await getExcelData(page, path)
+  const filteredExcelData = filterEmpty(excelData.slice(3))
   const mappedExcelData = mapNamesToIds(filteredExcelData, categoriesData)
   return converToObjectsArray(type, mappedExcelData)
 }
 
-module.exports = { getExcelDataAndMapNamesToIds }
+const getCategoriesFromExcel = async (page, path) => {
+  const excelData = await getExcelData(page, path)
+  return excelData.slice(1)
+}
+
+module.exports = { getExcelDataAndMapNamesToIds, getCategoriesFromExcel }

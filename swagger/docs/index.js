@@ -16,8 +16,6 @@ const admin_cases_blog_order = require('./admin/cases/blog/order')
 const admin_cases_video_order = require('./admin/cases/video/order')
 const admin_cases_video_pick_order = require('./admin/cases/video/pick/order')
 const admin_cases_blog_pick_order = require('./admin/cases/blog/pick/order')
-const admin_cases_blog_bulk = require('./admin/cases/blog/bulk')
-const admin_cases_video_bulk = require('./admin/cases/video/bulk')
 const admin_ads = require('./admin/ads')
 const admin_categories_list = require('./admin/categories/list')
 const admin_cases_subcategoryId_blog_list = require('./admin/cases/blog/list')
@@ -28,6 +26,9 @@ const admin_cases_blog_summarize = require('./admin/cases/blog/summarize')
 const admin_cases_main_legal = require('./admin/cases/main/legal')
 const admin_cases_main_blog = require('./admin/cases/main/blog')
 const admin_cases_main_video = require('./admin/cases/main/video')
+const admin_cases_blog_bulk = require('./admin/cases/blog/bulk')
+const admin_cases_video_bulk = require('./admin/cases/video/bulk')
+const admin_categories_bulk = require('./admin/categories/bulk')
 
 const categories_blog = require('./categories/blog')
 const categories_video = require('./categories/video')
@@ -64,8 +65,6 @@ module.exports = {
   ...admin_cases_video_order,
   ...admin_cases_video_pick_order,
   ...admin_cases_blog_pick_order,
-  ...admin_cases_blog_bulk,
-  ...admin_cases_video_bulk,
   ...admin_ads,
   ...admin_categories_list,
   ...admin_cases_subcategoryId_blog_list,
@@ -77,4 +76,7 @@ module.exports = {
   ...admin_cases_main_legal,
   ...admin_cases_main_blog,
   ...admin_cases_main_video,
+  ...admin_cases_blog_bulk,
+  ...admin_cases_video_bulk,
+  ...admin_categories_bulk,
 }
