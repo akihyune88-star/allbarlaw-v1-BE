@@ -1,3 +1,4 @@
+const { defaults } = require('joi')
 const { literal, Op } = require('sequelize')
 
 class CategoriesRepository {
@@ -27,11 +28,12 @@ class CategoriesRepository {
     this.pickVideoCaseModel = PickVideoCaseModel
   }
 
-  getCategories = () => {
+  getCategories = (transaction = null) => {
     return this.categoryModel.findAll({
       where: { isUncategorized: false },
       attributes: { exclude: ['createdAt', 'updatedAt'] },
       include: [{ model: this.subcategoryModel, attributes: { exclude: ['createdAt', 'updatedAt'] } }],
+      transaction,
     })
   }
 
@@ -347,6 +349,22 @@ class CategoriesRepository {
         exclude: ['updatedAt', 'source', 'channelDescription', 'handleName', 'subscriberCount', 'channelName'],
       },
       order: getVideoCasesRequestDto.order,
+    })
+  }
+
+  findOrCreateCategory = (categoryName, imageUrl, clickedImageUrl) => {
+    return this.categoryModel.findOrCreate({
+      where: { categoryName },
+      defaults: { imageUrl, clickedImageUrl },
+      attributes: ['id', 'categoryName'],
+    })
+  }
+
+  findOrCreateSubcategory = (categoryId, subcategoryName) => {
+    return this.subcategoryModel.findOrCreate({
+      where: { subcategoryName, categoryId },
+      defaults: { categoryId },
+      attributes: ['id', 'subcategoryName'],
     })
   }
 }

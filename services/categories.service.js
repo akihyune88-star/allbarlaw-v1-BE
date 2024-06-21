@@ -1,4 +1,4 @@
-const _ = require('lodash')
+const fs = require('fs')
 const CategoriesRepository = require('../repositories/categories.repository')
 
 const {
@@ -17,6 +17,8 @@ const {
 const { processingBlogCases, processingVideoCases } = require('../helper/cases.helper')
 const { getSortBy, getWhereClause } = require('../helper/categories.helper')
 const { Conflict, UnprocessableEntity } = require('../helper/http.exception')
+const { sequelize } = require('../models')
+const { getCategoriesFromExcel } = require('../helper/excel.helper')
 
 class CategoriesService {
   constructor() {
@@ -107,6 +109,52 @@ class CategoriesService {
     const deletedSubcategoryData = await this.categoriesRepository.deleteSubcategory(deleteSubcategoryRequestDto)
 
     return deletedSubcategoryData
+  }
+
+  createCategories = async createCategoriesRequestDto => {
+    const { page, filePath } = createCategoriesRequestDto
+    const { DEFAULT_IMAGE_URL, DEFAULT_CLICKED_IMAGE_URL } = process.env
+    const categoriesFromExcel = await getCategoriesFromExcel(page, filePath)
+
+    const categories = categoriesFromExcel.map(category => category[1])
+
+    const categoriesWithSubcategories = categoriesFromExcel.map(category => {
+      return { [category[1]]: category[2].split(',').map(v => v.trim()) }
+    })
+
+    const findOrCreateCategoriesPromise = []
+
+    categories.forEach(category => {
+      findOrCreateCategoriesPromise.push(
+        this.categoriesRepository.findOrCreateCategory(category, DEFAULT_IMAGE_URL, DEFAULT_CLICKED_IMAGE_URL),
+      )
+    })
+
+    const fetchCategories = (await Promise.all(findOrCreateCategoriesPromise))
+      .flat()
+      .filter(v => typeof v !== 'boolean')
+
+    const findOrCreateSubcategoriesPromise = []
+
+    fetchCategories.forEach(category => {
+      const subcategories = categoriesWithSubcategories.find(v => Object.keys(v)[0] === category.categoryName)[
+        category.categoryName
+      ]
+
+      subcategories.forEach(subcategory => {
+        findOrCreateSubcategoriesPromise.push(
+          this.categoriesRepository.findOrCreateSubcategory(category.id, subcategory),
+        )
+      })
+    })
+
+    await Promise.all(findOrCreateSubcategoriesPromise)
+
+    fs.unlink(createCategoriesRequestDto.filePath, err => {
+      // console.error(err)
+    })
+
+    return { categoriesWithSubcategories }
   }
 
   //* User Page

@@ -133,6 +133,23 @@ class CategoriesController {
 
     return res.status(200).json(result)
   }
+
+  createCategories = async (req, res) => {
+    const createCategoriesRequestDto = req.body
+    createCategoriesRequestDto.filePath = req.file.path
+    createCategoriesRequestDto.page = +req.query.page
+    const result = await this.categoriesService.createCategories(createCategoriesRequestDto)
+    return res.status(201).json(result)
+  }
+
+  // createCases = async (req, res, type) => {
+  //   const createCasesRequestDto = req.body
+  //   createCasesRequestDto.filePath = req.file.path
+  //   createCasesRequestDto.type = type
+  //   createCasesRequestDto.page = req.query.page
+  //   const result = await this.casesService.createCases(createCasesRequestDto)
+  //   return res.status(201).json(result)
+  // }
 }
 
 module.exports = CategoriesController

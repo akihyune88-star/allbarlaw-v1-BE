@@ -93,7 +93,7 @@ class CasesRepository {
     return this.blogCaseModel.findOne({ where: { source }, attributes: ['id'] })
   }
 
-  findBlogCaseById = blogCaseRequestDto => {
+  findBlogCaseById = (blogCaseRequestDto, transaction = null) => {
     return this.blogCaseModel.findOne({
       where: { id: blogCaseRequestDto.id },
       include: [
@@ -117,20 +117,25 @@ class CasesRepository {
       attributes: {
         exclude: ['createdAt', 'updatedAt', 'compleated'],
       },
+      transaction,
     })
   }
 
-  createBlogCaseView = createBlogCaseViewRequestDto => {
-    return this.blogCaseViewModel.create({
-      ip: createBlogCaseViewRequestDto.ip,
-      blogCaseId: createBlogCaseViewRequestDto.id,
-    })
+  createBlogCaseView = (createBlogCaseViewRequestDto, transaction = null) => {
+    return this.blogCaseViewModel.create(
+      {
+        ip: createBlogCaseViewRequestDto.ip,
+        blogCaseId: createBlogCaseViewRequestDto.id,
+      },
+      { transaction },
+    )
   }
 
-  findBlogCaseView = blogCaseReqeustDto => {
+  findBlogCaseView = (blogCaseReqeustDto, transaction = null) => {
     return this.blogCaseViewModel.findOne({
       where: { blogCaseId: blogCaseReqeustDto.id, ip: blogCaseReqeustDto.ip },
       attributes: ['id'],
+      transaction,
     })
   }
 
@@ -190,43 +195,45 @@ class CasesRepository {
     })
   }
 
-  findBlogCaseLike = blogCaseLikeRequestDto => {
+  findBlogCaseLike = (blogCaseLikeRequestDto, transaction = null) => {
     return this.blogCaseLikeModel.findOne({
       where: { ...blogCaseLikeRequestDto },
+      transaction,
     })
   }
 
-  createBlogCaseLike = createBlogCaseLikeRequestDto => {
-    return this.blogCaseLikeModel.create(createBlogCaseLikeRequestDto)
+  createBlogCaseLike = (createBlogCaseLikeRequestDto, transaction = null) => {
+    return this.blogCaseLikeModel.create(createBlogCaseLikeRequestDto, { transaction })
   }
 
-  deleteBlogCaseLike = deleteBlogCaseLikeRequestDto => {
+  deleteBlogCaseLike = (deleteBlogCaseLikeRequestDto, transaction = null) => {
     return this.blogCaseLikeModel.destroy({
       where: {
         ...deleteBlogCaseLikeRequestDto,
       },
-      individualHooks: true,
+      transaction,
     })
   }
 
-  findVideoCaseLike = videoCaseLikeRequestDto => {
+  findVideoCaseLike = (videoCaseLikeRequestDto, transaction = null) => {
     return this.videoCaseLikeModel.findOne({
       where: {
         ...videoCaseLikeRequestDto,
       },
+      transaction,
     })
   }
 
-  createVideoCaseLike = createVideoCaseLikeRequestDto => {
-    return this.videoCaseLikeModel.create(createVideoCaseLikeRequestDto)
+  createVideoCaseLike = (createVideoCaseLikeRequestDto, transaction = null) => {
+    return this.videoCaseLikeModel.create(createVideoCaseLikeRequestDto, { transaction })
   }
 
-  deleteVideoCaseLike = deleteVideoCaseLikeRequestDto => {
+  deleteVideoCaseLike = (deleteVideoCaseLikeRequestDto, transaction = null) => {
     return this.videoCaseLikeModel.destroy({
       where: {
         ...deleteVideoCaseLikeRequestDto,
       },
-      individualHooks: true,
+      transaction,
     })
   }
 
@@ -238,7 +245,7 @@ class CasesRepository {
     })
   }
 
-  findBlogCases = blogCasesRequestDto => {
+  findBlogCases = (blogCasesRequestDto, transaction = null) => {
     return this.blogCaseModel.findAll({
       limit: blogCasesRequestDto.limit,
       where: { aiContent: { [Op.ne]: null } },
@@ -272,10 +279,11 @@ class CasesRepository {
         ['viewCount', 'DESC'],
         ['id', 'DESC'],
       ],
+      transaction,
     })
   }
 
-  findVideoCases = videoCasesRequestDto => {
+  findVideoCases = (videoCasesRequestDto, transaction = null) => {
     return this.videoCaseModel.findAll({
       limit: videoCasesRequestDto.limit,
       include: [
@@ -306,10 +314,11 @@ class CasesRepository {
         ['viewCount', 'DESC'],
         ['id', 'DESC'],
       ],
+      transaction,
     })
   }
 
-  searchBlogCasesAndCount = searchCasesRequestDto => {
+  searchBlogCasesAndCount = (searchCasesRequestDto, transaction = null) => {
     return this.blogCaseModel.findAndCountAll({
       limit: searchCasesRequestDto.limit,
       where: { ...searchCasesRequestDto.blogWhereClause, aiContent: { [Op.ne]: null } },
@@ -356,10 +365,11 @@ class CasesRepository {
         ['viewCount', 'DESC'],
         ['id', 'DESC'],
       ],
+      transaction,
     })
   }
 
-  searchVideoCasesAndCount = searchCasesRequestDto => {
+  searchVideoCasesAndCount = (searchCasesRequestDto, transaction = null) => {
     return this.videoCaseModel.findAndCountAll({
       limit: searchCasesRequestDto.limit,
       where: searchCasesRequestDto.videoWhereClause,
@@ -398,10 +408,11 @@ class CasesRepository {
         ['viewCount', 'DESC'],
         ['id', 'DESC'],
       ],
+      transaction,
     })
   }
 
-  searchBlogCases = searchCasesRequestDto => {
+  searchBlogCases = (searchCasesRequestDto, transaction = null) => {
     return this.blogCaseModel.findAll({
       limit: searchCasesRequestDto.limit,
       where: { ...searchCasesRequestDto.blogWhereClause, aiContent: { [Op.ne]: null } },
@@ -447,10 +458,11 @@ class CasesRepository {
         ['viewCount', 'DESC'],
         ['id', 'DESC'],
       ],
+      transaction,
     })
   }
 
-  searchVideoCases = searchCasesRequestDto => {
+  searchVideoCases = (searchCasesRequestDto, transaction = null) => {
     return this.videoCaseModel.findAll({
       limit: searchCasesRequestDto.limit,
       where: searchCasesRequestDto.videoWhereClause,
@@ -488,6 +500,7 @@ class CasesRepository {
         ['viewCount', 'DESC'],
         ['id', 'DESC'],
       ],
+      transaction,
     })
   }
 
@@ -824,7 +837,7 @@ class CasesRepository {
   }
 
   bulkCreateBlogCases = blogCases => {
-    return this.blogCaseModel.bulkCreate(blogCases)
+    return this.blogCaseModel.bulkCreate(blogCases, { include: [this.blogCaseTagModel] })
   }
 
   bulkCreateVideoCases = videoCases => {
@@ -992,6 +1005,10 @@ class CasesRepository {
 
   deleteMainVideoCases = deleteMainVideoCasesDto => {
     return this.mainVideoCaseModel.destroy({ where: { id: deleteMainVideoCasesDto.caseIds } })
+  }
+
+  findAllUrls = () => {
+    return this.blogCaseModel.findAll({ attributes: ['source'], raw: true })
   }
 }
 

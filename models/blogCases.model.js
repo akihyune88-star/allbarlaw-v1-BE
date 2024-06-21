@@ -5,7 +5,7 @@ class BlogCase extends Sequelize.Model {
     BlogCase.init(
       {
         title: {
-          type: Sequelize.STRING(50),
+          type: Sequelize.STRING(255),
           allowNull: false,
         },
         originalContentLength: {

@@ -3,7 +3,7 @@ const express = require('express')
 const router = express.Router()
 const wrapAsync = require('../../helper/wrapAsync')
 
-const { iconUpload } = require('../../middleware/file.upload.middleware')
+const { iconUpload, excelUpload } = require('../../middleware/file.upload.middleware')
 const permissionValidateMiddleware = require('../../middleware/permission.validate.middleware')
 
 const CategoriesController = require('../../controllers/categories.controller')
@@ -18,6 +18,13 @@ router.post(
     { name: 'clickedImage', maxCount: 1 },
   ]),
   wrapAsync(categoriesController.createCategory),
+)
+
+router.post(
+  '/bulk',
+  permissionValidateMiddleware,
+  excelUpload.single('file'),
+  wrapAsync(categoriesController.createCategories),
 )
 router.post('/:categoryId', permissionValidateMiddleware, wrapAsync(categoriesController.createSubcategory))
 

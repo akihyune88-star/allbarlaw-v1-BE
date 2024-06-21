@@ -48,7 +48,6 @@ const { getOrderIndex } = require('../helper/index.generator')
 const { Conflict, NotFound, BadRequestError } = require('../helper/http.exception')
 const ExceptionThrower = require('../helper/http.exception.thrower')
 const { getExcelDataAndMapNamesToIds } = require('../helper/excel.helper')
-const LogsRepository = require('../repositories/log.repository')
 
 class CasesService {
   constructor() {
@@ -471,23 +470,40 @@ class CasesService {
 
   fetchCases = async (excelData, type) => {
     const indexFinder = {
-      blog: () => this.casesRepository.findBlogCaseOrderIndex(),
-      video: () => this.casesRepository.findVideoCaseOrderIndex(),
+      blog: subcategoryId => this.casesRepository.findBlogCaseOrderIndex(subcategoryId),
+      video: subcategoryId => this.casesRepository.findVideoCaseOrderIndex(subcategoryId),
     }
-
-    const prevOrderIndex = await indexFinder[type]()
-
-    const casesPromise = []
+    const orderIndexObj = {}
+    // Object.keys(obj).length === 0;
 
     if (type === 'blog') {
-      const fetchBlogCases = excelData.map(async data => {
+      const fetchBlogCases = []
+      for (let i = 0; i < excelData.length; i++) {
+        const data = excelData[i]
+        const sourceType = typeof data.source === 'object'
+        const emailType = typeof data.lawyerEmail === 'object'
+
+        data.source = sourceType ? data.source.text.trim() : data.source.trim()
+        data.lawyerEmail = emailType ? data.lawyerEmail.text.trim() : data.lawyerEmail.trim()
+
+        const isMobile = data.source.includes('m.blog.naver')
+
+        data.source = isMobile ? data.source.replace('m.blog.naver', 'blog.naver') : data.source
+
+        const prevOrderIndex = orderIndexObj[data.subcategoryId]
+          ? { id: data.subcategoryId, 'BlogCases.orderIndex': orderIndexObj[data.subcategoryId] }
+          : await indexFinder[type](data.subcategoryId)
+        console.log(orderIndexObj)
+
+        const clonePrevOrderIndex = { ...prevOrderIndex }
         const { publishedAt, originalContentLength } = await this.fetchBlogContent(data.source)
-        const orderIndex = getOrderIndex(prevOrderIndex.orderIndex, null)
-        prevOrderIndex.dataValues.orderIndex = orderIndex
+        const orderIndex = getOrderIndex(clonePrevOrderIndex['BlogCases.orderIndex'], null)
+        orderIndexObj[data.subcategoryId] = orderIndex
+        clonePrevOrderIndex['BlogCases.orderIndex'] = orderIndex
 
         const tagsData = await Promise.all(
           data.tags.map(async name => {
-            const [tag] = await this.casesRepository.findOrCreateTags(name)
+            const [tag] = await this.casesRepository.findOrCreateTags(name.trim())
             return tag
           }),
         )
@@ -496,25 +512,32 @@ class CasesService {
           return { tagId: tag.id }
         })
 
-        return {
+        fetchBlogCases.push({
           ...data,
           publishedAt,
           originalContentLength,
           orderIndex,
-        }
-      })
-      casesPromise.push(...fetchBlogCases)
-    } else if (type === 'video') {
-      const fetchVideoCases = excelData.map(async data => {
+        })
+      }
+      return fetchBlogCases
+    }
+
+    if (type === 'video') {
+      const fetchVideoCases = []
+
+      for (let i = 0; i < excelData.length; i++) {
+        const data = excelData[i]
+        const prevOrderIndex = await indexFinder[type](data.subcategoryId)
         const { publishedAt, thumbnail } = await getYoutubeVideoById(data.source)
         const { channelName, channelDescription, channelThumbnail, subscriberCount, handleName } =
           await getYoutubeChannelInfoById(data.channelSource)
+
         const orderIndex = getOrderIndex(prevOrderIndex.orderIndex, null)
         prevOrderIndex.dataValues.orderIndex = orderIndex
 
         const tagsData = await Promise.all(
           data.tags.map(async name => {
-            const [tag] = await this.casesRepository.findOrCreateTags(name)
+            const [tag] = await this.casesRepository.findOrCreateTags(name.trim())
             return tag
           }),
         )
@@ -523,7 +546,7 @@ class CasesService {
           return { tagId: tag.id }
         })
 
-        return {
+        fetchVideoCases.push({
           ...data,
           publishedAt,
           thumbnail,
@@ -533,12 +556,10 @@ class CasesService {
           subscriberCount,
           handleName,
           orderIndex,
-        }
-      })
-      casesPromise.push(...fetchVideoCases)
+        })
+      }
+      return fetchVideoCases
     }
-
-    return casesPromise
   }
 
   createCases = async createCasesRequestDto => {
@@ -549,15 +570,22 @@ class CasesService {
     const subcategoriesData = await this.categoriesRepository.getCategories()
     const excelData = await getExcelDataAndMapNamesToIds(
       createCasesRequestDto.type,
+      createCasesRequestDto.page,
       createCasesRequestDto.filePath,
       subcategoriesData,
     )
 
-    const fetchPromises = await this.fetchCases(excelData, createCasesRequestDto.type)
+    const fetchCases = await this.fetchCases(excelData, createCasesRequestDto.type)
 
-    const fetchCases = await Promise.all(fetchPromises)
+    const batchSize = 1000
+    const promise = []
 
-    await casesCreateor[createCasesRequestDto.type](fetchCases)
+    for (let i = 0; i < fetchCases.length; i += batchSize) {
+      const batch = fetchCases.slice(i, i + batchSize)
+      promise.push(casesCreateor[createCasesRequestDto.type](batch))
+    }
+
+    await Promise.all(promise)
 
     if (createCasesRequestDto.type === 'blog') {
       const urls = fetchCases.map(blogCase => blogCase.source)
@@ -565,10 +593,10 @@ class CasesService {
     }
 
     fs.unlink(createCasesRequestDto.filePath, err => {
-      console.error(err)
+      // console.error(err)
     })
 
-    return fetchCases
+    return 'OK'
   }
 
   createMainCases = async (dto, type, maxCases, findCasesMethod, createCasesMethod) => {
@@ -666,136 +694,217 @@ class CasesService {
 
   //* UserPage
   findBlogCase = async blogCaseRequestDto => {
-    const isViewed = await this.casesRepository.findBlogCaseView(blogCaseRequestDto)
-    if (!isViewed) await this.casesRepository.createBlogCaseView(blogCaseRequestDto)
-    const blogCaseData = await this.casesRepository.findBlogCaseById(blogCaseRequestDto)
-    const processedBlogCaseData = processingBlogCase(blogCaseData)
+    const transaction = await sequelize.transaction()
+    try {
+      const isViewed = await this.casesRepository.findBlogCaseView(blogCaseRequestDto, transaction)
+      if (!isViewed) {
+        const createdView = await this.casesRepository.createBlogCaseView(blogCaseRequestDto, transaction)
+        await sequelize.models.BlogCase.increment('viewCount', {
+          by: 1,
+          where: { id: createdView.blogCaseId },
+          transaction,
+        })
+      }
+      const blogCaseData = await this.casesRepository.findBlogCaseById(blogCaseRequestDto, transaction)
+      const processedBlogCaseData = processingBlogCase(blogCaseData)
 
-    return processedBlogCaseData
+      await transaction.commit()
+
+      return processedBlogCaseData
+    } catch (err) {
+      await transaction.rollback()
+      throw ExceptionThrower(err)
+    }
   }
 
   findVideoCase = async videoCaseRequestDto => {
-    const isViewed = await this.casesRepository.findVideoCaseView(videoCaseRequestDto)
-    if (!isViewed) await this.casesRepository.createVideoCaseView(videoCaseRequestDto)
-    const videoCaseData = await this.casesRepository.findVideoCaseById(videoCaseRequestDto)
+    const transaction = await sequelize.transaction()
+    try {
+      const isViewed = await this.casesRepository.findVideoCaseView(videoCaseRequestDto)
+      if (!isViewed) await this.casesRepository.createVideoCaseView(videoCaseRequestDto)
+      const videoCaseData = await this.casesRepository.findVideoCaseById(videoCaseRequestDto)
+      const videoCaseIds = [
+        videoCaseData.id,
+        ...videoCaseData.Recommendations.map(videoCase => videoCase.recommendedVideoCaseId),
+      ]
+      const randomVideoCaseRequestDto = {
+        ids: videoCaseIds,
+        ip: videoCaseRequestDto.ip,
+        limit: 3 - videoCaseData.Recommendations.length,
+        subcategoryId: videoCaseData.Subcategory.id,
+      }
+      const randomVideocasesPromise = await this.casesRepository.findRandomVideoCases(randomVideoCaseRequestDto)
+      const randomVideoCases = processingRecommendedVideoCases(randomVideocasesPromise)
+      const processedVideoCaseData = processingVideoCase(videoCaseData)
+      processedVideoCaseData.RecommendedVideoCase.push(...randomVideoCases)
 
-    const videoCaseIds = [
-      videoCaseData.id,
-      ...videoCaseData.Recommendations.map(videoCase => videoCase.recommendedVideoCaseId),
-    ]
-
-    const randomVideoCaseRequestDto = {
-      ids: videoCaseIds,
-      ip: videoCaseRequestDto.ip,
-      limit: 3 - videoCaseData.Recommendations.length,
-      subcategoryId: videoCaseData.Subcategory.id,
+      await transaction.commit()
+      return processedVideoCaseData
+    } catch (err) {
+      await transaction.rollback()
+      throw ExceptionThrower(err)
     }
-
-    const randomVideocasesPromise = await this.casesRepository.findRandomVideoCases(randomVideoCaseRequestDto)
-    const randomVideoCases = processingRecommendedVideoCases(randomVideocasesPromise)
-
-    const processedVideoCaseData = processingVideoCase(videoCaseData)
-    processedVideoCaseData.RecommendedVideoCase.push(...randomVideoCases)
-
-    return processedVideoCaseData
   }
 
   toggleBlogCaseLike = async blogCaseLikeRequestDto => {
-    const isLiked = await this.casesRepository.findBlogCaseLike(blogCaseLikeRequestDto)
-    if (isLiked) {
-      await this.casesRepository.deleteBlogCaseLike(blogCaseLikeRequestDto)
-      return 'unliked'
+    const transaction = await sequelize.transaction()
+
+    try {
+      const isLiked = await this.casesRepository.findBlogCaseLike(blogCaseLikeRequestDto, transaction)
+      if (isLiked) {
+        await Promise.all([
+          this.casesRepository.deleteBlogCaseLike(blogCaseLikeRequestDto, transaction),
+          sequelize.models.BlogCase.decrement('likesCount', {
+            by: 1,
+            where: { id: blogCaseLikeRequestDto.blogCaseId },
+            transaction,
+          }),
+        ])
+        await transaction.commit()
+        return 'unliked'
+      }
+      await Promise.all([
+        await this.casesRepository.createBlogCaseLike(blogCaseLikeRequestDto, transaction),
+        await sequelize.models.BlogCase.increment('likesCount', {
+          by: 1,
+          where: { id: blogCaseLikeRequestDto.blogCaseId },
+          transaction,
+        }),
+      ])
+      await transaction.commit()
+      return 'liked'
+    } catch (err) {
+      await transaction.rollback()
+      throw ExceptionThrower(err)
     }
-    await this.casesRepository.createBlogCaseLike(blogCaseLikeRequestDto)
-    return 'liked'
   }
 
   toggleVideoCaseLike = async videoCaseLikeRequestDto => {
-    const isLiked = await this.casesRepository.findVideoCaseLike(videoCaseLikeRequestDto)
-    if (isLiked) {
-      await this.casesRepository.deleteVideoCaseLike(videoCaseLikeRequestDto)
-      return 'unliked'
+    const transaction = await sequelize.transaction()
+
+    try {
+      const isLiked = await this.casesRepository.findVideoCaseLike(videoCaseLikeRequestDto, transaction)
+      if (isLiked) {
+        await Promise.all([
+          this.casesRepository.deleteVideoCaseLike(videoCaseLikeRequestDto, transaction),
+          sequelize.models.VideoCase.decrement('likesCount', {
+            by: 1,
+            where: { id: videoCaseLikeRequestDto.videoCaseId },
+            transaction,
+          }),
+        ])
+        await transaction.commit()
+        return 'unliked'
+      }
+      await Promise.all([
+        this.casesRepository.createVideoCaseLike(videoCaseLikeRequestDto, transaction),
+        sequelize.models.VideoCase.increment('likesCount', {
+          by: 1,
+          where: { id: videoCaseLikeRequestDto.videoCaseId },
+          transaction,
+        }),
+      ])
+      await transaction.commit()
+      return 'liked'
+    } catch (err) {
+      await transaction.rollback()
+      throw ExceptionThrower(err)
     }
-    await this.casesRepository.createVideoCaseLike(videoCaseLikeRequestDto)
-    return 'liked'
   }
 
   searchCases = async searchCasesRequestDto => {
-    searchCasesRequestDto.limit = getLimit(searchCasesRequestDto.userAgent.isMobile, searchCasesRequestDto.type)
+    const transaction = await sequelize.transaction()
 
-    const findCategories = await this.categoriesRepository.getCategories()
-    const proccessedCategories = processingCategories(findCategories)
-    const hasCategory = searchCategoriesByKeyword(proccessedCategories, searchCasesRequestDto.keyword)
+    try {
+      searchCasesRequestDto.limit = getLimit(searchCasesRequestDto.userAgent.isMobile, searchCasesRequestDto.type)
 
-    const { blogWhereClause, videoWhereClause } = getWhereClause(
-      searchCasesRequestDto.keyword,
-      searchCasesRequestDto.cursor,
-      searchCasesRequestDto.cursorId,
-      hasCategory,
-    )
+      const findCategories = await this.categoriesRepository.getCategories(transaction)
+      const proccessedCategories = processingCategories(findCategories)
+      const hasCategory = searchCategoriesByKeyword(proccessedCategories, searchCasesRequestDto.keyword)
 
-    searchCasesRequestDto.blogWhereClause = blogWhereClause
-    searchCasesRequestDto.videoWhereClause = videoWhereClause
+      const { blogWhereClause, videoWhereClause } = getWhereClause(
+        searchCasesRequestDto.keyword,
+        searchCasesRequestDto.cursor,
+        searchCasesRequestDto.cursorId,
+        hasCategory,
+      )
 
-    const isBlog = searchCasesRequestDto.type === 'blog'
-    const isFirst = !searchCasesRequestDto.cursor && !searchCasesRequestDto.cursorId
+      searchCasesRequestDto.blogWhereClause = blogWhereClause
+      searchCasesRequestDto.videoWhereClause = videoWhereClause
 
-    if (searchCasesRequestDto.type) {
-      const casesPromise = await this.casesRepository[getMethod(isFirst, isBlog)](searchCasesRequestDto)
+      const isBlog = searchCasesRequestDto.type === 'blog'
+      const isFirst = !searchCasesRequestDto.cursor && !searchCasesRequestDto.cursorId
 
-      if (isFirst && casesPromise.count === 0) {
-        searchCasesRequestDto.limit = getLimitWithoutCases(
-          searchCasesRequestDto.userAgent.isMobile,
-          searchCasesRequestDto.type,
-        )
+      if (searchCasesRequestDto.type) {
+        const casesPromise = await this.casesRepository[getMethod(isFirst, isBlog)](searchCasesRequestDto, transaction)
 
-        const recommendedcasesPromise =
-          await this.casesRepository[getMethod(isFirst, isBlog, false)](searchCasesRequestDto)
+        if (isFirst && casesPromise.count === 0) {
+          searchCasesRequestDto.limit = getLimitWithoutCases(
+            searchCasesRequestDto.userAgent.isMobile,
+            searchCasesRequestDto.type,
+          )
 
-        const recommendedCases = isBlog
-          ? processingBlogCases(recommendedcasesPromise)
-          : processingVideoCases(recommendedcasesPromise)
+          const recommendedcasesPromise = await this.casesRepository[getMethod(isFirst, isBlog, false)](
+            searchCasesRequestDto,
+            transaction,
+          )
+
+          const recommendedCases = isBlog
+            ? processingBlogCases(recommendedcasesPromise)
+            : processingVideoCases(recommendedcasesPromise)
+
+          return {
+            ...(isBlog ? { blogCaseCount: casesPromise.count } : { videoCaseCount: casesPromise.count }),
+            ...(isBlog ? { recommendedBlogCases: recommendedCases } : { recommendedVideoCases: recommendedCases }),
+            keywords: [],
+          }
+        }
+
+        const cases = isBlog
+          ? processingBlogCases(isFirst ? casesPromise.rows : casesPromise)
+          : processingVideoCases(isFirst ? casesPromise.rows : casesPromise)
+
+        const nextCursor = cases.length !== 0 ? cases[cases.length - 1].viewCount : null
+        const nextCursorId = cases.length !== 0 ? cases[cases.length - 1].id : null
+        const caseCount = isFirst ? casesPromise.count : null
+
+        await transaction.commit()
 
         return {
-          ...(isBlog ? { blogCaseCount: casesPromise.count } : { videoCaseCount: casesPromise.count }),
-          ...(isBlog ? { recommendedBlogCases: recommendedCases } : { recommendedVideoCases: recommendedCases }),
-          keywords: [],
+          ...(isBlog ? caseCount && { blogCaseCount: caseCount } : caseCount && { videoCaseCount: caseCount }),
+          nextCursor,
+          nextCursorId,
+          ...(isBlog ? { blogCases: cases } : { videoCases: cases }),
         }
       }
 
-      const cases = isBlog
-        ? processingBlogCases(isFirst ? casesPromise.rows : casesPromise)
-        : processingVideoCases(isFirst ? casesPromise.rows : casesPromise)
+      const blogcasesPromise = await this.casesRepository.searchBlogCasesAndCount(searchCasesRequestDto, transaction)
+      if (!searchCasesRequestDto.userAgent.isMobile) searchCasesRequestDto.limit = 4
+      const videocasesPromise = await this.casesRepository.searchVideoCasesAndCount(searchCasesRequestDto, transaction)
 
-      const nextCursor = cases.length !== 0 ? cases[cases.length - 1].viewCount : null
-      const nextCursorId = cases.length !== 0 ? cases[cases.length - 1].id : null
-      const caseCount = isFirst ? casesPromise.count : null
+      const blogCases = blogcasesPromise.count !== 0 ? processingBlogCases(blogcasesPromise.rows) : []
+      const blogCaseCount = blogcasesPromise.count
+
+      const videoCases = videocasesPromise.count !== 0 ? processingVideoCases(videocasesPromise.rows) : []
+      const videoCaseCount = videocasesPromise.count
+
+      await transaction.commit()
 
       return {
-        ...(isBlog ? caseCount && { blogCaseCount: caseCount } : caseCount && { videoCaseCount: caseCount }),
-        nextCursor,
-        nextCursorId,
-        ...(isBlog ? { blogCases: cases } : { videoCases: cases }),
+        blogCaseCount,
+        videoCaseCount,
+        ...((blogCaseCount === 0 || videoCaseCount === 0) && { keywords: [] }),
+        blogCases,
+        videoCases,
       }
+    } catch (err) {
+      await transaction.rollback()
+      throw ExceptionThrower(err)
     }
+  }
 
-    const blogcasesPromise = await this.casesRepository.searchBlogCasesAndCount(searchCasesRequestDto)
-    if (!searchCasesRequestDto.userAgent.isMobile) searchCasesRequestDto.limit = 4
-    const videocasesPromise = await this.casesRepository.searchVideoCasesAndCount(searchCasesRequestDto)
-
-    const blogCases = blogcasesPromise.count !== 0 ? processingBlogCases(blogcasesPromise.rows) : []
-    const blogCaseCount = blogcasesPromise.count
-
-    const videoCases = videocasesPromise.count !== 0 ? processingVideoCases(videocasesPromise.rows) : []
-    const videoCaseCount = videocasesPromise.count
-
-    return {
-      blogCaseCount,
-      videoCaseCount,
-      ...((blogCaseCount === 0 || videoCaseCount === 0) && { keywords: [] }),
-      blogCases,
-      videoCases,
-    }
+  findAllUrls = async () => {
+    return this.casesRepository.findAllUrls()
   }
 }
 

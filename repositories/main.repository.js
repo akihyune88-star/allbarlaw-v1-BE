@@ -10,7 +10,7 @@ class MainRepository {
     this.videoCaseLikeModel = VideoCaseLikeModel
   }
 
-  getLegalCases = ip => {
+  getLegalCases = (ip, transaction = null) => {
     return this.blogCaseModel.findAll({
       limit: 5,
       order: literal('rand()'),
@@ -46,7 +46,7 @@ class MainRepository {
     })
   }
 
-  getBlogCases = ip => {
+  getBlogCases = (ip, transaction = null) => {
     return this.blogCaseModel.findAll({
       limit: 7,
       order: literal('rand()'),
@@ -79,6 +79,7 @@ class MainRepository {
           'source',
         ],
       },
+      transaction,
     })
   }
 
