@@ -1,9 +1,11 @@
 const UsersService = require('../services/admins.service')
 const { updateAdminSchema, adminParamsSchema, changePasswordSchema } = require('../helper/joi.schema')
+const { getDashboard } = require('../helper/analytics')
 
 class AdminsController {
   constructor() {
     this.adminsService = new UsersService()
+    this.getDashboard = getDashboard
   }
 
   updateAdmin = async (req, res) => {
@@ -45,6 +47,12 @@ class AdminsController {
 
     await this.adminsService.resetPassword(email)
     return res.sendStatus(200)
+  }
+
+  analytics = async (req, res) => {
+    const { startDate, endDate } = req.query
+    const result = await this.getDashboard(startDate, endDate)
+    return res.status(200).json(result)
   }
 }
 

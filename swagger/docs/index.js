@@ -29,6 +29,7 @@ const admin_cases_main_video = require('./admin/cases/main/video')
 const admin_cases_blog_bulk = require('./admin/cases/blog/bulk')
 const admin_cases_video_bulk = require('./admin/cases/video/bulk')
 const admin_categories_bulk = require('./admin/categories/bulk')
+const admin_analytics = require('./admin/analytics')
 
 const categories_blog = require('./categories/blog')
 const categories_video = require('./categories/video')
@@ -79,4 +80,5 @@ module.exports = {
   ...admin_cases_blog_bulk,
   ...admin_cases_video_bulk,
   ...admin_categories_bulk,
+  ...admin_analytics,
 }
