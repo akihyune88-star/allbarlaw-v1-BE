@@ -68,16 +68,17 @@ const initiailizeData = (dateList, report) => {
     return acc
   }, {})
 
-  report.rows.forEach(row => {
-    const date = formatDate(row.dimensionValues[0].value)
+  if (report.rows) {
+    report.rows.forEach(row => {
+      const date = formatDate(row.dimensionValues[0].value)
 
-    initialData[date].activeUsers = +row.metricValues[0].value
-    initialData[date].sessions = +row.metricValues[1].value
-    initialData[date].screenPageViews = +row.metricValues[2].value
-    initialData[date].newUsers = +row.metricValues[3].value
-    initialData[date].averageSessionDuration = +row.metricValues[4].value
-  })
-
+      initialData[date].activeUsers = +row.metricValues[0].value
+      initialData[date].sessions = +row.metricValues[1].value
+      initialData[date].screenPageViews = +row.metricValues[2].value
+      initialData[date].newUsers = +row.metricValues[3].value
+      initialData[date].averageSessionDuration = +row.metricValues[4].value
+    })
+  }
   return initialData
 }
 
