@@ -483,8 +483,8 @@ class CasesService {
         const sourceType = typeof data.source === 'object'
         const emailType = typeof data.lawyerEmail === 'object'
 
-        data.source = sourceType ? data.source.text.trim() : data.source.trim()
-        data.lawyerEmail = emailType ? data.lawyerEmail.text.trim() : data.lawyerEmail.trim()
+        data.source = sourceType ? data.source.text?.trim() : data.source?.trim()
+        data.lawyerEmail = emailType ? data.lawyerEmail.text?.trim() : data.lawyerEmail?.trim()
 
         const isMobile = data.source.includes('m.blog.naver')
 
@@ -577,15 +577,17 @@ class CasesService {
 
     const fetchCases = await this.fetchCases(excelData, createCasesRequestDto.type)
 
-    const batchSize = 1000
-    const promise = []
+    await casesCreateor[createCasesRequestDto.type](fetchCases)
 
-    for (let i = 0; i < fetchCases.length; i += batchSize) {
-      const batch = fetchCases.slice(i, i + batchSize)
-      promise.push(casesCreateor[createCasesRequestDto.type](batch))
-    }
+    // const batchSize = 1000
+    // const promise = []
 
-    await Promise.all(promise)
+    // for (let i = 0; i < fetchCases.length; i += batchSize) {
+    //   const batch = fetchCases.slice(i, i + batchSize)
+    //   promise.push(casesCreateor[createCasesRequestDto.type](batch))
+    // }
+
+    // await Promise.all(promise)
 
     if (createCasesRequestDto.type === 'blog') {
       const urls = fetchCases.map(blogCase => blogCase.source)
@@ -764,8 +766,8 @@ class CasesService {
         return 'unliked'
       }
       await Promise.all([
-        await this.casesRepository.createBlogCaseLike(blogCaseLikeRequestDto, transaction),
-        await sequelize.models.BlogCase.increment('likesCount', {
+        this.casesRepository.createBlogCaseLike(blogCaseLikeRequestDto, transaction),
+        sequelize.models.BlogCase.increment('likesCount', {
           by: 1,
           where: { id: blogCaseLikeRequestDto.blogCaseId },
           transaction,
@@ -813,93 +815,82 @@ class CasesService {
   }
 
   searchCases = async searchCasesRequestDto => {
-    const transaction = await sequelize.transaction()
+    const { userAgent, type, keyword, cursor, cursorId } = searchCasesRequestDto
+    const { isMobile } = userAgent
 
-    try {
-      searchCasesRequestDto.limit = getLimit(searchCasesRequestDto.userAgent.isMobile, searchCasesRequestDto.type)
+    const isBlog = type === 'blog'
+    const isFirst = !cursor && !cursorId
 
-      const findCategories = await this.categoriesRepository.getCategories(transaction)
-      const proccessedCategories = processingCategories(findCategories)
-      const hasCategory = searchCategoriesByKeyword(proccessedCategories, searchCasesRequestDto.keyword)
+    searchCasesRequestDto.limit = getLimit(isMobile, type)
 
-      const { blogWhereClause, videoWhereClause } = getWhereClause(
-        searchCasesRequestDto.keyword,
-        searchCasesRequestDto.cursor,
-        searchCasesRequestDto.cursorId,
-        hasCategory,
-      )
+    const categories = processingCategories(await this.categoriesRepository.getCategories())
+    const hasCategory = searchCategoriesByKeyword(categories, keyword)
 
-      searchCasesRequestDto.blogWhereClause = blogWhereClause
-      searchCasesRequestDto.videoWhereClause = videoWhereClause
+    const whereClause = getWhereClause(keyword, cursor, cursorId, hasCategory)
+    Object.assign(searchCasesRequestDto, whereClause)
 
-      const isBlog = searchCasesRequestDto.type === 'blog'
-      const isFirst = !searchCasesRequestDto.cursor && !searchCasesRequestDto.cursorId
+    if (type) {
+      return this.handleTypedSearch(searchCasesRequestDto, isBlog, isFirst)
+    }
 
-      if (searchCasesRequestDto.type) {
-        const casesPromise = await this.casesRepository[getMethod(isFirst, isBlog)](searchCasesRequestDto, transaction)
+    return this.handleGeneralSearch(searchCasesRequestDto, isMobile)
+  }
 
-        if (isFirst && casesPromise.count === 0) {
-          searchCasesRequestDto.limit = getLimitWithoutCases(
-            searchCasesRequestDto.userAgent.isMobile,
-            searchCasesRequestDto.type,
-          )
+  handleTypedSearch = async (dto, isBlog, isFirst) => {
+    const method = getMethod(isFirst, isBlog)
+    const casesPromise = await this.casesRepository[method](dto)
 
-          const recommendedcasesPromise = await this.casesRepository[getMethod(isFirst, isBlog, false)](
-            searchCasesRequestDto,
-            transaction,
-          )
+    if (isFirst && casesPromise.count === 0) {
+      return this.handleEmptyTypedSearch(dto, isBlog)
+    }
 
-          const recommendedCases = isBlog
-            ? processingBlogCases(recommendedcasesPromise)
-            : processingVideoCases(recommendedcasesPromise)
+    const cases = this.processTypedCases(casesPromise, isBlog, isFirst)
+    return this.buildTypedSearchResult(cases, casesPromise.count, isBlog, isFirst)
+  }
 
-          return {
-            ...(isBlog ? { blogCaseCount: casesPromise.count } : { videoCaseCount: casesPromise.count }),
-            ...(isBlog ? { recommendedBlogCases: recommendedCases } : { recommendedVideoCases: recommendedCases }),
-            keywords: [],
-          }
-        }
+  handleEmptyTypedSearch = async (dto, isBlog) => {
+    dto.limit = getLimitWithoutCases(dto.userAgent.isMobile, dto.type)
+    const method = getMethod(true, isBlog, false)
+    const recommendedCasesPromise = await this.casesRepository[method](dto)
+    const recommendedCases = this.processTypedCases(recommendedCasesPromise, isBlog, false)
 
-        const cases = isBlog
-          ? processingBlogCases(isFirst ? casesPromise.rows : casesPromise)
-          : processingVideoCases(isFirst ? casesPromise.rows : casesPromise)
+    return {
+      [`${isBlog ? 'blog' : 'video'}CaseCount`]: 0,
+      [`recommended${isBlog ? 'Blog' : 'Video'}Cases`]: recommendedCases,
+      keywords: [],
+    }
+  }
 
-        const nextCursor = cases.length !== 0 ? cases[cases.length - 1].viewCount : null
-        const nextCursorId = cases.length !== 0 ? cases[cases.length - 1].id : null
-        const caseCount = isFirst ? casesPromise.count : null
+  handleGeneralSearch = async (dto, isMobile) => {
+    const [blogCasesPromise, videoCasesPromise] = await Promise.all([
+      this.casesRepository.searchBlogCasesAndCount(dto),
+      this.casesRepository.searchVideoCasesAndCount({ ...dto, limit: isMobile ? dto.limit : 4 }),
+    ])
 
-        await transaction.commit()
+    const blogCases = this.processTypedCases(blogCasesPromise, true, true)
+    const videoCases = this.processTypedCases(videoCasesPromise, false, true)
 
-        return {
-          ...(isBlog ? caseCount && { blogCaseCount: caseCount } : caseCount && { videoCaseCount: caseCount }),
-          nextCursor,
-          nextCursorId,
-          ...(isBlog ? { blogCases: cases } : { videoCases: cases }),
-        }
-      }
+    return {
+      blogCaseCount: blogCasesPromise.count,
+      videoCaseCount: videoCasesPromise.count,
+      ...((!blogCasesPromise.count || !videoCasesPromise.count) && { keywords: [] }),
+      blogCases,
+      videoCases,
+    }
+  }
 
-      const blogcasesPromise = await this.casesRepository.searchBlogCasesAndCount(searchCasesRequestDto, transaction)
-      if (!searchCasesRequestDto.userAgent.isMobile) searchCasesRequestDto.limit = 4
-      const videocasesPromise = await this.casesRepository.searchVideoCasesAndCount(searchCasesRequestDto, transaction)
+  processTypedCases = (casesPromise, isBlog, isFirst) => {
+    const cases = isFirst ? casesPromise.rows : casesPromise
+    return isBlog ? processingBlogCases(cases) : processingVideoCases(cases)
+  }
 
-      const blogCases = blogcasesPromise.count !== 0 ? processingBlogCases(blogcasesPromise.rows) : []
-      const blogCaseCount = blogcasesPromise.count
-
-      const videoCases = videocasesPromise.count !== 0 ? processingVideoCases(videocasesPromise.rows) : []
-      const videoCaseCount = videocasesPromise.count
-
-      await transaction.commit()
-
-      return {
-        blogCaseCount,
-        videoCaseCount,
-        ...((blogCaseCount === 0 || videoCaseCount === 0) && { keywords: [] }),
-        blogCases,
-        videoCases,
-      }
-    } catch (err) {
-      await transaction.rollback()
-      throw ExceptionThrower(err)
+  buildTypedSearchResult = (cases, count, isBlog, isFirst) => {
+    const caseType = isBlog ? 'blog' : 'video'
+    return {
+      ...(isFirst && { [`${caseType}CaseCount`]: count }),
+      nextCursor: cases.length ? cases[cases.length - 1].viewCount : null,
+      nextCursorId: cases.length ? cases[cases.length - 1].id : null,
+      [`${caseType}Cases`]: cases,
     }
   }
 

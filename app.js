@@ -9,6 +9,9 @@ const basicAuth = require('express-basic-auth')
 
 const app = express()
 
+//* Gzip
+const compression = require('compression')
+
 const winston = require('./config/winston')
 
 const { sequelize } = require('./models')
@@ -19,7 +22,6 @@ const httpExceptionHandler = require('./middleware/http.exception.middleware')
 const { createEndpoint } = require('./helper/update.permission')
 
 const ApiDocs = require('./swagger/index')
-const loggerMiddleware = require('./middleware/logger.middleware')
 
 sequelize
   .sync() // 서버 실행시마다 테이블을 재생성할건지에 대한 여부
@@ -51,6 +53,8 @@ app.use(
     { stream: winston.stream },
   ),
 )
+
+app.use(compression())
 
 app.disable('x-powered-by')
 app.set('etag', false)

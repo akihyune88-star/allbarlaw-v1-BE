@@ -337,7 +337,7 @@ class CasesRepository {
         {
           model: this.blogCaseTagModel,
           attributes: ['id'],
-          required: false,
+          required: true,
           include: [
             {
               model: this.tagModel,
@@ -361,6 +361,7 @@ class CasesRepository {
         ],
       },
       distinct: true,
+      explain: true,
       order: [
         ['viewCount', 'DESC'],
         ['id', 'DESC'],

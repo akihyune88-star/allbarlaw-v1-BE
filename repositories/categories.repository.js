@@ -113,7 +113,7 @@ class CategoriesRepository {
     return this.videoCaseModel.update({ subcategoryId: uncategorizedSubcategoryId }, { where: { subcategoryId } })
   }
 
-  getSUbcategoryWithCategory = id => {
+  getSubcategoryWithCategory = id => {
     return this.subcategoryModel.findOne({
       where: { id },
       attributes: ['id', 'subcategoryName', 'categoryId'],

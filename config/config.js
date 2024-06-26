@@ -12,7 +12,7 @@ module.exports = {
     dialect: 'mysql',
     timezone: '+09:00',
     pool: {
-      max: 10,
+      max: 15,
       min: 0,
       // acquire: 30000,
       // idle: 10000
@@ -43,7 +43,7 @@ module.exports = {
     logging: false,
     dialect: 'mysql',
     pool: {
-      max: 5,
+      max: 15,
       min: 0,
       acquire: 30000,
       idle: 10000,

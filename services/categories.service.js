@@ -159,24 +159,18 @@ class CategoriesService {
 
   //* User Page
   getCases = async casesRequestDto => {
-    const casesFinder = {
-      blog: dto => this.categoriesRepository.getBlogCasesByCursor(dto),
-      video: dto => this.categoriesRepository.getVideoCasesByCursor(dto),
-      blogAndCount: dto => this.categoriesRepository.getBlogCasesAndCount(dto),
-      videoAndCount: dto => this.categoriesRepository.getVideoCasesAndCount(dto),
-      pickBlog: ip => this.categoriesRepository.getPickBlogCases(ip),
-      pickVideo: ip => this.categoriesRepository.getPickVideoCases(ip),
-    }
-
-    const casesProcesser = {
-      blog: cases => processingBlogCases(cases),
-      video: cases => processingVideoCases(cases),
-    }
-
-    const getCategoryData = await this.categoriesRepository.getSUbcategoryWithCategory(casesRequestDto.subcategoryId)
-
-    const { order } = casesRequestDto
+    const { type, subcategoryId, ip, cursor, cursorId, sort, order } = casesRequestDto
+    const isBlog = type === 'blog'
+    const isFirst = !cursor && !cursorId
     const isASC = order === 'ASC'
+
+    const getCasesFinder = (type, withCount = false) => {
+      const baseName = isBlog ? 'Blog' : 'Video'
+      const methodName = `get${baseName}Cases${withCount ? 'AndCount' : 'ByCursor'}`
+      return dto => this.categoriesRepository[methodName](dto)
+    }
+
+    const processCases = cases => (isBlog ? processingBlogCases(cases) : processingVideoCases(cases))
 
     const sortMap = {
       likesCount: ['likesCount', order],
@@ -187,77 +181,49 @@ class CategoriesService {
       isCertified: ['isCertified', order],
     }
 
-    const sortedBy = casesRequestDto.sort
+    const updatedDto = {
+      ...casesRequestDto,
+      order: [sortMap[sort], ['id', 'DESC']],
+      sort: getSortBy(sort),
+      whereClause: getWhereClause(sort, isASC, cursor, cursorId, subcategoryId),
+    }
 
-    casesRequestDto.order = [sortMap[casesRequestDto.sort], ['id', 'DESC']]
-    casesRequestDto.sort = getSortBy(casesRequestDto.sort)
-    casesRequestDto.whereClause = getWhereClause(
-      casesRequestDto.sort,
-      isASC,
-      casesRequestDto.cursor,
-      casesRequestDto.cursorId,
-      casesRequestDto.subcategoryId,
-    )
+    const [categoryData, casesData] = await Promise.all([
+      this.categoriesRepository.getSubcategoryWithCategory(subcategoryId),
+      getCasesFinder(type, isFirst)(updatedDto),
+    ])
 
-    const isFirst = !casesRequestDto.cursor && !casesRequestDto.cursorId
-    const isBlog = casesRequestDto.type === 'blog'
+    const processedCases = processCases(isFirst ? casesData.rows : casesData)
+    const tags = this.extractTags(processedCases, isBlog)
 
-    const cases = {}
+    const result = {
+      subcategoryId: categoryData.id,
+      subcategoryName: categoryData.subcategoryName,
+      categoryId: categoryData.categoryId,
+      sortedBy: sort,
+      tags,
+      [`${type}Cases`]: processedCases,
+      nextCursor: this.getNextCursor(processedCases, updatedDto.sort),
+      nextCursorId: this.getNextCursorId(processedCases),
+    }
 
     if (isFirst) {
-      const casesDatas = await casesFinder[`${casesRequestDto.type}AndCount`](casesRequestDto)
-      const pickCasesData = await casesFinder[`pick${isBlog ? 'Blog' : 'Video'}`](casesRequestDto.ip)
-      const pickCases = casesProcesser[casesRequestDto.type](
-        pickCasesData.map(pickCase => pickCase[isBlog ? 'BlogCase' : 'VideoCase']),
-      )
-
-      const processedCases = casesProcesser[casesRequestDto.type](casesDatas.rows)
-
-      const tags = casesDatas.rows
-        .map(caseData => caseData[isBlog ? 'BlogCaseTags' : 'VideoCaseTags'].map(tag => tag.Tag.name))
-        .flat()
-
-      Object.assign(cases, {
-        subcategoryId: getCategoryData.id,
-        subcategoryName: getCategoryData.subcategoryName,
-        categoryId: getCategoryData.categoryId,
-        sortedBy,
-        tags,
-        [`${casesRequestDto.type}CaseCount`]: casesDatas.count,
-        pickCases,
-        [`${casesRequestDto.type}Cases`]: processedCases,
-      })
+      result[`${type}CaseCount`] = casesData.count
+      //* TODO: Frontend 에서 PickCase 를 사용하지 않는다면 PickCase 를 제거.
+      result.pickCases = null
     }
 
-    if (!isFirst) {
-      const casesDatas = await casesFinder[casesRequestDto.type](casesRequestDto)
-      const tags = casesDatas
-        .map(caseData => caseData[isBlog ? 'BlogCaseTags' : 'VideoCaseTags'].map(tag => tag.Tag.name))
-        .flat()
-
-      Object.assign(cases, {
-        tags,
-        [`${casesRequestDto.type}Cases`]: casesProcesser[casesRequestDto.type](casesDatas),
-      })
-    }
-
-    const nextCursor =
-      cases[`${casesRequestDto.type}Cases`].length !== 0
-        ? cases[`${casesRequestDto.type}Cases`][cases[`${casesRequestDto.type}Cases`].length - 1][casesRequestDto.sort]
-        : null
-
-    const nextCursorId =
-      cases[`${casesRequestDto.type}Cases`].length !== 0
-        ? cases[`${casesRequestDto.type}Cases`][cases[`${casesRequestDto.type}Cases`].length - 1].id
-        : null
-
-    Object.assign(cases, {
-      nextCursor,
-      nextCursorId,
-    })
-
-    return cases
+    return result
   }
+
+  extractTags = (cases, isBlog) => {
+    const tagKey = isBlog ? 'BlogCaseTags' : 'VideoCaseTags'
+    return cases?.flatMap(caseData => caseData[tagKey]?.map(tag => tag.Tag.name))
+  }
+
+  getNextCursor = (cases, sortField) => (cases.length > 0 ? cases[cases.length - 1][sortField] : null)
+
+  getNextCursorId = cases => (cases.length > 0 ? cases[cases.length - 1].id : null)
 }
 
 module.exports = CategoriesService
