@@ -77,6 +77,23 @@ class BlogCase extends Sequelize.Model {
         paranoid: false,
         charset: 'utf8',
         collate: 'utf8_general_ci',
+        indexes: [
+          { fields: ['completed'] },
+          { fields: ['publishedAt'] },
+          { fields: ['orderIndex'] },
+          { fields: ['source'] },
+          { fields: ['isCertified'] },
+          { fields: ['likesCount'] },
+          { fields: ['viewCount'] },
+          {
+            fields: [
+              { name: 'viewCount', order: 'DESC' },
+              { name: 'id', order: 'DESC' },
+            ],
+            name: 'idx_viewCount_id', // 명시적 인덱스 이름
+          },
+          { fields: ['title'], name: 'idx_title' }, // 제목 검색을 위한 인덱스
+        ],
       },
     )
   }

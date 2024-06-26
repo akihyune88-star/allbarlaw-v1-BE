@@ -26,20 +26,24 @@ const filterEmpty = excelData => {
 }
 
 const mapNamesToIds = (excelData, categoriesData) => {
-  const errors = []
+  // const errors = []
   const mappedExcelData = excelData.map(data => {
     const category = categoriesData.find(v => v.categoryName === data[3].trim())
     if (!category) {
-      // return `${data[3]} 카테고리가 존재하지 않습니다.`
-      // throw new BadRequestError(`${data[3]} 카테고리가 존재하지 않습니다.`)
-      errors.push(`No. ${data[2]} : ${data[3]} 카테고리가 존재하지 않습니다.`)
+      data[3] = 1
+      data[4] = 1
+      data[5] = data[5] === '인증'
+
+      return data
     }
     const subcategory = category?.Subcategories?.find(v => v.subcategoryName === data[4].trim())
 
     if (!subcategory) {
-      // return `${data[3]} 카테고리에 ${data[4]} 서브카테고리가 존재하지 않습니다.`
-      // throw new BadRequestError(`${data[3]} 카테고리에 ${data[4]} 서브카테고리가 존재하지 않습니다.`)
-      errors.push(`No. ${data[2]} : ${data[3]} 카테고리에 ${data[4]} 서브카테고리가 존재하지 않습니다.`)
+      data[3] = 1
+      data[4] = 1
+      data[5] = data[5] === '인증'
+
+      return data
     }
 
     data[3] = category?.id
@@ -49,8 +53,8 @@ const mapNamesToIds = (excelData, categoriesData) => {
     return data
   })
 
-  const uniqueErrors = [...new Set(errors)]
-  if (errors.length) throw new BadRequestError(uniqueErrors.join('\n'))
+  // const uniqueErrors = [...new Set(errors)]
+  // if (errors.length) throw new BadRequestError(uniqueErrors.join('\n'))
 
   return mappedExcelData
 }

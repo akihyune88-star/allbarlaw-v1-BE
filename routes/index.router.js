@@ -7,8 +7,12 @@ const usersRouter = require('./user/users.router')
 
 const logger = require('../middleware/logger.middleware')
 
+const { BlogCase } = require('../models')
+
 router.get('/', async (req, res) => {
-  return res.sendStatus(200)
+  const urls = await BlogCase.findAll({ attributes: ['source'], raw: true })
+  return res.send(urls.map(url => url.source))
+  // return res.sendStatus(200)
 })
 
 router.post('/abc/cba', async (req, res) => {
