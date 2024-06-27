@@ -84,7 +84,6 @@ class BlogCase extends Sequelize.Model {
           { fields: ['source'] },
           { fields: ['isCertified'] },
           { fields: ['likesCount'] },
-          { fields: ['viewCount'] },
           {
             fields: [
               { name: 'viewCount', order: 'DESC' },
