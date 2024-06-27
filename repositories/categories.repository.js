@@ -364,6 +364,11 @@ class CategoriesRepository {
           required: false,
           attributes: ['id'],
         },
+        {
+          model: this.subcategoryModel,
+          attributes: { exclude: ['createdAt', 'updatedAt'] },
+          include: [{ model: this.categoryModel, attributes: { exclude: ['createdAt', 'updatedAt', 'imgUrl'] } }],
+        },
       ],
       attributes: {
         exclude: ['updatedAt', 'source', 'channelDescription', 'handleName', 'subscriberCount', 'channelName'],
@@ -389,6 +394,11 @@ class CategoriesRepository {
           required: false,
           attributes: ['id'],
         },
+        {
+          model: this.subcategoryModel,
+          attributes: { exclude: ['createdAt', 'updatedAt'] },
+          include: [{ model: this.categoryModel, attributes: { exclude: ['createdAt', 'updatedAt', 'imgUrl'] } }],
+        },
       ],
       attributes: {
         exclude: ['updatedAt', 'source', 'channelDescription', 'handleName', 'subscriberCount', 'channelName'],
@@ -409,6 +419,11 @@ class CategoriesRepository {
           where: { ip: getBlogCasesRequestDto.ip },
           required: false,
           attributes: ['id'],
+        },
+        {
+          model: this.subcategoryModel,
+          attributes: { exclude: ['createdAt', 'updatedAt'] },
+          include: [{ model: this.categoryModel, attributes: { exclude: ['createdAt', 'updatedAt', 'imgUrl'] } }],
         },
       ],
       attributes: {
@@ -433,6 +448,11 @@ class CategoriesRepository {
           where: { ip: getVideoCasesRequestDto.ip },
           required: false,
           attributes: ['id'],
+        },
+        {
+          model: this.subcategoryModel,
+          attributes: { exclude: ['createdAt', 'updatedAt'] },
+          include: [{ model: this.categoryModel, attributes: { exclude: ['createdAt', 'updatedAt', 'imgUrl'] } }],
         },
       ],
       attributes: {
