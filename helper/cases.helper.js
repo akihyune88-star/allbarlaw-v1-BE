@@ -150,10 +150,12 @@ const processingBlogCases = blogCases => {
         isLiked: Boolean(blogCase.BlogCaseLikes.length),
         likesCount: blogCase.likesCount,
         viewCount: blogCase.viewCount,
-        categoryId: blogCase.Subcategory.Category.id,
-        categoryName: blogCase.Subcategory.Category.categoryName,
-        subcategoryId: blogCase.Subcategory.id,
-        subcategoryName: blogCase.Subcategory.subcategoryName,
+        ...(blogCase.Subcategory && {
+          categoryId: blogCase.Subcategory.Category.id,
+          categoryName: blogCase.Subcategory.Category.categoryName,
+          subcategoryId: blogCase.Subcategory.id,
+          subcategoryName: blogCase.Subcategory.subcategoryName,
+        }),
         createdAt: blogCase.createdAt,
         publishedAt: blogCase.publishedAt,
         orderIndex: blogCase.orderIndex,
@@ -175,10 +177,16 @@ const processingVideoCases = videoCases => {
         isLiked: Boolean(videoCase.VideoCaseLikes.length),
         likesCount: videoCase.likesCount,
         viewCount: videoCase.viewCount,
-        categoryId: videoCase.Subcategory.Category.id,
-        categoryName: videoCase.Subcategory.Category.categoryName,
-        subcategoryId: videoCase.Subcategory.id,
-        subcategoryName: videoCase.Subcategory.subcategoryName,
+        // categoryId: videoCase.Subcategory.Category.id,
+        // categoryName: videoCase.Subcategory.Category.categoryName,
+        // subcategoryId: videoCase.Subcategory.id,
+        // subcategoryName: videoCase.Subcategory.subcategoryName,
+        ...(videoCase.Subcategory && {
+          categoryId: videoCase.Subcategory.Category.id,
+          categoryName: videoCase.Subcategory.Category.categoryName,
+          subcategoryId: videoCase.Subcategory.id,
+          subcategoryName: videoCase.Subcategory.subcategoryName,
+        }),
         createdAt: videoCase.createdAt,
         publishedAt: videoCase.publishedAt,
         orderIndex: videoCase.orderIndex,
@@ -247,7 +255,7 @@ const getCommonSearchConditions = (isBlog, keyword, cursor, cursorId, hasCategor
 
   const commonSearchConditions = {
     [Op.or]: [
-      { title: { [Op.like]: `%${keyword}%` } },
+      { title: { [Op.regexp]: `/${keyword}/` } },
       literal(
         `EXISTS ( SELECT 1 FROM ${isBlog ? 'Blog' : 'Video'}CaseTag INNER JOIN Tag ON ${isBlog ? 'Blog' : 'Video'}CaseTag.tagId = Tag.id WHERE ${isBlog ? 'Blog' : 'Video'}CaseTag.${isBlog ? 'blog' : 'video'}CaseId = ${isBlog ? 'Blog' : 'Video'}Case.id AND Tag.name = '${keyword}' )`,
       ),
@@ -257,7 +265,7 @@ const getCommonSearchConditions = (isBlog, keyword, cursor, cursorId, hasCategor
     commonSearchConditions[Op.or].push({ subcategoryId: { [Op.in]: hasCategory } })
   }
 
-  if (isBlog) commonSearchConditions[Op.or].push({ aiContent: { [Op.like]: `%${keyword}%` } })
+  if (isBlog) commonSearchConditions[Op.or].push({ aiContent: { [Op.regexp]: `%${keyword}%` } })
 
   const baseWhereClause = {
     [Op.and]: [commonSearchConditions, ...cursorCondition],

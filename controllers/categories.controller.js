@@ -134,6 +134,42 @@ class CategoriesController {
     return res.status(200).json(result)
   }
 
+  getTotalCategoryBlogCases = async (req, res) => {
+    const { sort, order, cursor, cursorId } = await getCasesSchema.validateAsync(req.query)
+    const ip = requestIp.getClientIp(req)
+
+    const getBlogCasesRequestDto = {
+      sort,
+      order: order || 'DESC',
+      ip,
+      cursor,
+      cursorId,
+      type: 'blog',
+    }
+
+    const result = await this.categoriesService.getTotalCategoryCases(getBlogCasesRequestDto)
+
+    return res.status(200).json(result)
+  }
+
+  getTotalCategoryVideoCases = async (req, res) => {
+    const { sort, order, cursor, cursorId } = await getCasesSchema.validateAsync(req.query)
+    const ip = requestIp.getClientIp(req)
+
+    const getVideoCasesRequestDto = {
+      sort,
+      order: order || 'DESC',
+      ip,
+      cursor,
+      cursorId,
+      type: 'video',
+    }
+
+    const result = await this.categoriesService.getTotalCategoryCases(getVideoCasesRequestDto)
+
+    return res.status(200).json(result)
+  }
+
   createCategories = async (req, res) => {
     const createCategoriesRequestDto = req.body
     createCategoriesRequestDto.filePath = req.file.path

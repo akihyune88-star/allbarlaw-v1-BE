@@ -237,7 +237,7 @@ class CategoriesRepository {
   getBlogCasesAndCount = async getBlogCasesRequestDto => {
     return this.blogCaseModel.findAndCountAll({
       where: { ...getBlogCasesRequestDto.whereClause, aiContent: { [Op.ne]: null } },
-      limit: 5,
+      limit: 15,
       include: [
         {
           model: this.blogCaseLikeModel,
@@ -267,7 +267,7 @@ class CategoriesRepository {
   getVideoCasesAndCount = async getVideoCasesRequestDto => {
     return this.videoCaseModel.findAndCountAll({
       where: getVideoCasesRequestDto.whereClause,
-      limit: 9,
+      limit: 15,
       include: [
         {
           model: this.videoCaseLikeModel,
@@ -297,7 +297,7 @@ class CategoriesRepository {
   getBlogCasesByCursor = getBlogCasesRequestDto => {
     return this.blogCaseModel.findAll({
       where: { ...getBlogCasesRequestDto.whereClause, aiContent: { [Op.ne]: null } },
-      limit: 5,
+      limit: 15,
       include: [
         {
           model: this.blogCaseLikeModel,
@@ -326,7 +326,7 @@ class CategoriesRepository {
   getVideoCasesByCursor = async getVideoCasesRequestDto => {
     return this.videoCaseModel.findAll({
       where: getVideoCasesRequestDto.whereClause,
-      limit: 9,
+      limit: 15,
       include: [
         {
           model: this.videoCaseLikeModel,
@@ -343,6 +343,96 @@ class CategoriesRepository {
           model: this.subcategoryModel,
           attributes: { exclude: ['createdAt', 'updatedAt'] },
           include: [{ model: this.categoryModel, attributes: { exclude: ['createdAt', 'updatedAt', 'imgUrl'] } }],
+        },
+      ],
+      attributes: {
+        exclude: ['updatedAt', 'source', 'channelDescription', 'handleName', 'subscriberCount', 'channelName'],
+      },
+      order: getVideoCasesRequestDto.order,
+    })
+  }
+
+  getTotalCategoryBlogCasesAndCount = async getBlogCasesRequestDto => {
+    return this.blogCaseModel.findAndCountAll({
+      limit: 15,
+      where: { ...getBlogCasesRequestDto.whereClause, completed: true },
+      include: [
+        { model: this.blogCaseTagModel, attributes: ['id'], include: [{ model: this.tagModel, attributes: ['name'] }] },
+        {
+          model: this.blogCaseLikeModel,
+          where: { ip: getBlogCasesRequestDto.ip },
+          required: false,
+          attributes: ['id'],
+        },
+      ],
+      attributes: {
+        exclude: ['updatedAt', 'source', 'channelDescription', 'handleName', 'subscriberCount', 'channelName'],
+      },
+      distinct: true,
+      order: getBlogCasesRequestDto.order,
+    })
+  }
+
+  getTotalCategoryVideoCasesAndCount = async getVideoCasesRequestDto => {
+    return this.videoCaseModel.findAndCountAll({
+      limit: 15,
+      where: getVideoCasesRequestDto.whereClause,
+      include: [
+        {
+          model: this.videoCaseTagModel,
+          attributes: ['id'],
+          include: [{ model: this.tagModel, attributes: ['name'] }],
+        },
+        {
+          model: this.videoCaseLikeModel,
+          where: { ip: getVideoCasesRequestDto.ip },
+          required: false,
+          attributes: ['id'],
+        },
+      ],
+      attributes: {
+        exclude: ['updatedAt', 'source', 'channelDescription', 'handleName', 'subscriberCount', 'channelName'],
+      },
+      distinct: true,
+      order: getVideoCasesRequestDto.order,
+    })
+  }
+
+  getTotalCategoryBlogCasesByCursor = async getBlogCasesRequestDto => {
+    return this.blogCaseModel.findAll({
+      where: { ...getBlogCasesRequestDto.whereClause, completed: true },
+      limit: 15,
+      include: [
+        { model: this.blogCaseTagModel, attributes: ['id'], include: [{ model: this.tagModel, attributes: ['name'] }] },
+        {
+          model: this.blogCaseLikeModel,
+          where: { ip: getBlogCasesRequestDto.ip },
+          required: false,
+          attributes: ['id'],
+        },
+      ],
+      attributes: {
+        exclude: ['updatedAt', 'source', 'channelDescription', 'handleName', 'subscriberCount', 'channelName'],
+      },
+      order: getBlogCasesRequestDto.order,
+    })
+  }
+
+  getTotalCategoryVideoCasesByCursor = async getVideoCasesRequestDto => {
+    return this.videoCaseModel.findAll({
+      where: getVideoCasesRequestDto.whereClause,
+      limit: 15,
+      include: [
+        {
+          model: this.videoCaseTagModel,
+          attributes: ['id'],
+          include: [{ model: this.tagModel, attributes: ['name'] }],
+        },
+        {
+          model: this.videoCaseLikeModel,
+          where: { ip: getVideoCasesRequestDto.ip },
+          required: false,
+          attributes: ['id'],
         },
       ],
       attributes: {

@@ -15,7 +15,7 @@ const {
   PickVideoCase,
 } = require('../models')
 const { processingBlogCases, processingVideoCases } = require('../helper/cases.helper')
-const { getSortBy, getWhereClause } = require('../helper/categories.helper')
+const { getSortBy, getWhereClause, getTotalWhereClause } = require('../helper/categories.helper')
 const { Conflict, UnprocessableEntity } = require('../helper/http.exception')
 const { sequelize } = require('../models')
 const { getCategoriesFromExcel } = require('../helper/excel.helper')
@@ -185,7 +185,7 @@ class CategoriesService {
       ...casesRequestDto,
       order: [sortMap[sort], ['id', 'DESC']],
       sort: getSortBy(sort),
-      whereClause: getWhereClause(sort, isASC, cursor, cursorId, subcategoryId),
+      whereClause: getWhereClause(getSortBy(sort), isASC, cursor, cursorId, subcategoryId),
     }
 
     const [categoryData, casesData] = await Promise.all([
@@ -194,7 +194,7 @@ class CategoriesService {
     ])
 
     const processedCases = processCases(isFirst ? casesData.rows : casesData)
-    const tags = this.extractTags(processedCases, isBlog)
+    const tags = this.extractTags(isFirst ? casesData.rows : casesData, isBlog)
 
     const result = {
       subcategoryId: categoryData.id,
@@ -218,12 +218,57 @@ class CategoriesService {
 
   extractTags = (cases, isBlog) => {
     const tagKey = isBlog ? 'BlogCaseTags' : 'VideoCaseTags'
-    return cases?.flatMap(caseData => caseData[tagKey]?.map(tag => tag.Tag.name))
+    return cases.flatMap(caseData => caseData[tagKey]?.map(tag => tag.Tag.name))
   }
 
   getNextCursor = (cases, sortField) => (cases.length > 0 ? cases[cases.length - 1][sortField] : null)
 
   getNextCursorId = cases => (cases.length > 0 ? cases[cases.length - 1].id : null)
+
+  getTotalCategoryCases = async casesRequestDto => {
+    const { type, ip, cursor, cursorId, sort, order } = casesRequestDto
+    const isBlog = type === 'blog'
+    const isFirst = !cursor && !cursorId
+    const isASC = order === 'ASC'
+
+    const baseName = isBlog ? 'Blog' : 'Video'
+    const methodName = `getTotalCategory${baseName}Cases${isFirst ? 'AndCount' : 'ByCursor'}`
+
+    const casesFinder = dto => this.categoriesRepository[methodName](dto)
+    const processCases = cases => (isBlog ? processingBlogCases(cases) : processingVideoCases(cases))
+
+    const sortMap = {
+      likesCount: ['likesCount', order],
+      viewCount: ['viewCount', order],
+      latest: ['publishedAt', order],
+      recommended: ['orderIndex', order],
+      newest: ['createdAt', order],
+      isCertified: ['isCertified', order],
+    }
+
+    const updatedDto = {
+      ...casesRequestDto,
+      order: [sortMap[sort], ['id', 'DESC']],
+      sort: getSortBy(sort),
+      whereClause: getTotalWhereClause(getSortBy(sort), isASC, cursor, cursorId),
+    }
+
+    const casesData = await casesFinder(updatedDto)
+    const processedCases = processCases(isFirst ? casesData.rows : casesData)
+    const tags = this.extractTags(isFirst ? casesData.rows : casesData, isBlog)
+
+    const result = {
+      sortedBy: sort,
+      tags,
+      [`${type}Cases`]: processedCases,
+      nextCursor: this.getNextCursor(processedCases, updatedDto.sort),
+      nextCursorId: this.getNextCursorId(processedCases),
+    }
+
+    if (isFirst) result[`${type}CaseCount`] = casesData.count
+
+    return result
+  }
 }
 
 module.exports = CategoriesService
