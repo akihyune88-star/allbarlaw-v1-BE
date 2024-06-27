@@ -355,7 +355,7 @@ class CategoriesRepository {
   getTotalCategoryBlogCasesAndCount = async getBlogCasesRequestDto => {
     return this.blogCaseModel.findAndCountAll({
       limit: 15,
-      where: { ...getBlogCasesRequestDto.whereClause, completed: true },
+      where: { ...getBlogCasesRequestDto.whereClause, completed: true, subcategoryId: { [Op.ne]: 1 } },
       include: [
         { model: this.blogCaseTagModel, attributes: ['id'], include: [{ model: this.tagModel, attributes: ['name'] }] },
         {
@@ -381,7 +381,7 @@ class CategoriesRepository {
   getTotalCategoryVideoCasesAndCount = async getVideoCasesRequestDto => {
     return this.videoCaseModel.findAndCountAll({
       limit: 15,
-      where: getVideoCasesRequestDto.whereClause,
+      where: { ...getVideoCasesRequestDto.whereClause, subcategoryId: { [Op.ne]: 1 } },
       include: [
         {
           model: this.videoCaseTagModel,
@@ -410,7 +410,7 @@ class CategoriesRepository {
 
   getTotalCategoryBlogCasesByCursor = async getBlogCasesRequestDto => {
     return this.blogCaseModel.findAll({
-      where: { ...getBlogCasesRequestDto.whereClause, completed: true },
+      where: { ...getBlogCasesRequestDto.whereClause, completed: true, subcategoryId: { [Op.ne]: 1 } },
       limit: 15,
       include: [
         { model: this.blogCaseTagModel, attributes: ['id'], include: [{ model: this.tagModel, attributes: ['name'] }] },
@@ -435,7 +435,7 @@ class CategoriesRepository {
 
   getTotalCategoryVideoCasesByCursor = async getVideoCasesRequestDto => {
     return this.videoCaseModel.findAll({
-      where: getVideoCasesRequestDto.whereClause,
+      where: { ...getVideoCasesRequestDto.whereClause, subcategoryId: { [Op.ne]: 1 } },
       limit: 15,
       include: [
         {
