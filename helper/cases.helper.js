@@ -247,7 +247,7 @@ const getCommonSearchConditions = (isBlog, keyword, cursor, cursorId, hasCategor
 
   const commonSearchConditions = {
     [Op.or]: [
-      { title: { [Op.regexp]: `/${keyword}/` } },
+      { title: { [Op.like]: `%${keyword}%` } },
       literal(
         `EXISTS ( SELECT 1 FROM ${isBlog ? 'Blog' : 'Video'}CaseTag INNER JOIN Tag ON ${isBlog ? 'Blog' : 'Video'}CaseTag.tagId = Tag.id WHERE ${isBlog ? 'Blog' : 'Video'}CaseTag.${isBlog ? 'blog' : 'video'}CaseId = ${isBlog ? 'Blog' : 'Video'}Case.id AND Tag.name = '${keyword}' )`,
       ),
@@ -257,7 +257,7 @@ const getCommonSearchConditions = (isBlog, keyword, cursor, cursorId, hasCategor
     commonSearchConditions[Op.or].push({ subcategoryId: { [Op.in]: hasCategory } })
   }
 
-  if (isBlog) commonSearchConditions[Op.or].push({ aiContent: { [Op.regexp]: `%${keyword}%` } })
+  if (isBlog) commonSearchConditions[Op.or].push({ aiContent: { [Op.like]: `%${keyword}%` } })
 
   const baseWhereClause = {
     [Op.and]: [commonSearchConditions, ...cursorCondition],
