@@ -320,7 +320,7 @@ class CasesRepository {
 
   searchBlogCasesAndCount = (searchCasesRequestDto, transaction = null) => {
     return this.blogCaseModel.findAndCountAll({
-      // limit: searchCasesRequestDto.limit,
+      limit: searchCasesRequestDto.limit,
       where: { ...searchCasesRequestDto.blogWhereClause, aiContent: { [Op.ne]: null }, subcategoryId: { [Op.ne]: 1 } },
       replacements: {
         keyword: searchCasesRequestDto.keyword ? `${searchCasesRequestDto.keyword}*` : null, // 와일드카드 검색을 위해 *를 추가
