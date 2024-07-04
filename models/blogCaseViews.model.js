@@ -18,13 +18,6 @@ class BlogCaseView extends Sequelize.Model {
         paranoid: false,
         charset: 'utf8',
         collate: 'utf8_general_ci',
-        // hooks: {
-        //   // eslint-disable-next-line no-unused-vars
-        //   afterCreate: async (blogCaseView, options) => {
-        //     const blogCase = await sequelize.models.BlogCase.findByPk(blogCaseView.blogCaseId)
-        //     await blogCase.increment('viewCount', { by: 1 })
-        //   },
-        // },
       },
     )
   }

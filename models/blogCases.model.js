@@ -92,6 +92,7 @@ class BlogCase extends Sequelize.Model {
             name: 'idx_viewCount_id', // 명시적 인덱스 이름
           },
           { fields: ['title'], name: 'idx_title' }, // 제목 검색을 위한 인덱스
+          { type: 'FULLTEXT', parser: 'ngram', fields: ['aiContent', 'title'] }, // aiContent 검색을 위한 인덱스
         ],
       },
     )
