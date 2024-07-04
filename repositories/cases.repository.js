@@ -320,8 +320,11 @@ class CasesRepository {
 
   searchBlogCasesAndCount = (searchCasesRequestDto, transaction = null) => {
     return this.blogCaseModel.findAndCountAll({
-      limit: searchCasesRequestDto.limit,
-      where: { ...searchCasesRequestDto.blogWhereClause, aiContent: { [Op.ne]: null } },
+      // limit: searchCasesRequestDto.limit,
+      where: { ...searchCasesRequestDto.blogWhereClause, aiContent: { [Op.ne]: null }, subcategoryId: { [Op.ne]: 1 } },
+      replacements: {
+        keyword: searchCasesRequestDto.keyword ? `${searchCasesRequestDto.keyword}*` : null, // 와일드카드 검색을 위해 *를 추가
+      },
       include: [
         {
           model: this.blogCaseLikeModel,
@@ -332,12 +335,14 @@ class CasesRepository {
         {
           model: this.subcategoryModel,
           attributes: { exclude: ['createdAt', 'updatedAt'] },
-          include: [{ model: this.categoryModel, attributes: { exclude: ['createdAt', 'updatedAt', 'imgUrl'] } }],
+          include: [
+            { model: this.categoryModel, require: true, attributes: { exclude: ['createdAt', 'updatedAt', 'imgUrl'] } },
+          ],
         },
         {
           model: this.blogCaseTagModel,
           attributes: ['id'],
-          required: true,
+          required: false,
           include: [
             {
               model: this.tagModel,
@@ -373,7 +378,10 @@ class CasesRepository {
   searchVideoCasesAndCount = (searchCasesRequestDto, transaction = null) => {
     return this.videoCaseModel.findAndCountAll({
       limit: searchCasesRequestDto.limit,
-      where: searchCasesRequestDto.videoWhereClause,
+      where: { ...searchCasesRequestDto.videoWhereClause, subcategoryId: { [Op.ne]: 1 } },
+      replacements: {
+        keyword: searchCasesRequestDto.keyword ? `${searchCasesRequestDto.keyword}*` : null, // 와일드카드 검색을 위해 *를 추가
+      },
       include: [
         {
           model: this.videoCaseLikeModel,
@@ -416,7 +424,10 @@ class CasesRepository {
   searchBlogCases = (searchCasesRequestDto, transaction = null) => {
     return this.blogCaseModel.findAll({
       limit: searchCasesRequestDto.limit,
-      where: { ...searchCasesRequestDto.blogWhereClause, aiContent: { [Op.ne]: null } },
+      where: { ...searchCasesRequestDto.blogWhereClause, aiContent: { [Op.ne]: null }, subcategoryId: { [Op.ne]: 1 } },
+      replacements: {
+        keyword: searchCasesRequestDto.keyword ? `${searchCasesRequestDto.keyword}*` : null, // 와일드카드 검색을 위해 *를 추가
+      },
       include: [
         {
           model: this.blogCaseLikeModel,
@@ -467,6 +478,9 @@ class CasesRepository {
     return this.videoCaseModel.findAll({
       limit: searchCasesRequestDto.limit,
       where: searchCasesRequestDto.videoWhereClause,
+      replacements: {
+        keyword: searchCasesRequestDto.keyword ? `${searchCasesRequestDto.keyword}*` : null, // 와일드카드 검색을 위해 *를 추가
+      },
       include: [
         {
           model: this.videoCaseLikeModel,

@@ -13,7 +13,7 @@ class BlogCaseTag extends Sequelize.Model {
         paranoid: false,
         charset: 'utf8',
         collate: 'utf8_general_ci',
-        indexes: [{ fields: ['blogCaseId'] }, { fields: ['tagId'] }], // indexes: [{ fields: ['blogCaseId', 'tagId'] }],
+        indexes: [{ fields: ['blogCaseId'] }, { fields: ['tagId'] }],
       },
     )
   }

@@ -8,6 +8,7 @@ module.exports = {
     host: process.env.DEV_DATABASE_HOST,
     port: process.env.DATABASE_PORT || 3306,
     // disable logging. default: console.log
+    // logging: false,
     logging: console.log,
     dialect: 'mysql',
     timezone: '+09:00',

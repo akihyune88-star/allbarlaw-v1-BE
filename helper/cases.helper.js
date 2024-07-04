@@ -245,26 +245,84 @@ const getCommonSearchConditions = (isBlog, keyword, cursor, cursorId, hasCategor
   const cursorCondition =
     cursor && cursorId ? [or({ viewCount: { [Op.lt]: cursor } }, { viewCount: cursor, id: { [Op.lt]: cursorId } })] : []
 
-  const commonSearchConditions = {
-    [Op.or]: [
-      { title: { [Op.like]: `%${keyword}%` } },
-      literal(
-        `EXISTS ( SELECT 1 FROM ${isBlog ? 'Blog' : 'Video'}CaseTag INNER JOIN Tag ON ${isBlog ? 'Blog' : 'Video'}CaseTag.tagId = Tag.id WHERE ${isBlog ? 'Blog' : 'Video'}CaseTag.${isBlog ? 'blog' : 'video'}CaseId = ${isBlog ? 'Blog' : 'Video'}Case.id AND Tag.name = '${keyword}' )`,
-      ),
-    ],
-  }
-  if (hasCategory) {
-    commonSearchConditions[Op.or].push({ subcategoryId: { [Op.in]: hasCategory } })
-  }
+  const keywordCondition = keyword
+    ? [literal(`MATCH(${isBlog ? 'title, aiContent' : 'title'}) AGAINST(:keyword IN BOOLEAN MODE)`)]
+    : []
 
-  if (isBlog) commonSearchConditions[Op.or].push({ aiContent: { [Op.like]: `%${keyword}%` } })
+  // ? [literal(`MATCH(${isBlog ? 'title, aiContent' : 'title'}) AGAINST(:keyword IN BOOLEAN MODE)`)]
+
+  const categoryCondition = hasCategory ? [{ subcategoryId: { [Op.in]: hasCategory } }] : []
 
   const baseWhereClause = {
-    [Op.and]: [commonSearchConditions, ...cursorCondition],
+    [Op.and]: [
+      {
+        [Op.or]: [...keywordCondition, ...categoryCondition],
+      },
+      ...cursorCondition,
+    ],
   }
 
   return baseWhereClause
 }
+
+// const getCommonSearchConditions = (isBlog, keyword, cursor, cursorId, hasCategory) => {
+// const cursorCondition = cursor && cursorId
+//   ? [
+//       fn('OR',
+//         fn('AND', fn('<=', col('viewCount'), cursor), fn('<', col('id'), cursorId)),
+//         fn('<', col('viewCount'), cursor)
+//       )
+//     ]
+//   : [];
+
+//   const keywordCondition = keyword
+//     ? [
+//         literal(`MATCH(${isBlog ? 'title, aiContent' : 'title'}) AGAINST(:keyword IN BOOLEAN MODE)`)
+//       ]
+//     : [];
+
+//   const categoryCondition = hasCategory
+//     ? [{ subcategoryId: { [Op.in]: hasCategory } }]
+//     : [];
+
+//   const baseWhereClause = {
+//     [Op.and]: [
+//       {
+//         [Op.or]: [
+//           ...keywordCondition,
+//           ...categoryCondition
+//         ]
+//       },
+//       ...cursorCondition
+//     ]
+//   };
+
+//   return {
+//     where: baseWhereClause,
+//     replacements: {
+//       keyword: keyword ? `${keyword}*` : null  // 와일드카드 검색을 위해 *를 추가
+//     },
+//     include: keyword ? [
+//       {
+//         model: isBlog ? BlogCaseTag : VideoCaseTag,
+//         attributes: [],
+//         required: false,
+//         include: [
+//           {
+//             model: Tag,
+//             attributes: [],
+//             where: { name: keyword },
+//             required: false
+//           }
+//         ]
+//       }
+//     ] : [],
+//     order: [
+//       ['viewCount', 'DESC'],
+//       ['id', 'DESC']
+//     ]
+//   };
+// };
 
 const getWhereClause = (keyword, cursor, cursorId, hasCategory) => {
   const videoWhereClause = getCommonSearchConditions(false, keyword, cursor, cursorId, hasCategory)
