@@ -42,6 +42,7 @@ module.exports = {
     host: process.env.DATABASE_HOST,
     port: process.env.DATABASE_PORT || 3306,
     logging: false,
+    // logging: console.log,
     dialect: 'mysql',
     pool: {
       max: 15,

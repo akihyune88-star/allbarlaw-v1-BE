@@ -346,8 +346,6 @@ class CasesRepository {
           include: [
             {
               model: this.tagModel,
-              as: 'Tag',
-              where: { name: searchCasesRequestDto.keyword },
               attributes: ['name'],
               required: false,
             },
@@ -398,7 +396,7 @@ class CasesRepository {
         {
           model: this.videoCaseTagModel,
           attributes: ['id'],
-          include: [{ model: this.tagModel, where: { name: searchCasesRequestDto.keyword }, attributes: ['name'] }],
+          include: [{ model: this.tagModel, attributes: ['name'] }],
         },
       ],
       attributes: {
@@ -448,8 +446,6 @@ class CasesRepository {
           include: [
             {
               model: this.tagModel,
-              as: 'Tag',
-              where: { name: searchCasesRequestDto.keyword },
               attributes: ['name'],
               required: false,
             },
@@ -498,7 +494,7 @@ class CasesRepository {
         {
           model: this.videoCaseTagModel,
           attributes: ['id'],
-          include: [{ model: this.tagModel, where: { name: searchCasesRequestDto.keyword }, attributes: ['name'] }],
+          include: [{ model: this.tagModel, attributes: ['name'] }],
         },
       ],
       attributes: {
