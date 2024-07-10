@@ -39,7 +39,7 @@ const fetchBlogContent = async url => {
     const originalContent = items.replace(/\s+/g, ' ').trim()
 
     // if (!originalContent.length) throw new NotFound('유효하지 않은 블로그 입니다.')
-    if (!originalContent.length) throw new NotFound(blogContent)
+    if (!originalContent.length) throw new NotFound(url)
 
     // const content = items.replace(/\n/g, '').replace(/ /g, '')
 

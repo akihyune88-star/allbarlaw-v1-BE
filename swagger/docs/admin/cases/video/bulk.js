@@ -5,6 +5,12 @@ module.exports = {
       summary: '영상 사례 등록 (다중)',
       description: '영상 사례 등록 (다중)',
       security: [{ bearerAuth: [] }],
+      parameters: [
+        {
+          in: 'query',
+          name: 'page',
+        },
+      ],
       requestBody: {
         content: {
           'multipart/form-data': {

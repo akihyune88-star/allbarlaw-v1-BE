@@ -117,7 +117,6 @@ class CategoriesService {
     const categoriesFromExcel = await getCategoriesFromExcel(page, filePath)
 
     const categories = categoriesFromExcel.map(category => category[1])
-
     const categoriesWithSubcategories = categoriesFromExcel.map(category => {
       return { [category[1]]: category[2].split(',').map(v => v.trim()) }
     })

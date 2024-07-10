@@ -479,12 +479,15 @@ class CasesService {
     if (type === 'blog') {
       const fetchBlogCases = []
       for (let i = 0; i < excelData.length; i++) {
+        console.log(i)
         const data = excelData[i]
         const sourceType = typeof data.source === 'object'
         const emailType = typeof data.lawyerEmail === 'object'
+        const titleType = typeof data.title === 'object'
 
         data.source = sourceType ? data.source.text?.trim() : data.source?.trim()
         data.lawyerEmail = emailType ? data.lawyerEmail.text?.trim() : data.lawyerEmail?.trim()
+        data.title = titleType ? data.title.text?.trim() : data.title?.trim()
 
         const isMobile = data.source.includes('m.blog.naver')
 
@@ -493,7 +496,6 @@ class CasesService {
         const prevOrderIndex = orderIndexObj[data.subcategoryId]
           ? { id: data.subcategoryId, 'BlogCases.orderIndex': orderIndexObj[data.subcategoryId] }
           : await indexFinder[type](data.subcategoryId)
-        console.log(orderIndexObj)
 
         const clonePrevOrderIndex = { ...prevOrderIndex }
         const { publishedAt, originalContentLength } = await this.fetchBlogContent(data.source)
@@ -527,13 +529,26 @@ class CasesService {
 
       for (let i = 0; i < excelData.length; i++) {
         const data = excelData[i]
-        const prevOrderIndex = await indexFinder[type](data.subcategoryId)
+        const sourceType = typeof data.source === 'object'
+        const channelSourceType = typeof data.channelSource === 'object'
+        const emailType = typeof data.lawyerEmail === 'object'
+
+        data.source = sourceType ? data.source.text?.trim() : data.source?.trim()
+        data.channelSource = channelSourceType ? data.channelSource.text?.trim() : data.channelSource?.trim()
+        data.lawyerEmail = emailType ? data.lawyerEmail.text?.trim() : data.lawyerEmail?.trim()
+
+        const prevOrderIndex = orderIndexObj[data.subcategoryId]
+          ? { id: data.subcategoryId, 'BlogCases.orderIndex': orderIndexObj[data.subcategoryId] }
+          : await indexFinder[type](data.subcategoryId)
+
         const { publishedAt, thumbnail } = await getYoutubeVideoById(data.source)
         const { channelName, channelDescription, channelThumbnail, subscriberCount, handleName } =
           await getYoutubeChannelInfoById(data.channelSource)
 
-        const orderIndex = getOrderIndex(prevOrderIndex.orderIndex, null)
-        prevOrderIndex.dataValues.orderIndex = orderIndex
+        const clonePrevOrderIndex = { ...prevOrderIndex }
+        const orderIndex = getOrderIndex(clonePrevOrderIndex['BlogCases.orderIndex'], null)
+        orderIndexObj[data.subcategoryId] = orderIndex
+        clonePrevOrderIndex['BlogCases.orderIndex'] = orderIndex
 
         const tagsData = await Promise.all(
           data.tags.map(async name => {
@@ -579,18 +594,9 @@ class CasesService {
 
     await casesCreateor[createCasesRequestDto.type](fetchCases)
 
-    // const batchSize = 1000
-    // const promise = []
-
-    // for (let i = 0; i < fetchCases.length; i += batchSize) {
-    //   const batch = fetchCases.slice(i, i + batchSize)
-    //   promise.push(casesCreateor[createCasesRequestDto.type](batch))
-    // }
-
-    // await Promise.all(promise)
-
     if (createCasesRequestDto.type === 'blog') {
       const urls = fetchCases.map(blogCase => blogCase.source)
+
       summarize(urls)
     }
 
@@ -881,6 +887,7 @@ class CasesService {
 
   processTypedCases = (casesPromise, isBlog, isFirst) => {
     const cases = isFirst ? casesPromise.rows : casesPromise
+    console.log(cases)
     return isBlog ? processingBlogCases(cases) : processingVideoCases(cases)
   }
 

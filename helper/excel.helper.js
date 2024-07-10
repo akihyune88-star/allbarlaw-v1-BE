@@ -1,5 +1,5 @@
 const ExcelJs = require('exceljs')
-const { BadRequestError } = require('./http.exception')
+const _ = require('lodash')
 
 const isNumber = num => {
   const isNum = typeof num === 'number'
@@ -11,6 +11,7 @@ const isNumber = num => {
 const getExcelData = async (page, path) => {
   const workbook = new ExcelJs.Workbook()
   await workbook.xlsx.readFile(path)
+  console.log(workbook)
   const worksheet = workbook.getWorksheet(page)
   const rows = []
   worksheet.eachRow((row, rowNumber) => {
@@ -100,7 +101,9 @@ const getExcelDataAndMapNamesToIds = async (type, page, path, categoriesData) =>
   const excelData = await getExcelData(page, path)
   const filteredExcelData = filterEmpty(excelData.slice(3))
   const mappedExcelData = mapNamesToIds(filteredExcelData, categoriesData)
-  return converToObjectsArray(type, mappedExcelData)
+  const convertedExcelData = converToObjectsArray(type, mappedExcelData)
+
+  return _.uniqBy(convertedExcelData, 'source')
 }
 
 const getCategoriesFromExcel = async (page, path) => {
