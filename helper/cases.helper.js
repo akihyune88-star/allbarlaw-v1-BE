@@ -249,6 +249,19 @@ const getCommonSearchConditions = (isBlog, keyword, cursor, cursorId, hasCategor
     ? [literal(`MATCH(${isBlog ? 'title, aiContent' : 'title'}) AGAINST(:keyword IN BOOLEAN MODE)`)]
     : []
 
+  // const keywordCondition = keyword
+  //   ? [
+  //       {
+  //         [Op.or]: [
+  //           literal(`MATCH(${isBlog ? 'title, aiContent' : 'title'}) AGAINST(:keyword IN BOOLEAN MODE)`),
+  //           {
+  //             [`$${isBlog ? 'BlogCaseTags' : 'VideoCaseTags'}.Tag.name$`]: keyword,
+  //           },
+  //         ],
+  //       },
+  //     ]
+  //   : []
+
   // ? [literal(`MATCH(${isBlog ? 'title, aiContent' : 'title'}) AGAINST(:keyword IN BOOLEAN MODE)`)]
 
   const categoryCondition = hasCategory ? [{ subcategoryId: { [Op.in]: hasCategory } }] : []

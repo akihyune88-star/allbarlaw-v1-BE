@@ -9,8 +9,9 @@ const youtube = google.youtube({
 })
 
 const getYoutubeChannelInfoById = async url => {
+  const isObject = typeof url === 'object'
   const regex = /@([a-zA-Z0-9_]+)/
-  const match = url.match(regex)
+  const match = isObject ? url.text.match(regex) : url.match(regex)
   const handle = match ? match[0] : null
 
   const youtubeChannelData = await youtube.channels.list({
@@ -32,12 +33,20 @@ const getYoutubeChannelInfoById = async url => {
     channelThumbnail,
   }
 }
+const getThumbnail = thumbnail => {
+  const resolutions = Object.keys(thumbnail)
+  const maxResolution = resolutions[resolutions.length - 1]
+
+  return thumbnail[maxResolution].url
+}
 
 const getYoutubeVideoById = async url => {
+  const isObject = typeof url === 'object'
+
   const regex =
     /(?:https?:\/\/)?(?:www\.)?(?:youtube\.com\/(?:[^\/\n\s]+\/\S+\/|(?:v|e(?:mbed)?)\/|\S*?[?&]v=)|youtu\.be\/)([a-zA-Z0-9_-]{11})/
 
-  const match = url.match(regex)
+  const match = isObject ? url.text.match(regex) : url.match(regex)
   const videoId = match ? match[1] : null
 
   const youtubeVideoData = await youtube.videos.list({
@@ -48,7 +57,7 @@ const getYoutubeVideoById = async url => {
   if (_.isEmpty(youtubeVideoData.data.items)) throw new NotFound('존재하지 않는 Video 경로 입니다.')
 
   const { publishedAt } = youtubeVideoData.data.items[0].snippet
-  const thumbnail = youtubeVideoData.data.items[0].snippet.thumbnails.default.url
+  const thumbnail = getThumbnail(youtubeVideoData.data.items[0].snippet.thumbnails)
   return { publishedAt, thumbnail }
 }
 

@@ -5,7 +5,7 @@ class VideoCase extends Sequelize.Model {
     VideoCase.init(
       {
         title: {
-          type: Sequelize.STRING(50),
+          type: Sequelize.STRING(255),
           allowNull: false,
         },
         source: {
