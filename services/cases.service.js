@@ -887,7 +887,6 @@ class CasesService {
 
   processTypedCases = (casesPromise, isBlog, isFirst) => {
     const cases = isFirst ? casesPromise.rows : casesPromise
-    console.log(cases)
     return isBlog ? processingBlogCases(cases) : processingVideoCases(cases)
   }
 

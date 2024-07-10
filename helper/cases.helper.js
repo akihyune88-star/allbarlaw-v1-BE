@@ -248,28 +248,20 @@ const getCommonSearchConditions = (isBlog, keyword, cursor, cursorId, hasCategor
   const keywordCondition = keyword
     ? [literal(`MATCH(${isBlog ? 'title, aiContent' : 'title'}) AGAINST(:keyword IN BOOLEAN MODE)`)]
     : []
-
-  // const keywordCondition = keyword
-  //   ? [
-  //       {
-  //         [Op.or]: [
-  //           literal(`MATCH(${isBlog ? 'title, aiContent' : 'title'}) AGAINST(:keyword IN BOOLEAN MODE)`),
-  //           {
-  //             [`$${isBlog ? 'BlogCaseTags' : 'VideoCaseTags'}.Tag.name$`]: keyword,
-  //           },
-  //         ],
-  //       },
-  //     ]
-  //   : []
-
-  // ? [literal(`MATCH(${isBlog ? 'title, aiContent' : 'title'}) AGAINST(:keyword IN BOOLEAN MODE)`)]
+  const tagCondition = keyword
+    ? [
+        literal(
+          `EXISTS ( SELECT 1 FROM ${isBlog ? 'Blog' : 'Video'}CaseTag INNER JOIN Tag ON ${isBlog ? 'Blog' : 'Video'}CaseTag.tagId = Tag.id WHERE ${isBlog ? 'Blog' : 'Video'}CaseTag.${isBlog ? 'blog' : 'video'}CaseId = ${isBlog ? 'Blog' : 'Video'}Case.id AND Tag.name = '${keyword}' )`,
+        ),
+      ]
+    : []
 
   const categoryCondition = hasCategory ? [{ subcategoryId: { [Op.in]: hasCategory } }] : []
 
   const baseWhereClause = {
     [Op.and]: [
       {
-        [Op.or]: [...keywordCondition, ...categoryCondition],
+        [Op.or]: [...keywordCondition, ...categoryCondition, ...tagCondition],
       },
       ...cursorCondition,
     ],
