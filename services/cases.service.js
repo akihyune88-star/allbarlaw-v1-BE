@@ -726,32 +726,31 @@ class CasesService {
   }
 
   findVideoCase = async videoCaseRequestDto => {
-    const transaction = await sequelize.transaction()
-    try {
-      const isViewed = await this.casesRepository.findVideoCaseView(videoCaseRequestDto)
-      if (!isViewed) await this.casesRepository.createVideoCaseView(videoCaseRequestDto)
-      const videoCaseData = await this.casesRepository.findVideoCaseById(videoCaseRequestDto)
-      const videoCaseIds = [
-        videoCaseData.id,
-        ...videoCaseData.Recommendations.map(videoCase => videoCase.recommendedVideoCaseId),
-      ]
-      const randomVideoCaseRequestDto = {
-        ids: videoCaseIds,
-        ip: videoCaseRequestDto.ip,
-        limit: 3 - videoCaseData.Recommendations.length,
-        subcategoryId: videoCaseData.Subcategory.id,
-      }
-      const randomVideocasesPromise = await this.casesRepository.findRandomVideoCases(randomVideoCaseRequestDto)
-      const randomVideoCases = processingRecommendedVideoCases(randomVideocasesPromise)
-      const processedVideoCaseData = processingVideoCase(videoCaseData)
-      processedVideoCaseData.RecommendedVideoCase.push(...randomVideoCases)
-
-      await transaction.commit()
-      return processedVideoCaseData
-    } catch (err) {
-      await transaction.rollback()
-      throw ExceptionThrower(err)
+    const isViewed = await this.casesRepository.findVideoCaseView(videoCaseRequestDto)
+    if (!isViewed) {
+      await this.casesRepository.createVideoCaseView(videoCaseRequestDto)
+      await sequelize.models.VideoCase.increment('viewCount', {
+        by: 1,
+        where: { id: videoCaseRequestDto.videoCaseId },
+      })
     }
+    const videoCaseData = await this.casesRepository.findVideoCaseById(videoCaseRequestDto)
+    const videoCaseIds = [
+      videoCaseData.id,
+      ...videoCaseData.Recommendations.map(videoCase => videoCase.recommendedVideoCaseId),
+    ]
+    const randomVideoCaseRequestDto = {
+      ids: videoCaseIds,
+      ip: videoCaseRequestDto.ip,
+      limit: 3 - videoCaseData.Recommendations.length,
+      subcategoryId: videoCaseData.Subcategory.id,
+    }
+    const randomVideocasesPromise = await this.casesRepository.findRandomVideoCases(randomVideoCaseRequestDto)
+    const randomVideoCases = processingRecommendedVideoCases(randomVideocasesPromise)
+    const processedVideoCaseData = processingVideoCase(videoCaseData)
+    processedVideoCaseData.RecommendedVideoCase.push(...randomVideoCases)
+
+    return processedVideoCaseData
   }
 
   toggleBlogCaseLike = async blogCaseLikeRequestDto => {
