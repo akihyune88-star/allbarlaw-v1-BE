@@ -728,10 +728,10 @@ class CasesService {
   findVideoCase = async videoCaseRequestDto => {
     const isViewed = await this.casesRepository.findVideoCaseView(videoCaseRequestDto)
     if (!isViewed) {
-      await this.casesRepository.createVideoCaseView(videoCaseRequestDto)
+      const createdVuew = await this.casesRepository.createVideoCaseView(videoCaseRequestDto)
       await sequelize.models.VideoCase.increment('viewCount', {
         by: 1,
-        where: { id: videoCaseRequestDto.videoCaseId },
+        where: { id: createdVuew.videoCaseId },
       })
     }
     const videoCaseData = await this.casesRepository.findVideoCaseById(videoCaseRequestDto)
