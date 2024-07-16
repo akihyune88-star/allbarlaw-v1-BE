@@ -220,6 +220,7 @@ const searchCategoriesByKeyword = (object, keyword) => {
 }
 
 const getLimit = (isMobile, type) => {
+  return 15
   let limit = 3
 
   if (type === 'blog' && isMobile) limit = 9
