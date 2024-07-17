@@ -131,6 +131,14 @@ class CategoriesRepository {
     return this.videoCaseModel.count({ where: { subcategoryId } })
   }
 
+  getBlogCasesTotalCount = async () => {
+    return this.blogCaseModel.count()
+  }
+
+  getVideoCasesTotalCount = async () => {
+    return this.videoCaseModel.count()
+  }
+
   getSubcategoryBlogCaseTags = getBlogCaseTagsRequestDto => {
     return this.subcategoryModel.findOne({
       where: {
@@ -459,6 +467,62 @@ class CategoriesRepository {
         exclude: ['updatedAt', 'source', 'channelDescription', 'handleName', 'subscriberCount', 'channelName'],
       },
       order: getVideoCasesRequestDto.order,
+    })
+  }
+
+  getRandomBlogCases = async getRandomBlogCaseDto => {
+    return this.blogCaseModel.findAll({
+      where: { ...getRandomBlogCaseDto.whereCluase },
+      include: [
+        { model: this.blogCaseTagModel, attributes: ['id'], include: [{ model: this.tagModel, attributes: ['name'] }] },
+        {
+          model: this.blogCaseLikeModel,
+          where: { ip: getRandomBlogCaseDto.ip },
+          required: false,
+          attributes: ['id'],
+        },
+        {
+          model: this.subcategoryModel,
+          attributes: { exclude: ['createdAt', 'updatedAt'] },
+          include: [{ model: this.categoryModel, attributes: { exclude: ['createdAt', 'updatedAt', 'imgUrl'] } }],
+        },
+      ],
+      attributes: {
+        exclude: ['updatedAt', 'source', 'channelDescription', 'handleName', 'subscriberCount', 'channelName'],
+      },
+      order: literal(`RAND(${getRandomBlogCaseDto.seed})`),
+      limit: getRandomBlogCaseDto.limit,
+      offset: getRandomBlogCaseDto.offset,
+    })
+  }
+
+  getRandomVideoCases = async getRandomVideoCaseDto => {
+    return this.videoCaseModel.findAll({
+      where: { ...getRandomVideoCaseDto.whereClause },
+      include: [
+        {
+          model: this.videoCaseTagModel,
+          attributes: ['id'],
+          include: [{ model: this.tagModel, attributes: ['name'] }],
+        },
+        {
+          model: this.videoCaseLikeModel,
+          where: { ip: getRandomVideoCaseDto.ip },
+          required: false,
+          attributes: ['id'],
+        },
+        {
+          model: this.subcategoryModel,
+          attributes: { exclude: ['createdAt', 'updatedAt'] },
+          include: [{ model: this.categoryModel, attributes: { exclude: ['createdAt', 'updatedAt', 'imgUrl'] } }],
+        },
+      ],
+      attributes: {
+        exclude: ['updatedAt', 'source', 'channelDescription', 'handleName', 'subscriberCount', 'channelName'],
+      },
+      order: literal(`RAND(${getRandomVideoCaseDto.seed})`),
+      limit: getRandomVideoCaseDto.limit,
+      offset: getRandomVideoCaseDto.offset,
     })
   }
 

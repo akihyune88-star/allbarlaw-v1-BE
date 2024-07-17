@@ -10,6 +10,7 @@ const {
   getCasesSchema,
 } = require('../helper/joi.schema')
 const CategoriesService = require('../services/categories.service')
+const { getRandmonSeed } = require('../helper/get.random')
 
 class CategoriesController {
   constructor() {
@@ -166,6 +167,42 @@ class CategoriesController {
     }
 
     const result = await this.categoriesService.getTotalCategoryCases(getVideoCasesRequestDto)
+
+    return res.status(200).json(result)
+  }
+
+  getRandmonBlogCases = async (req, res) => {
+    const { subcategoryId, page, seed, endPage } = req.query
+    const ip = requestIp.getClientIp(req)
+
+    const getRandmonBlogCasesDto = {
+      subcategoryId: subcategoryId || 'total',
+      page: page ? +page : 1,
+      seed: seed || getRandmonSeed(),
+      ip,
+      type: 'blog',
+      endPage,
+    }
+
+    const result = await this.categoriesService.getRandomCases(getRandmonBlogCasesDto)
+
+    return res.status(200).json(result)
+  }
+
+  getRandmonVideoCases = async (req, res) => {
+    const { subcategoryId, page, seed, endPage } = req.query
+    const ip = requestIp.getClientIp(req)
+
+    const getRandmonVideoCasesDto = {
+      subcategoryId: subcategoryId || 'total',
+      page: page ? +page : 1,
+      seed: seed || getRandmonSeed(),
+      ip,
+      type: 'video',
+      endPage,
+    }
+
+    const result = await this.categoriesService.getRandomCases(getRandmonVideoCasesDto)
 
     return res.status(200).json(result)
   }

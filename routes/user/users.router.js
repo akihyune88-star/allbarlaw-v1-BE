@@ -16,6 +16,8 @@ router.get('/categories/:subcategoryId/blog', wrapAsync(categoriesController.get
 router.get('/categories/:subcategoryId/video', wrapAsync(categoriesController.getVideoCases))
 router.get('/categories/blog', wrapAsync(categoriesController.getTotalCategoryBlogCases))
 router.get('/categories/video', wrapAsync(categoriesController.getTotalCategoryVideoCases))
+router.get('/categories/blog/recommended', wrapAsync(categoriesController.getRandmonBlogCases))
+router.get('/categories/video/recommended', wrapAsync(categoriesController.getRandmonVideoCases))
 router.get('/cases/blog/:blogCaseId', wrapAsync(casesController.getBlogCase))
 router.get('/cases/video/:videoCaseId', wrapAsync(casesController.getVideoCase))
 router.put('/cases/blog/:blogCaseId/like', wrapAsync(casesController.toggleBlogCaseLike))
