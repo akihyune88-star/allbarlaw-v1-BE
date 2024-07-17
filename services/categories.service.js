@@ -1,4 +1,5 @@
 const fs = require('fs')
+const { Op } = require('sequelize')
 const CategoriesRepository = require('../repositories/categories.repository')
 
 const {
@@ -14,7 +15,7 @@ const {
   PickBlogCase,
   PickVideoCase,
 } = require('../models')
-const { processingBlogCases, processingVideoCases } = require('../helper/cases.helper')
+const { processingBlogCases, processingVideoCases, getLimit } = require('../helper/cases.helper')
 const { getSortBy, getWhereClause, getTotalWhereClause } = require('../helper/categories.helper')
 const { Conflict, UnprocessableEntity } = require('../helper/http.exception')
 const { sequelize } = require('../models')
@@ -217,7 +218,8 @@ class CategoriesService {
 
   extractTags = (cases, isBlog) => {
     const tagKey = isBlog ? 'BlogCaseTags' : 'VideoCaseTags'
-    return cases.flatMap(caseData => caseData[tagKey]?.map(tag => tag.Tag.name))
+    const tags = cases.flatMap(caseData => caseData[tagKey]?.map(tag => tag.Tag.name))
+    return [...new Set(tags)]
   }
 
   getNextCursor = (cases, sortField) => (cases.length > 0 ? cases[cases.length - 1][sortField] : null)
@@ -267,6 +269,68 @@ class CategoriesService {
     if (isFirst) result[`${type}CaseCount`] = casesData.count
 
     return result
+  }
+
+  getRandomCases = async getRandmonCasesDto => {
+    const { type, seed, page, subcategoryId, ip, endPage } = getRandmonCasesDto
+    const limit = getLimit(true, type)
+    const isBlog = type === 'blog'
+    const isFirst = page === 1
+
+    const caseCount = isFirst ? await this.getCategoryCasesCount(subcategoryId, type) : null
+
+    const totalPages = endPage || Math.ceil(caseCount / limit)
+
+    const offset = (page - 1) * limit
+
+    const getRandomCasesDto = { limit, offset, ip, seed, whereCluase: {} }
+
+    if (subcategoryId !== 'total') getRandomCasesDto.whereCluase.subcategoryId = +subcategoryId
+    else {
+      getRandomCasesDto.whereCluase.subcategoryId = { [Op.ne]: 1 }
+    }
+
+    console.log(getRandomCasesDto)
+
+    const casesFinder = {
+      blog: this.categoriesRepository.getRandomBlogCases,
+      video: this.categoriesRepository.getRandomVideoCases,
+    }
+
+    const casesData = await casesFinder[type](getRandomCasesDto)
+    const processedCases = isBlog ? processingBlogCases(casesData) : processingVideoCases(casesData)
+    const tags = this.extractTags(casesData, isBlog)
+
+    const result = {
+      [`${type}Cases`]: processedCases,
+      tags,
+      page,
+      endPage: totalPages,
+      seed,
+    }
+
+    if (isFirst) result[`${type}CaseCount`] = caseCount
+
+    return result
+  }
+
+  getCategoryCasesCount = async (subcategoryId, type) => {
+    const isTotal = subcategoryId === 'total'
+
+    const caseCounter = {
+      blog: {
+        total: this.categoriesRepository.getBlogCasesTotalCount,
+        default: this.categoriesRepository.getBlogCasesCount,
+      },
+      video: {
+        total: this.categoriesRepository.getVideoCasesTotalCount,
+        default: this.categoriesRepository.getVideoCasesCount,
+      },
+    }
+
+    const count = isTotal ? await caseCounter[type].total() : await caseCounter[type].default(subcategoryId)
+
+    return count
   }
 }
 
