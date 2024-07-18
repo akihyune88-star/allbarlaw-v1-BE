@@ -290,12 +290,19 @@ class CategoriesService {
       getRandomCasesDto.whereCluase.subcategoryId = { [Op.ne]: 1 }
     }
 
-    console.log(getRandomCasesDto)
-
     const casesFinder = {
       blog: this.categoriesRepository.getRandomBlogCases,
       video: this.categoriesRepository.getRandomVideoCases,
     }
+
+    const categoryFinder = {
+      total: subcategoryId => {
+        return null
+      },
+      default: this.categoriesRepository.getSubcategoryWithCategory,
+    }
+
+    const categoryData = await categoryFinder[subcategoryId === 'total' ? 'total' : 'default'](subcategoryId)
 
     const casesData = await casesFinder[type](getRandomCasesDto)
     const processedCases = isBlog ? processingBlogCases(casesData) : processingVideoCases(casesData)
@@ -310,6 +317,11 @@ class CategoriesService {
     }
 
     if (isFirst) result[`${type}CaseCount`] = caseCount
+    if (categoryData) {
+      result.subcategoryId = categoryData.id
+      result.subcategoryName = categoryData.subcategoryName
+      result.categoryId = categoryData.categoryId
+    }
 
     return result
   }
