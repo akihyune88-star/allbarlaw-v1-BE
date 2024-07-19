@@ -479,7 +479,6 @@ class CasesService {
     if (type === 'blog') {
       const fetchBlogCases = []
       for (let i = 0; i < excelData.length; i++) {
-        console.log(i)
         const data = excelData[i]
         const sourceType = typeof data.source === 'object'
         const emailType = typeof data.lawyerEmail === 'object'
@@ -868,8 +867,8 @@ class CasesService {
 
   handleGeneralSearch = async (dto, isMobile) => {
     const [blogCasesPromise, videoCasesPromise] = await Promise.all([
-      this.casesRepository.searchBlogCasesAndCount(dto),
-      this.casesRepository.searchVideoCasesAndCount({ ...dto, limit: isMobile ? dto.limit : 4 }),
+      this.casesRepository.searchBlogCasesAndCount({ ...dto, limit: 5 }),
+      this.casesRepository.searchVideoCasesAndCount({ ...dto, limit: 6 }),
     ])
 
     const blogCases = this.processTypedCases(blogCasesPromise, true, true)
