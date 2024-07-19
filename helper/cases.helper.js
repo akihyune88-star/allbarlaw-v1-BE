@@ -220,7 +220,11 @@ const searchCategoriesByKeyword = (object, keyword) => {
 }
 
 const getLimit = (isMobile, type) => {
-  return 15
+  let limit = 15
+
+  if (type === 'video') limit = 16
+
+  return limit
 }
 
 const getLimitWithoutCases = (isMobile, type) => {
