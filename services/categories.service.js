@@ -273,7 +273,7 @@ class CategoriesService {
 
   getRandomCases = async getRandmonCasesDto => {
     const { type, seed, page, subcategoryId, ip, endPage } = getRandmonCasesDto
-    const limit = getLimit(true, type)
+    const limit = 15
     const isBlog = type === 'blog'
     const isFirst = page === 1
 
