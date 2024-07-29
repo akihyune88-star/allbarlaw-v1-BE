@@ -304,7 +304,7 @@ class CategoriesRepository {
 
   getBlogCasesByCursor = getBlogCasesRequestDto => {
     return this.blogCaseModel.findAll({
-      where: { ...getBlogCasesRequestDto.whereClause, aiContent: { [Op.ne]: null } },
+      where: { ...getBlogCasesRequestDto.whereClause, completed: true },
       limit: 15,
       include: [
         {
@@ -472,7 +472,7 @@ class CategoriesRepository {
 
   getRandomBlogCases = async getRandomBlogCaseDto => {
     return this.blogCaseModel.findAll({
-      where: { ...getRandomBlogCaseDto.whereCluase },
+      where: { ...getRandomBlogCaseDto.whereClause },
       include: [
         { model: this.blogCaseTagModel, attributes: ['id'], include: [{ model: this.tagModel, attributes: ['name'] }] },
         {
