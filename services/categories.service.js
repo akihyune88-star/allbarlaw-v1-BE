@@ -283,11 +283,11 @@ class CategoriesService {
 
     const offset = (page - 1) * limit
 
-    const getRandomCasesDto = { limit, offset, ip, seed, whereCluase: {} }
+    const getRandomCasesDto = { limit, offset, ip, seed, whereClause: {} }
 
-    if (subcategoryId !== 'total') getRandomCasesDto.whereCluase.subcategoryId = +subcategoryId
+    if (subcategoryId !== 'total') getRandomCasesDto.whereClause = { subcategoryId: +subcategoryId }
     else {
-      getRandomCasesDto.whereCluase.subcategoryId = { [Op.ne]: 1 }
+      getRandomCasesDto.whereClause = { subcategoryId: { [Op.ne]: 0 } }
     }
 
     const casesFinder = {
