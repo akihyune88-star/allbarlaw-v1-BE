@@ -13,7 +13,7 @@ class MainRepository {
   getLegalCases = (ip, transaction = null) => {
     return this.blogCaseModel.findAll({
       limit: 5,
-      where: { completed: true, subcategoryId: { [Op.ne]: 0 } },
+      where: { completed: true, subcategoryId: { [Op.ne]: 1 } },
       order: literal('rand()'),
       include: [
         { model: this.blogCaseLikeModel, where: { ip }, required: false },
@@ -50,7 +50,7 @@ class MainRepository {
   getBlogCases = (ip, transaction = null) => {
     return this.blogCaseModel.findAll({
       limit: 7,
-      where: { completed: true, subcategoryId: { [Op.ne]: 0 } },
+      where: { completed: true, subcategoryId: { [Op.ne]: 1 } },
       order: literal('rand()'),
       include: [
         { model: this.blogCaseLikeModel, where: { ip }, required: false },
@@ -87,7 +87,7 @@ class MainRepository {
   getVideoCases = ip => {
     return this.videoCaseModel.findAll({
       limit: 5,
-      where: { subcategoryId: { [Op.ne]: 0 } },
+      where: { subcategoryId: { [Op.ne]: 1 } },
       order: literal('rand()'),
       include: [
         { model: this.videoCaseLikeModel, where: { ip }, required: false },
