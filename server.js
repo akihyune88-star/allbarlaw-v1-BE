@@ -1,18 +1,17 @@
 require('dotenv').config()
 
 const cluster = require('cluster')
-const os = require('os')
 const v8 = require('v8')
 const app = require('./app')
 const winston = require('./config/winston')
 
-const numCPUs = os.cpus().length
+const numWorkers = 2 // 원하는 워커 수로 조정
 
 if (cluster.isMaster) {
   winston.info(`마스터 프로세스 ${process.pid} 실행 중`)
 
-  // CPU 코어 수만큼 워커 프로세스 생성
-  for (let i = 0; i < 2; i++) {
+  // 지정된 수만큼 워커 프로세스 생성
+  for (let i = 0; i < numWorkers; i++) {
     cluster.fork()
   }
 

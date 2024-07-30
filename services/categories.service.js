@@ -287,7 +287,7 @@ class CategoriesService {
 
     if (subcategoryId !== 'total') getRandomCasesDto.whereClause = { subcategoryId: +subcategoryId }
     else {
-      getRandomCasesDto.whereClause = { subcategoryId: { [Op.ne]: 0 } }
+      getRandomCasesDto.whereClause = { subcategoryId: { [Op.ne]: 1 } }
     }
 
     const casesFinder = {
