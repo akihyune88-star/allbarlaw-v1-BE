@@ -77,17 +77,31 @@ module.exports = async (req, res, next) => {
       raw: true,
     })
 
-    const visitCases = userLogs.map(userLog => {
-      const parameter = JSON.parse(userLog.parameter)
+    const { videoCaseIds, blogCaseIds } = userLogs.reduce(
+      (acc, userLog) => {
+        const parameter = JSON.parse(userLog.parameter)
+        if ('blogCaseId' in parameter) {
+          acc.blogCaseIds.push(parameter.blogCaseId)
+        } else {
+          acc.videoCaseIds.push(parameter.videoCaseId)
+        }
 
-      return parameter.blogCaseId || parameter.videoCaseId
-    })
+        return acc
+      },
+      { videoCaseIds: [], blogCaseIds: [] },
+    )
 
-    visitCases.push(caseId)
+    if (isBlog) blogCaseIds.unshift(caseId)
+    else videoCaseIds.unshift(caseId)
 
-    if (visitCases.length < 2) return next()
+    if ([...videoCaseIds, ...blogCaseIds].length < 3) return next()
 
-    const visitCategories = await getSubcateogires(visitCases, isBlog)
+    const subcategories = await Promise.all([
+      getSubcateogires(blogCaseIds, true),
+      getSubcateogires(videoCaseIds, false),
+    ])
+
+    const visitCategories = subcategories.flat()
 
     const isSomeCategories = isUniformArray(visitCategories)
 
