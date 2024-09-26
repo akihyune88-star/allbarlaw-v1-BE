@@ -57,6 +57,10 @@ module.exports = async (req, res, next) => {
 
     const aiPickData = await AIPick.findOne({ where: { ip }, attributes: ['subcategoryId'] })
 
+    if (!aiPickData) {
+      return next()
+    }
+
     const cases = isBlog
       ? await getRandomBlogCases(aiPickData.subcategoryId)
       : await getRandomVideoCases(aiPickData.subcategoryId)

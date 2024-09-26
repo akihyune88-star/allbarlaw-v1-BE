@@ -93,7 +93,6 @@ module.exports = async (req, res, next) => {
 
     if (isSomeCategories) {
       const aiPick = await AIPick.findOne({ where: { ip } })
-
       const subcategoryId = visitCategories[0]
 
       if (!aiPick) {
@@ -104,6 +103,10 @@ module.exports = async (req, res, next) => {
     }
 
     const aiPickData = await AIPick.findOne({ where: { ip }, attributes: ['subcategoryId'] })
+
+    if (!aiPickData) {
+      return next()
+    }
 
     const cases = isBlog
       ? await getRandomBlogCases(aiPickData.subcategoryId)
