@@ -265,7 +265,7 @@ class CategoriesRepository {
         },
       ],
       attributes: {
-        exclude: ['updatedAt', 'lawfirmName', 'lawyerName', 'lawyerEmail', 'lawyerContact', 'compleate', 'source'],
+        exclude: ['updatedAt', 'lawyerEmail', 'lawyerContact', 'compleate', 'source'],
       },
       distinct: true,
       order: getBlogCasesRequestDto.order,
@@ -325,7 +325,7 @@ class CategoriesRepository {
         },
       ],
       attributes: {
-        exclude: ['updatedAt', 'lawfirmName', 'lawyerName', 'lawyerEmail', 'lawyerContact', 'compleate', 'source'],
+        exclude: ['updatedAt', 'lawyerEmail', 'lawyerContact', 'compleate', 'source'],
       },
       order: getBlogCasesRequestDto.order,
     })

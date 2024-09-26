@@ -714,6 +714,8 @@ class CasesService {
       }
       const blogCaseData = await this.casesRepository.findBlogCaseById(blogCaseRequestDto, transaction)
       const processedBlogCaseData = processingBlogCase(blogCaseData)
+      processedBlogCaseData.aiCases = blogCaseRequestDto.aiCases
+      processedBlogCaseData.aiTags = blogCaseRequestDto.aiTags
 
       await transaction.commit()
 
@@ -738,6 +740,8 @@ class CasesService {
       videoCaseData.id,
       ...videoCaseData.Recommendations.map(videoCase => videoCase.recommendedVideoCaseId),
     ]
+
+    //* TODO: 삭제될 로직
     const randomVideoCaseRequestDto = {
       ids: videoCaseIds,
       ip: videoCaseRequestDto.ip,
@@ -746,7 +750,13 @@ class CasesService {
     }
     const randomVideocasesPromise = await this.casesRepository.findRandomVideoCases(randomVideoCaseRequestDto)
     const randomVideoCases = processingRecommendedVideoCases(randomVideocasesPromise)
+    //*
+
     const processedVideoCaseData = processingVideoCase(videoCaseData)
+    processedVideoCaseData.aiCases = videoCaseRequestDto.aiCases
+    processedVideoCaseData.aiTags = videoCaseRequestDto.aiTags
+
+    //* TODO: 삭제될 로직
     processedVideoCaseData.RecommendedVideoCase.push(...randomVideoCases)
 
     return processedVideoCaseData

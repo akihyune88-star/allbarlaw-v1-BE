@@ -238,14 +238,17 @@ class CasesController {
 
   getBlogCase = async (req, res) => {
     const { blogCaseId } = await getBlogCaseSchema.validateAsync(req.params)
-    const blogCaseReuqestDto = { ip: requestIp.getClientIp(req), id: blogCaseId }
+    const { aiCases, aiTags } = req
+
+    const blogCaseReuqestDto = { ip: requestIp.getClientIp(req), id: blogCaseId, aiCases, aiTags }
     const result = await this.casesService.findBlogCase(blogCaseReuqestDto)
     return res.status(200).json(result)
   }
 
   getVideoCase = async (req, res) => {
     const { videoCaseId } = await getVideoCaseSchema.validateAsync(req.params)
-    const videoCaseRequestDto = { ip: requestIp.getClientIp(req), id: videoCaseId }
+    const { aiCases, aiTags } = req
+    const videoCaseRequestDto = { ip: requestIp.getClientIp(req), id: videoCaseId, aiCases, aiTags }
     const result = await this.casesService.findVideoCase(videoCaseRequestDto)
     return res.status(200).json(result)
   }
