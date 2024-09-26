@@ -150,6 +150,8 @@ const processingBlogCases = blogCases => {
         isLiked: Boolean(blogCase.BlogCaseLikes.length),
         likesCount: blogCase.likesCount,
         viewCount: blogCase.viewCount,
+        lawfirmName: blogCase.lawfirmName,
+        lawyerName: blogCase.lawyerName,
         categoryId: blogCase.Subcategory.Category.id,
         categoryName: blogCase.Subcategory.Category.categoryName,
         subcategoryId: blogCase.Subcategory.id,

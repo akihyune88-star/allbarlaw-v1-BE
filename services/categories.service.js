@@ -201,6 +201,8 @@ class CategoriesService {
       subcategoryName: categoryData.subcategoryName,
       categoryId: categoryData.categoryId,
       sortedBy: sort,
+      aiCases: casesRequestDto.aiCases,
+      aiTags: casesRequestDto.aiTags,
       tags,
       [`${type}Cases`]: processedCases,
       nextCursor: this.getNextCursor(processedCases, updatedDto.sort),
@@ -260,6 +262,8 @@ class CategoriesService {
 
     const result = {
       sortedBy: sort,
+      aiCases: casesRequestDto.aiCases,
+      aiTags: casesRequestDto.aiTags,
       tags,
       [`${type}Cases`]: processedCases,
       nextCursor: this.getNextCursor(processedCases, updatedDto.sort),
@@ -309,6 +313,8 @@ class CategoriesService {
     const tags = this.extractTags(casesData, isBlog)
 
     const result = {
+      aiCases: getRandmonCasesDto.aiCases,
+      aiTags: getRandmonCasesDto.aiTags,
       [`${type}Cases`]: processedCases,
       tags,
       page,
