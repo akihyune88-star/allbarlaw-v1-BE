@@ -23,7 +23,7 @@ const getRandomBlogCases = async subcategoryId => {
     include: [{ model: BlogCaseTag, attributes: ['id'], include: [{ model: Tag, attributes: ['name'] }] }],
     order: sequelize.random(),
     limit: 5,
-    attributes: ['id', 'thumbnail', 'title', 'aiContent', 'subcategoryId'],
+    attributes: ['id', 'thumbnail', 'title', 'aiContent', 'subcategoryId', 'originalContentLength'],
   })
 
   return blogCases
