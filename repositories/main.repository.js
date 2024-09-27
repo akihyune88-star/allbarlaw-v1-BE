@@ -33,16 +33,7 @@ class MainRepository {
             'isLiked',
           ],
         ],
-        exclude: [
-          'createdAt',
-          'updatedAt',
-          'lawfirmName',
-          'lawyerName',
-          'lawyerEmail',
-          'lawyerContact',
-          'compleate',
-          'source',
-        ],
+        exclude: ['createdAt', 'updatedAt', 'lawyerEmail', 'lawyerContact', 'compleate', 'source'],
       },
     })
   }

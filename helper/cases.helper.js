@@ -69,7 +69,6 @@ const processingVideoCase = videoCase => {
     viewCount,
     publishedAt,
     VideoCaseTags,
-    Recommendations,
     Subcategory: {
       id: subcategoryId,
       subcategoryName,
@@ -103,19 +102,6 @@ const processingVideoCase = videoCase => {
     subcategoryName,
     publishedAt,
     tags: VideoCaseTags.map(tags => tags.Tag.name),
-    RecommendedVideoCase: Recommendations.map(video => {
-      return {
-        id: video.RecommendedVideoCase.id,
-        title: video.RecommendedVideoCase.title,
-        thumbnail: video.RecommendedVideoCase.thumbnail,
-        isLiked: Boolean(video.RecommendedVideoCase.isLiked),
-        likesCount: video.RecommendedVideoCase.likesCount,
-        categoryId: video.RecommendedVideoCase.Subcategory.Category.id,
-        categoryName: video.RecommendedVideoCase.Subcategory.Category.categoryName,
-        subcategoryId: video.RecommendedVideoCase.Subcategory.id,
-        subcategoryName: video.RecommendedVideoCase.Subcategory.subcategoryName,
-      }
-    }),
   }
 }
 const processingRecommendedVideoCases = videoCases => {

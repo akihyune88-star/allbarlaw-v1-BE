@@ -736,28 +736,12 @@ class CasesService {
       })
     }
     const videoCaseData = await this.casesRepository.findVideoCaseById(videoCaseRequestDto)
-    const videoCaseIds = [
-      videoCaseData.id,
-      ...videoCaseData.Recommendations.map(videoCase => videoCase.recommendedVideoCaseId),
-    ]
-
-    //* TODO: 삭제될 로직
-    const randomVideoCaseRequestDto = {
-      ids: videoCaseIds,
-      ip: videoCaseRequestDto.ip,
-      limit: 3 - videoCaseData.Recommendations.length,
-      subcategoryId: videoCaseData.Subcategory.id,
-    }
-    const randomVideocasesPromise = await this.casesRepository.findRandomVideoCases(randomVideoCaseRequestDto)
-    const randomVideoCases = processingRecommendedVideoCases(randomVideocasesPromise)
-    //*
 
     const processedVideoCaseData = processingVideoCase(videoCaseData)
     processedVideoCaseData.aiCases = videoCaseRequestDto.aiCases
     processedVideoCaseData.aiTags = videoCaseRequestDto.aiTags
 
     //* TODO: 삭제될 로직
-    processedVideoCaseData.RecommendedVideoCase.push(...randomVideoCases)
 
     return processedVideoCaseData
   }
