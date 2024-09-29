@@ -1,8 +1,85 @@
 const requestIp = require('request-ip')
 const { Op } = require('sequelize')
-const { AIPick, VideoCase, BlogCase, BlogCaseTag, VideoCaseTag, Tag, sequelize } = require('../models')
+const { ViewLog, VideoCase, BlogCase, BlogCaseTag, VideoCaseTag, Tag, sequelize } = require('../models')
 
-const getRandomBlogCases = async subcategoryId => {
+const getViewLogs = async ip => {
+  const userLogs = await ViewLog.findAll({
+    where: { ip },
+    attributes: ['caseId'],
+    raw: true,
+  })
+
+  if (userLogs.length === 0) return []
+
+  return [...new Set(userLogs.map(log => log.caseId))]
+}
+
+const getSubcategoryId = async (caseId, isBlog) => {
+  const caseModel = isBlog ? BlogCase : VideoCase
+  const caseData = await caseModel.findOne({
+    where: { id: caseId },
+    attributes: ['subcategoryId'],
+  })
+
+  return caseData
+}
+
+const getTags = async (caseIds, isBlog) => {
+  const tagModel = isBlog ? BlogCaseTag : VideoCaseTag
+
+  const tags = await tagModel.findAll({
+    where: { [`${isBlog ? 'blog' : 'video'}CaseId`]: { [Op.in]: caseIds } },
+    include: [{ model: Tag, attributes: ['id'] }],
+  })
+  return tags.map(tag => tag.Tag.id)
+}
+
+const getPickBlogCases = async (tagIds, caseIds) => {
+  const blogCases = await BlogCase.findAll({
+    include: [
+      {
+        model: BlogCaseTag,
+        attributes: ['id'],
+        include: [{ model: Tag, attributes: ['name'], where: { id: { [Op.in]: tagIds } } }],
+      },
+    ],
+    where: { id: { [Op.notIn]: caseIds } },
+    attributes: ['id', 'thumbnail', 'title', 'aiContent', 'subcategoryId'],
+    order: sequelize.random(),
+    limit: 10,
+  })
+
+  return blogCases.map(blogCase => blogCase.toJSON())
+}
+
+const getPickVideoCases = async (tagIds, caseIds) => {
+  const videoCases = await VideoCase.findAll({
+    include: [
+      {
+        model: VideoCaseTag,
+        attributes: ['id'],
+        include: [{ model: Tag, attributes: ['name'], where: { id: { [Op.in]: tagIds } } }],
+      },
+    ],
+    where: { id: { [Op.notIn]: caseIds } },
+    attributes: [
+      'id',
+      'title',
+      'thumbnail',
+      'channelThumbnail',
+      'channelName',
+      'lawyerName',
+      'subscriberCount',
+      'subcategoryId',
+    ],
+    order: sequelize.random(),
+    limit: 10,
+  })
+
+  return videoCases.map(videoCase => videoCase.toJSON())
+}
+
+const getRandomBlogCases = async (subcategoryId, limit = 10) => {
   const whereClause =
     subcategoryId === 'total' ? { completed: true, subcategoryId: { [Op.ne]: 1 } } : { completed: true, subcategoryId }
 
@@ -10,21 +87,21 @@ const getRandomBlogCases = async subcategoryId => {
     where: whereClause,
     include: [{ model: BlogCaseTag, attributes: ['id'], include: [{ model: Tag, attributes: ['name'] }] }],
     order: sequelize.random(),
-    limit: 5,
+    limit,
     attributes: ['id', 'thumbnail', 'title', 'aiContent', 'subcategoryId'],
   })
 
   return blogCases
 }
 
-const getRandomVideoCases = async subcategoryId => {
+const getRandomVideoCases = async (subcategoryId, limit = 10) => {
   const whereClause = subcategoryId === 'total' ? { subcategoryId: { [Op.ne]: 1 } } : { subcategoryId }
 
   const videoCases = await VideoCase.findAll({
     where: whereClause,
     include: [{ model: VideoCaseTag, attributes: ['id'], include: [{ model: Tag, attributes: ['name'] }] }],
     order: sequelize.random(),
-    limit: 5,
+    limit,
     attributes: [
       'id',
       'title',
@@ -50,30 +127,54 @@ module.exports = async (req, res, next) => {
   try {
     req.aiCases = []
     req.aiTags = []
+    req.expand = true
 
     const ip = requestIp.getClientIp(req)
 
     const isBlog = req.path.includes('blog')
 
-    const aiPickData = await AIPick.findOne({ where: { ip }, attributes: ['subcategoryId'] })
+    const viewLogs = await getViewLogs(ip)
 
-    if (!aiPickData) {
+    if (viewLogs.length === 0) {
+      const subcategoryId = req.params.subcategoryId ?? req.query.subcategoryId ?? 'total'
+
+      const cases = isBlog ? await getRandomBlogCases(subcategoryId) : await getRandomVideoCases(subcategoryId)
+
+      const processedCases = cases.map(caseData => {
+        const { BlogCaseTags, VideoCaseTags, ...rest } = caseData.toJSON()
+        return rest
+      })
+
+      req.aiCases = processedCases
+      req.aiTags = extractTags(cases, isBlog)
       return next()
     }
 
-    const cases = isBlog
-      ? await getRandomBlogCases(aiPickData.subcategoryId)
-      : await getRandomVideoCases(aiPickData.subcategoryId)
+    const tags = await getTags(viewLogs, isBlog)
+    const cases = isBlog ? await getPickBlogCases(tags, viewLogs) : await getPickVideoCases(tags, viewLogs)
 
-    const tags = extractTags(cases, isBlog)
+    if (cases.length < 10) {
+      const subcategoryId = req.params.subcategoryId ?? req.query.subcategoryId ?? 'total'
+
+      const newCases = isBlog ? await getRandomBlogCases(subcategoryId) : await getRandomVideoCases(subcategoryId)
+
+      const processedCases = newCases.map(caseData => {
+        const { BlogCaseTags, VideoCaseTags, ...rest } = caseData.toJSON()
+        return rest
+      })
+
+      req.aiCases = processedCases
+      req.aiTags = extractTags(newCases, isBlog)
+      return next()
+    }
 
     const processedCases = cases.map(caseData => {
-      const { BlogCaseTags, VideoCaseTags, ...rest } = caseData.toJSON()
+      const { BlogCaseTags, VideoCaseTags, ...rest } = caseData
       return rest
     })
 
     req.aiCases = processedCases
-    req.aiTags = tags
+    req.aiTags = extractTags(cases, isBlog)
 
     return next()
   } catch (err) {
