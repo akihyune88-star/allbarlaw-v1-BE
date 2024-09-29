@@ -100,7 +100,7 @@ class CategoriesController {
     const { sort, order, cursor, cursorId } = await getCasesSchema.validateAsync(req.query)
     const ip = requestIp.getClientIp(req)
 
-    const { aiCases, aiTags } = req
+    const { aiCases, aiTags, expand } = req
 
     const getBlogCasesRequestDto = {
       subcategoryId,
@@ -112,6 +112,7 @@ class CategoriesController {
       type: 'blog',
       aiCases,
       aiTags,
+      expand,
     }
 
     const result = await this.categoriesService.getCases(getBlogCasesRequestDto)
@@ -124,7 +125,7 @@ class CategoriesController {
     const { sort, order, cursor, cursorId } = await getCasesSchema.validateAsync(req.query)
     const ip = requestIp.getClientIp(req)
 
-    const { aiCases, aiTags } = req
+    const { aiCases, aiTags, expand } = req
 
     const getVideoCasesRequestDto = {
       subcategoryId,
@@ -136,6 +137,7 @@ class CategoriesController {
       type: 'video',
       aiCases,
       aiTags,
+      expand,
     }
 
     const result = await this.categoriesService.getCases(getVideoCasesRequestDto)
@@ -147,7 +149,7 @@ class CategoriesController {
     const { sort, order, cursor, cursorId } = await getCasesSchema.validateAsync(req.query)
     const ip = requestIp.getClientIp(req)
 
-    const { aiCases, aiTags } = req
+    const { aiCases, aiTags, expand } = req
 
     const getBlogCasesRequestDto = {
       sort,
@@ -158,6 +160,7 @@ class CategoriesController {
       type: 'blog',
       aiCases,
       aiTags,
+      expand,
     }
 
     const result = await this.categoriesService.getTotalCategoryCases(getBlogCasesRequestDto)
@@ -169,7 +172,7 @@ class CategoriesController {
     const { sort, order, cursor, cursorId } = await getCasesSchema.validateAsync(req.query)
     const ip = requestIp.getClientIp(req)
 
-    const { aiCases, aiTags } = req
+    const { aiCases, aiTags, expand } = req
 
     const getVideoCasesRequestDto = {
       sort,
@@ -180,6 +183,7 @@ class CategoriesController {
       type: 'video',
       aiCases,
       aiTags,
+      expand,
     }
 
     const result = await this.categoriesService.getTotalCategoryCases(getVideoCasesRequestDto)
@@ -191,7 +195,7 @@ class CategoriesController {
     const { subcategoryId, page, seed, endPage } = req.query
     const ip = requestIp.getClientIp(req)
 
-    const { aiCases, aiTags } = req
+    const { aiCases, aiTags, expand } = req
 
     const getRandmonBlogCasesDto = {
       subcategoryId: subcategoryId || 'total',
@@ -202,6 +206,7 @@ class CategoriesController {
       endPage,
       aiCases,
       aiTags,
+      expand,
     }
 
     const result = await this.categoriesService.getRandomCases(getRandmonBlogCasesDto)
@@ -213,7 +218,7 @@ class CategoriesController {
     const { subcategoryId, page, seed, endPage } = req.query
     const ip = requestIp.getClientIp(req)
 
-    const { aiCases, aiTags } = req
+    const { aiCases, aiTags, expand } = req
 
     const getRandmonVideoCasesDto = {
       subcategoryId: subcategoryId || 'total',
@@ -224,6 +229,7 @@ class CategoriesController {
       endPage,
       aiCases,
       aiTags,
+      expand,
     }
 
     const result = await this.categoriesService.getRandomCases(getRandmonVideoCasesDto)

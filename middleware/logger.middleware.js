@@ -1,6 +1,6 @@
 const requestIp = require('request-ip')
 
-const { UserLog, AdminLog } = require('../models')
+const { UserLog, AdminLog, ViewLog } = require('../models')
 
 const userLogger = (req, res, next) => {
   const startTime = performance.now()
@@ -49,7 +49,27 @@ const adminLogger = (req, res, next) => {
   return next()
 }
 
+const viewLogger = (req, res, next) => {
+  res.on('finish', () => {
+    const { params } = req
+
+    const isBlog = req.path.includes('blog')
+
+    const caseId = params.blogCaseId || params.videoCaseId
+
+    const ip = requestIp.getClientIp(req)
+
+    ViewLog.create({
+      ip,
+      type: isBlog ? 'blog' : 'video',
+      caseId,
+    })
+  })
+  return next()
+}
+
 module.exports = {
   userLogger,
   adminLogger,
+  viewLogger,
 }
