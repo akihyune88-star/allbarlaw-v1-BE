@@ -135,6 +135,8 @@ module.exports = async (req, res, next) => {
 
     const viewLogs = await getViewLogs(ip)
 
+    if (viewLogs.length < 3) req.expand = false
+
     if (viewLogs.length === 0) {
       const subcategoryId = req.params.subcategoryId ?? req.query.subcategoryId ?? 'total'
 
