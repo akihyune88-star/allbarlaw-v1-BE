@@ -353,16 +353,7 @@ class CasesRepository {
         },
       ],
       attributes: {
-        exclude: [
-          'createdAt',
-          'updatedAt',
-          'lawfirmName',
-          'lawyerName',
-          'lawyerEmail',
-          'lawyerContact',
-          'compleate',
-          'source',
-        ],
+        exclude: ['createdAt', 'updatedAt', 'lawyerEmail', 'lawyerContact', 'compleate', 'source'],
       },
       distinct: true,
       explain: true,
@@ -453,16 +444,7 @@ class CasesRepository {
         },
       ],
       attributes: {
-        exclude: [
-          'createdAt',
-          'updatedAt',
-          'lawfirmName',
-          'lawyerName',
-          'lawyerEmail',
-          'lawyerContact',
-          'compleate',
-          'source',
-        ],
+        exclude: ['createdAt', 'updatedAt', 'lawyerEmail', 'lawyerContact', 'compleate', 'source'],
       },
       order: [
         ['viewCount', 'DESC'],
