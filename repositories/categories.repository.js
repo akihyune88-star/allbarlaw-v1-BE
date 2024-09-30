@@ -124,7 +124,7 @@ class CategoriesRepository {
   //* User Page
 
   getBlogCasesCount = subcategoryId => {
-    return this.blogCaseModel.count({ where: { subcategoryId } })
+    return this.blogCaseModel.count({ where: { subcategoryId, completed: true } })
   }
 
   getVideoCasesCount = subcategoryId => {
@@ -132,7 +132,7 @@ class CategoriesRepository {
   }
 
   getBlogCasesTotalCount = async () => {
-    return this.blogCaseModel.count()
+    return this.blogCaseModel.count({ where: { completed: true } })
   }
 
   getVideoCasesTotalCount = async () => {
