@@ -11,7 +11,6 @@ const isNumber = num => {
 const getExcelData = async (page, path) => {
   const workbook = new ExcelJs.Workbook()
   await workbook.xlsx.readFile(path)
-  console.log(workbook)
   const worksheet = workbook.getWorksheet(page)
   const rows = []
   worksheet.eachRow((row, rowNumber) => {
