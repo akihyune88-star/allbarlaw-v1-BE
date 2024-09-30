@@ -5,13 +5,22 @@ const { ViewLog, VideoCase, BlogCase, BlogCaseTag, VideoCaseTag, Tag, sequelize 
 const getViewLogs = async ip => {
   const userLogs = await ViewLog.findAll({
     where: { ip },
-    attributes: ['caseId'],
+    attributes: ['caseId', 'type'],
     raw: true,
   })
 
   if (userLogs.length === 0) return []
 
-  return [...new Set(userLogs.map(log => log.caseId))]
+  return [
+    ...new Set(
+      userLogs.map(log => {
+        return {
+          caseId: log.caseId,
+          type: log.type,
+        }
+      }),
+    ),
+  ]
 }
 
 const getSubcategoryId = async (caseId, isBlog) => {
@@ -35,10 +44,34 @@ const getTags = async (caseIds, isBlog) => {
 }
 
 const getPickBlogCases = async (tagIds, caseIds) => {
+  // 먼저 필터에 맞는 BlogCase만 선택
   const blogCases = await BlogCase.findAll({
     where: {
       id: { [Op.notIn]: caseIds },
-      completed: true, // completed 조건을 where 절에 추가
+      completed: true,
+    },
+    include: [
+      {
+        model: BlogCaseTag,
+        attributes: [],
+        include: [
+          {
+            model: Tag,
+            attributes: [],
+            where: { id: { [Op.in]: tagIds } },
+          },
+        ],
+        required: true,
+      },
+    ],
+    attributes: ['id'],
+  })
+
+  const filteredBlogCaseIds = blogCases.map(blogCase => blogCase.id)
+
+  const fullBlogCases = await BlogCase.findAll({
+    where: {
+      id: { [Op.in]: filteredBlogCaseIds },
     },
     include: [
       {
@@ -46,26 +79,47 @@ const getPickBlogCases = async (tagIds, caseIds) => {
         include: [
           {
             model: Tag,
-            attributes: ['name'], // 필요한 속성만 선택
-            where: { id: { [Op.in]: tagIds } }, // 필터링 조건 추가
+            attributes: ['name'],
           },
         ],
-        required: true, // 필터링 조건을 만족하는 경우만 포함
       },
     ],
     attributes: ['id', 'thumbnail', 'title', 'aiContent', 'subcategoryId'],
     order: sequelize.random(),
     limit: 10,
-    distinct: true, // 중복 제거
+    distinct: true,
   })
 
-  return blogCases.map(blogCase => blogCase.toJSON())
+  return fullBlogCases.map(blogCase => blogCase.toJSON())
 }
 
 const getPickVideoCases = async (tagIds, caseIds) => {
-  const videoCases = await VideoCase.findAll({
+  const filteredVideoCases = await VideoCase.findAll({
     where: {
       id: { [Op.notIn]: caseIds },
+    },
+    include: [
+      {
+        model: VideoCaseTag,
+        attributes: [],
+        include: [
+          {
+            model: Tag,
+            attributes: [],
+            where: { id: { [Op.in]: tagIds } },
+          },
+        ],
+        required: true,
+      },
+    ],
+    attributes: ['id'],
+  })
+
+  const filteredVideoCaseIds = filteredVideoCases.map(videoCase => videoCase.id)
+
+  const videoCasesWithAllTags = await VideoCase.findAll({
+    where: {
+      id: { [Op.in]: filteredVideoCaseIds },
     },
     include: [
       {
@@ -73,11 +127,9 @@ const getPickVideoCases = async (tagIds, caseIds) => {
         include: [
           {
             model: Tag,
-            attributes: ['name'], // 필요한 속성만 선택
-            where: { id: { [Op.in]: tagIds } }, // 필터링 조건
+            attributes: ['name'],
           },
         ],
-        required: true, // 필터링 조건을 만족하는 경우만 포함
       },
     ],
     attributes: [
@@ -94,7 +146,8 @@ const getPickVideoCases = async (tagIds, caseIds) => {
     limit: 10,
     distinct: true, // 중복 제거
   })
-  return videoCases.map(videoCase => videoCase.toJSON())
+
+  return videoCasesWithAllTags.map(videoCase => videoCase.toJSON())
 }
 
 const getRandomBlogCases = async (subcategoryId, limit = 10) => {
@@ -170,7 +223,18 @@ module.exports = async (req, res, next) => {
       return next()
     }
 
-    const tags = await getTags(viewLogs, isBlog)
+    const [blogViewLogs, videoViewLogs] = viewLogs.reduce(
+      (acc, log) => {
+        if (log.type === 'blog') acc[0].push(log.caseId)
+        else acc[1].push(log.caseId)
+        return acc
+      },
+      [[], []],
+    )
+
+    const [blogTags, videoTags] = await Promise.all([getTags(blogViewLogs, isBlog), getTags(videoViewLogs, isBlog)])
+
+    const tags = [...new Set(blogTags.concat(videoTags))]
     const cases = isBlog ? await getPickBlogCases(tags, viewLogs) : await getPickVideoCases(tags, viewLogs)
 
     if (cases.length < 10) {
