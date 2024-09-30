@@ -457,7 +457,7 @@ class CasesRepository {
   searchVideoCases = (searchCasesRequestDto, transaction = null) => {
     return this.videoCaseModel.findAll({
       limit: searchCasesRequestDto.limit,
-      where: searchCasesRequestDto.videoWhereClause,
+      where: { ...searchCasesRequestDto.videoWhereClause, subcategoryId: { [Op.ne]: 1 } },
       replacements: {
         keyword: searchCasesRequestDto.keyword ? `${searchCasesRequestDto.keyword}*` : null, // 와일드카드 검색을 위해 *를 추가
       },
