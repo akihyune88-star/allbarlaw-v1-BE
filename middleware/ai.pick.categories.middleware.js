@@ -84,7 +84,7 @@ const getPickBlogCases = async (tagIds, caseIds) => {
         ],
       },
     ],
-    attributes: ['id', 'thumbnail', 'title', 'aiContent', 'subcategoryId'],
+    attributes: ['id', 'thumbnail', 'title', 'aiContent', 'originalContentLength', 'subcategoryId'],
     order: sequelize.random(),
     limit: 10,
     distinct: true,
