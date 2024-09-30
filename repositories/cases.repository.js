@@ -95,7 +95,7 @@ class CasesRepository {
 
   findBlogCaseById = (blogCaseRequestDto, transaction = null) => {
     return this.blogCaseModel.findOne({
-      where: { id: blogCaseRequestDto.id },
+      where: { id: blogCaseRequestDto.id, completed: true },
       include: [
         {
           model: this.blogCaseLikeModel,
