@@ -472,7 +472,7 @@ class CategoriesRepository {
 
   getRandomBlogCases = async getRandomBlogCaseDto => {
     return this.blogCaseModel.findAll({
-      where: { ...getRandomBlogCaseDto.whereClause },
+      where: { ...getRandomBlogCaseDto.whereClause, completed: true },
       include: [
         { model: this.blogCaseTagModel, attributes: ['id'], include: [{ model: this.tagModel, attributes: ['name'] }] },
         {

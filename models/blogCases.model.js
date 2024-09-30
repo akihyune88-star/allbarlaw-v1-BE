@@ -30,11 +30,11 @@ class BlogCase extends Sequelize.Model {
           allowNull: false,
         },
         lawfirmName: {
-          type: Sequelize.STRING(30),
+          type: Sequelize.STRING(100),
           allowNull: true,
         },
         lawyerName: {
-          type: Sequelize.STRING(10),
+          type: Sequelize.STRING(100),
           allowNull: true,
         },
         lawyerEmail: {

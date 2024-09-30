@@ -36,17 +36,38 @@ const getTags = async (caseIds, isBlog) => {
 
 const getPickBlogCases = async (tagIds, caseIds) => {
   const blogCases = await BlogCase.findAll({
+    where: {
+      id: { [Op.notIn]: caseIds },
+    },
     include: [
+      // 필터링을 위한 include (태그 데이터를 포함하지 않음)
       {
         model: BlogCaseTag,
-        attributes: ['id'],
-        include: [{ model: Tag, attributes: ['name'], where: { id: { [Op.in]: tagIds } } }],
+        attributes: [], // 필요한 속성 없음
+        include: [
+          {
+            model: Tag,
+            attributes: [], // 필요한 속성 없음
+            where: { id: { [Op.in]: tagIds } },
+          },
+        ],
+        required: true, // 필터링 조건을 만족하는 경우만 포함
+      },
+      // 모든 태그를 포함하는 include
+      {
+        model: BlogCaseTag,
+        include: [
+          {
+            model: Tag,
+            attributes: ['name'], // 필요한 속성만 선택
+          },
+        ],
       },
     ],
-    where: { id: { [Op.notIn]: caseIds } },
     attributes: ['id', 'thumbnail', 'title', 'aiContent', 'subcategoryId'],
     order: sequelize.random(),
     limit: 10,
+    // distinct: true, // 중복 제거
   })
 
   return blogCases.map(blogCase => blogCase.toJSON())
@@ -54,14 +75,34 @@ const getPickBlogCases = async (tagIds, caseIds) => {
 
 const getPickVideoCases = async (tagIds, caseIds) => {
   const videoCases = await VideoCase.findAll({
+    where: {
+      id: { [Op.notIn]: caseIds },
+    },
     include: [
+      // 필터링을 위한 include (태그 데이터를 포함하지 않음)
       {
         model: VideoCaseTag,
-        attributes: ['id'],
-        include: [{ model: Tag, attributes: ['name'], where: { id: { [Op.in]: tagIds } } }],
+        attributes: [], // 실제 데이터는 포함하지 않음
+        include: [
+          {
+            model: Tag,
+            attributes: [], // 실제 데이터는 포함하지 않음
+            where: { id: { [Op.in]: tagIds } },
+          },
+        ],
+        required: true, // 필터링 조건을 만족하는 경우만 포함
+      },
+      // 모든 태그를 포함하는 include
+      {
+        model: VideoCaseTag,
+        include: [
+          {
+            model: Tag,
+            attributes: ['name'], // 필요한 속성만 선택
+          },
+        ],
       },
     ],
-    where: { id: { [Op.notIn]: caseIds } },
     attributes: [
       'id',
       'title',
@@ -74,6 +115,7 @@ const getPickVideoCases = async (tagIds, caseIds) => {
     ],
     order: sequelize.random(),
     limit: 10,
+    distinct: true, // 중복 제거
   })
 
   return videoCases.map(videoCase => videoCase.toJSON())
