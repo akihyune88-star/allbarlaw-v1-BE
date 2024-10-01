@@ -309,7 +309,7 @@ class CategoriesRepository {
       include: [
         {
           model: this.blogCaseLikeModel,
-          where: { ip: getBlogCasesRequestDto.ip },
+          where: { ip: getBlogCasesRequestDto.ip, subcategoryId: { [Op.ne]: 1 } },
           required: false,
           attributes: ['id'],
         },
@@ -338,7 +338,7 @@ class CategoriesRepository {
       include: [
         {
           model: this.videoCaseLikeModel,
-          where: { ip: getVideoCasesRequestDto.ip },
+          where: { ip: getVideoCasesRequestDto.ip, subcategoryId: { [Op.ne]: 1 } },
           required: false,
           attributes: ['id'],
         },
