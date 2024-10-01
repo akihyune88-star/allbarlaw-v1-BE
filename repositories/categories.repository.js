@@ -477,7 +477,7 @@ class CategoriesRepository {
         { model: this.blogCaseTagModel, attributes: ['id'], include: [{ model: this.tagModel, attributes: ['name'] }] },
         {
           model: this.blogCaseLikeModel,
-          where: { ip: getRandomBlogCaseDto.ip },
+          where: { ip: getRandomBlogCaseDto.ip, subcategoryId: { [Op.ne]: 1 } },
           required: false,
           attributes: ['id'],
         },
@@ -498,7 +498,7 @@ class CategoriesRepository {
 
   getRandomVideoCases = async getRandomVideoCaseDto => {
     return this.videoCaseModel.findAll({
-      where: { ...getRandomVideoCaseDto.whereClause },
+      where: { ...getRandomVideoCaseDto.whereClause, subcategoryId: { [Op.ne]: 1 } },
       include: [
         {
           model: this.videoCaseTagModel,
