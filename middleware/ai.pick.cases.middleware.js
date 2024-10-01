@@ -1,6 +1,7 @@
 const requestIp = require('request-ip')
 const { Op } = require('sequelize')
 const { AIPick, UserLog, VideoCase, BlogCase, BlogCaseTag, VideoCaseTag, Tag, sequelize } = require('../models')
+const { processingAICases } = require('../helper/cases.helper')
 
 const isUniformArray = arr => arr.every(val => val === arr[0])
 
@@ -128,15 +129,7 @@ module.exports = async (req, res, next) => {
 
     const tags = extractTags(cases, isBlog)
 
-    const processedCases = cases.map(caseData => {
-      const { BlogCaseTags, VideoCaseTags, ...rest } = caseData.toJSON()
-      if (isBlog) {
-        const deleteWords = ['## 요약', '# 요약', '## 변호사 선임의 필요성', '# 변호사 선임의 필요성']
-        const regex = new RegExp(deleteWords.join('|'), 'g')
-        rest.aiContent = rest.aiContent.replace(regex, '')
-      }
-      return rest
-    })
+    const processedCases = processingAICases(cases, isBlog)
 
     req.aiCases = processedCases
     req.aiTags = tags
