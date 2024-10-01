@@ -134,22 +134,34 @@ const processingRecommendedVideoCases = videoCases => {
   })
 }
 
+/**
+ * 객체가 Sequelize 객체인지 확인하고, toJSON()을 호출하거나 원본 객체를 반환합니다.
+ *
+ * @param {Object} obj - 확인할 객체
+ * @returns {Object} - JSON 객체 또는 원본 객체
+ */
+const getCaseData = obj => {
+  return obj && typeof obj.toJSON === 'function' ? obj.toJSON() : obj
+}
+
 const processingAICases = (cases, isBlog) => {
-  if (!isBlog) {
-    return cases.map(videoCase => {
-      const { VideoCaseTags, ...rest } = videoCase.toJSON()
-      return rest
-    })
-  }
-  if (cases.length !== 0) {
-    return cases.map(blogCase => {
-      const { BlogCaseTags, ...rest } = blogCase
-      rest.aiContent = removeHeaderLines(rest.aiContent)
-      return rest
-    })
+  if (!Array.isArray(cases) || cases.length === 0) {
+    return []
   }
 
-  return []
+  return cases.map(singleCase => {
+    const caseData = getCaseData(singleCase)
+
+    if (isBlog) {
+      const { BlogCaseTags, ...rest } = caseData
+      if (typeof rest.aiContent === 'string') {
+        rest.aiContent = removeHeaderLines(rest.aiContent)
+      }
+      return rest
+    }
+    const { VideoCaseTags, ...rest } = caseData
+    return rest
+  })
 }
 
 const processingBlogCases = blogCases => {
