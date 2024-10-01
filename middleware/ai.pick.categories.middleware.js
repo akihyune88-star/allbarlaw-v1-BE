@@ -1,6 +1,7 @@
 const requestIp = require('request-ip')
 const { Op } = require('sequelize')
 const { ViewLog, VideoCase, BlogCase, BlogCaseTag, VideoCaseTag, Tag, sequelize } = require('../models')
+const { processingAICases } = require('../helper/cases.helper')
 
 const getViewLogs = async ip => {
   const userLogs = await ViewLog.findAll({
@@ -213,15 +214,7 @@ module.exports = async (req, res, next) => {
 
       const cases = isBlog ? await getRandomBlogCases(subcategoryId) : await getRandomVideoCases(subcategoryId)
 
-      const processedCases = cases.map(caseData => {
-        const { BlogCaseTags, VideoCaseTags, ...rest } = caseData.toJSON()
-        if (isBlog) {
-          const deleteWords = ['## 요약', '# 요약', '## 변호사 선임의 필요성', '# 변호사 선임의 필요성']
-          const regex = new RegExp(deleteWords.join('|'), 'g')
-          rest.aiContent = rest.aiContent.replace(regex, '')
-        }
-        return rest
-      })
+      const processedCases = processingAICases(cases, isBlog)
 
       req.aiCases = processedCases
       req.aiTags = extractTags(cases, isBlog)
@@ -247,30 +240,14 @@ module.exports = async (req, res, next) => {
 
       const newCases = isBlog ? await getRandomBlogCases(subcategoryId) : await getRandomVideoCases(subcategoryId)
 
-      const processedCases = newCases.map(caseData => {
-        const { BlogCaseTags, VideoCaseTags, ...rest } = caseData.toJSON()
-        if (isBlog) {
-          const deleteWords = ['## 요약', '# 요약', '## 변호사 선임의 필요성', '# 변호사 선임의 필요성']
-          const regex = new RegExp(deleteWords.join('|'), 'g')
-          rest.aiContent = rest.aiContent.replace(regex, '')
-        }
-        return rest
-      })
+      const processedCases = processingAICases(newCases, isBlog)
 
       req.aiCases = processedCases
       req.aiTags = extractTags(newCases, isBlog)
       return next()
     }
 
-    const processedCases = cases.map(caseData => {
-      const { BlogCaseTags, VideoCaseTags, ...rest } = caseData
-      if (isBlog) {
-        const deleteWords = ['## 요약', '# 요약', '## 변호사 선임의 필요성', '# 변호사 선임의 필요성']
-        const regex = new RegExp(deleteWords.join('|'), 'g')
-        rest.aiContent = rest.aiContent.replace(regex, '')
-      }
-      return rest
-    })
+    const processedCases = processingAICases(cases, isBlog)
 
     req.aiCases = processedCases
     req.aiTags = extractTags(cases, isBlog)

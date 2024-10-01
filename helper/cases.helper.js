@@ -1,5 +1,16 @@
 const { Op, or, literal } = require('sequelize')
 
+/**
+ * `#`으로 시작하는 모든 라인을 제거하는 함수
+ * @param {string} text - 처리할 원본 텍스트
+ * @returns {string} - 헤더가 제거된 텍스트
+ */
+function removeHeaderLines(text) {
+  const lines = text.split('\n')
+  const filteredLines = lines.filter(line => !line.trim().startsWith('#'))
+  return filteredLines.join('\n')
+}
+
 const processingBlogCase = blogCase => {
   const {
     id,
@@ -123,16 +134,31 @@ const processingRecommendedVideoCases = videoCases => {
   })
 }
 
-const processingBlogCases = blogCases => {
-  const deleteWords = ['## 요약', '# 요약', '## 변호사 선임의 필요성', '# 변호사 선임의 필요성']
-  const regex = new RegExp(deleteWords.join('|'), 'g')
+const processingAICases = (cases, isBlog) => {
+  if (!isBlog) {
+    return cases.map(videoCase => {
+      const { VideoCaseTags, ...rest } = videoCase
+      return rest
+    })
+  }
+  if (cases.length !== 0) {
+    return cases.map(blogCase => {
+      const { BlogCaseTags, ...rest } = blogCase
+      rest.aiContent = removeHeaderLines(rest.aiContent)
+      return rest
+    })
+  }
 
+  return []
+}
+
+const processingBlogCases = blogCases => {
   if (blogCases.length !== 0) {
     return blogCases.map(blogCase => {
       return {
         id: blogCase.id,
         title: blogCase.title,
-        aiContent: blogCase.aiContent.replace(regex, ''),
+        aiContent: removeHeaderLines(blogCase.aiContent, true),
         originalContentLength: blogCase.originalContentLength,
         thumbnail: blogCase.thumbnail,
         isCertified: blogCase.isCertified,
@@ -365,4 +391,6 @@ module.exports = {
   getLimitWithoutCases,
   getMethod,
   reorder,
+  removeHeaderLines,
+  processingAICases,
 }
