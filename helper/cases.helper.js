@@ -124,12 +124,15 @@ const processingRecommendedVideoCases = videoCases => {
 }
 
 const processingBlogCases = blogCases => {
+  const deleteWords = ['## 요약', '# 요약', '## 변호사 선임의 필요성', '# 변호사 선임의 필요성']
+  const regex = new RegExp(deleteWords.join('|'), 'g')
+
   if (blogCases.length !== 0) {
     return blogCases.map(blogCase => {
       return {
         id: blogCase.id,
         title: blogCase.title,
-        aiContent: blogCase.aiContent,
+        aiContent: blogCase.aiContent.replace(regex, ''),
         originalContentLength: blogCase.originalContentLength,
         thumbnail: blogCase.thumbnail,
         isCertified: blogCase.isCertified,
