@@ -215,6 +215,11 @@ module.exports = async (req, res, next) => {
 
       const processedCases = cases.map(caseData => {
         const { BlogCaseTags, VideoCaseTags, ...rest } = caseData.toJSON()
+        if (isBlog) {
+          const deleteWords = ['## 요약', '# 요약', '## 변호사 선임의 필요성', '# 변호사 선임의 필요성']
+          const regex = new RegExp(deleteWords.join('|'), 'g')
+          rest.aiContent = rest.aiContent.replace(regex, '')
+        }
         return rest
       })
 
@@ -244,6 +249,11 @@ module.exports = async (req, res, next) => {
 
       const processedCases = newCases.map(caseData => {
         const { BlogCaseTags, VideoCaseTags, ...rest } = caseData.toJSON()
+        if (isBlog) {
+          const deleteWords = ['## 요약', '# 요약', '## 변호사 선임의 필요성', '# 변호사 선임의 필요성']
+          const regex = new RegExp(deleteWords.join('|'), 'g')
+          rest.aiContent = rest.aiContent.replace(regex, '')
+        }
         return rest
       })
 
@@ -254,6 +264,11 @@ module.exports = async (req, res, next) => {
 
     const processedCases = cases.map(caseData => {
       const { BlogCaseTags, VideoCaseTags, ...rest } = caseData
+      if (isBlog) {
+        const deleteWords = ['## 요약', '# 요약', '## 변호사 선임의 필요성', '# 변호사 선임의 필요성']
+        const regex = new RegExp(deleteWords.join('|'), 'g')
+        rest.aiContent = rest.aiContent.replace(regex, '')
+      }
       return rest
     })
 
