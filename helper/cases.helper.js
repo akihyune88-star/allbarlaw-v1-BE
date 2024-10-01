@@ -137,7 +137,7 @@ const processingRecommendedVideoCases = videoCases => {
 const processingAICases = (cases, isBlog) => {
   if (!isBlog) {
     return cases.map(videoCase => {
-      const { VideoCaseTags, ...rest } = videoCase
+      const { VideoCaseTags, ...rest } = videoCase.toJSON()
       return rest
     })
   }
