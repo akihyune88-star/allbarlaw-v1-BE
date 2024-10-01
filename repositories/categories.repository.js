@@ -132,11 +132,11 @@ class CategoriesRepository {
   }
 
   getBlogCasesTotalCount = async () => {
-    return this.blogCaseModel.count({ where: { completed: true } })
+    return this.blogCaseModel.count({ where: { completed: true, subcategoryId: { [Op.ne]: 1 } } })
   }
 
   getVideoCasesTotalCount = async () => {
-    return this.videoCaseModel.count()
+    return this.videoCaseModel.count({ where: { subcategoryId: { [Op.ne]: 1 } } })
   }
 
   getSubcategoryBlogCaseTags = getBlogCaseTagsRequestDto => {
@@ -477,7 +477,7 @@ class CategoriesRepository {
         { model: this.blogCaseTagModel, attributes: ['id'], include: [{ model: this.tagModel, attributes: ['name'] }] },
         {
           model: this.blogCaseLikeModel,
-          where: { ip: getRandomBlogCaseDto.ip, subcategoryId: { [Op.ne]: 1 } },
+          where: { ip: getRandomBlogCaseDto.ip },
           required: false,
           attributes: ['id'],
         },
@@ -498,7 +498,7 @@ class CategoriesRepository {
 
   getRandomVideoCases = async getRandomVideoCaseDto => {
     return this.videoCaseModel.findAll({
-      where: { ...getRandomVideoCaseDto.whereClause, subcategoryId: { [Op.ne]: 1 } },
+      where: { ...getRandomVideoCaseDto.whereClause },
       include: [
         {
           model: this.videoCaseTagModel,
